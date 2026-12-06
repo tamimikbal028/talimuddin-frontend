@@ -4,6 +4,7 @@ import BranchHeader from "./BranchHeader";
 import BranchDetailsNavBar from "./BranchDetailsNavBar";
 import BranchMembersTab from "./members/BranchMembersTab";
 import BranchFinanceTab from "./finance/BranchFinanceTab";
+import BranchReportTab from "./report/BranchReportTab";
 import BranchDetailsSkeleton from "@/app/shared/LoadingSkeleton/BranchDetailsSkeleton";
 import { FaCodeBranch, FaBan } from "react-icons/fa";
 
@@ -125,6 +126,9 @@ const BranchDetails = () => {
                 <Route path="members" element={<BranchMembersTab />} />
                 {isManagement && (
                   <Route path="finance/*" element={<BranchFinanceTab />} />
+                )}
+                {isManagement && (
+                  <Route path="report" element={<BranchReportTab />} />
                 )}
                 <Route
                   path="*"

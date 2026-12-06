@@ -1,5 +1,5 @@
 import { NavLink, useParams } from "react-router-dom";
-import { FaUsers, FaWallet } from "react-icons/fa";
+import { FaClipboardList, FaUsers, FaWallet } from "react-icons/fa";
 import type { BranchMeta } from "@/types/branch.types";
 
 interface BranchDetailsNavBarProps {
@@ -23,7 +23,7 @@ const BranchDetailsNavBar = ({
     meta?.is_admin || meta?.is_admin_user || meta?.is_moderator;
 
   // Tabs list:
-  // Admins see "Finance" and "Students"
+  // Management (Admins & Moderators) see "Finance", "Report", and "Students"
   // Members see "Students"
   // Guests see NO tabs
   const tabs = [
@@ -33,6 +33,13 @@ const BranchDetailsNavBar = ({
             path: `${baseUrl}/finance`,
             label: "Finance",
             icon: FaWallet,
+            end: false,
+            display: true,
+          },
+          {
+            path: `${baseUrl}/report`,
+            label: "Report",
+            icon: FaClipboardList,
             end: false,
             display: true,
           },
