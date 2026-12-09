@@ -26,6 +26,11 @@ interface StudentReportModalProps {
   initialMonth?: number;
 }
 
+interface SelectedBookItem {
+  id: string | null;
+  title: string;
+}
+
 const parseSurahList = (raw: string): string[] =>
   raw
     .split(",")
@@ -51,8 +56,7 @@ const StudentReportModal = ({
   const [isSurahDropdownOpen, setIsSurahDropdownOpen] = useState<boolean>(false);
   const [qaidaQuran, setQaidaQuran] = useState<string>("");
   const [dua, setDua] = useState<string>("");
-  const [bookId, setBookId] = useState<string>("");
-  const [bookReading, setBookReading] = useState<string>("");
+  const [selectedBooks, setSelectedBooks] = useState<SelectedBookItem[]>([]);
   const [bookSearch, setBookSearch] = useState<string>("");
   const [isBookDropdownOpen, setIsBookDropdownOpen] = useState<boolean>(false);
   const [remarks, setRemarks] = useState<string>("");
@@ -125,16 +129,32 @@ const StudentReportModal = ({
       setSelectedSurahs(parseSurahList(existingEntry.surah_memorized || ""));
       setQaidaQuran(existingEntry.qaida_quran || "");
       setDua(existingEntry.dua || "");
-      setBookId(existingEntry.book_id || "");
-      setBookReading(existingEntry.book_reading || "");
+      if (existingEntry.books && existingEntry.books.length > 0) {
+        setSelectedBooks(
+          existingEntry.books.map((b) => ({ id: b.id, title: b.title }))
+        );
+      } else if (existingEntry.book?.id) {
+        setSelectedBooks([
+          { id: existingEntry.book.id, title: existingEntry.book.title },
+        ]);
+      } else if (existingEntry.book_reading) {
+        setSelectedBooks(
+          existingEntry.book_reading
+            .split(",")
+            .map((t) => t.trim())
+            .filter(Boolean)
+            .map((t) => ({ id: null, title: t }))
+        );
+      } else {
+        setSelectedBooks([]);
+      }
       setRemarks(existingEntry.remarks || "");
     } else {
       setAttendance("");
       setSelectedSurahs([]);
       setQaidaQuran("");
       setDua("");
-      setBookId("");
-      setBookReading("");
+      setSelectedBooks([]);
       setRemarks("");
     }
   }, [isOpen, existingEntry, year, month, student?.memberId]);
@@ -164,14 +184,32 @@ const StudentReportModal = ({
     );
   };
 
-  const handleBookChange = (selectedBookId: string) => {
-    setBookId(selectedBookId);
-    const matched = books.find((b) => b.id === selectedBookId);
-    setBookReading(matched ? matched.title : "");
+  const toggleBook = (book: { id: string; title: string }) => {
+    setSelectedBooks((prev) => {
+      const exists = prev.some((item) => item.id === book.id);
+      if (exists) {
+        return prev.filter((item) => item.id !== book.id);
+      }
+      return [...prev, { id: book.id, title: book.title }];
+    });
+  };
+
+  const removeBook = (bookToRemove: SelectedBookItem) => {
+    setSelectedBooks((prev) =>
+      prev.filter((item) =>
+        bookToRemove.id
+          ? item.id !== bookToRemove.id
+          : item.title !== bookToRemove.title
+      )
+    );
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    const bookIds = selectedBooks
+      .map((b) => b.id)
+      .filter((id): id is string => Boolean(id));
+
     upsertReport(
       {
         member_id: student.memberId,
@@ -181,8 +219,9 @@ const StudentReportModal = ({
         qaida_quran: qaidaQuran.trim(),
         surah_memorized: selectedSurahs.join(", "),
         dua: dua.trim(),
-        book_id: bookId || null,
-        book_reading: bookReading.trim(),
+        book_id: bookIds[0] || null,
+        book_ids: bookIds,
+        book_reading: selectedBooks.map((b) => b.title).join(", "),
         remarks: remarks.trim(),
       },
       {
@@ -477,27 +516,32 @@ const StudentReportModal = ({
             </div>
           </div>
 
-          {/* Book Reading (Searchable & Paginated Dropdown from Library DB) */}
+          {/* Book Reading (Multi-Select Searchable & Paginated Dropdown from Library DB) */}
           <div className="space-y-2 rounded-xl border border-gray-200 p-3.5">
-            <label className="flex items-center gap-1.5 text-xs font-bold text-gray-700">
-              <FaBookOpen className="h-3.5 w-3.5 text-blue-600" />
-              <span>বই পাঠ (লাইব্রেরি থেকে)</span>
-            </label>
+            <div className="flex items-center justify-between gap-2">
+              <label className="flex items-center gap-1.5 text-xs font-bold text-gray-700">
+                <FaBookOpen className="h-3.5 w-3.5 text-blue-600" />
+                <span>বই পাঠ (লাইব্রেরি থেকে)</span>
+              </label>
+              <span className="text-[11px] font-semibold text-blue-600">
+                নির্বাচিত: {toBanglaDigits(selectedBooks.length)} টি
+              </span>
+            </div>
 
-            {bookReading && (
-              <div className="flex items-center justify-between gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-800">
-                <span className="truncate">{bookReading}</span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setBookId("");
-                    setBookReading("");
-                  }}
-                  className="shrink-0 cursor-pointer text-blue-600 hover:text-blue-800"
-                  title="মুছে ফেলুন"
-                >
-                  ×
-                </button>
+            {selectedBooks.length > 0 && (
+              <div className="flex flex-wrap gap-1.5">
+                {selectedBooks.map((item) => (
+                  <button
+                    key={item.id || item.title}
+                    type="button"
+                    onClick={() => removeBook(item)}
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-blue-200 bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-700 hover:bg-blue-100"
+                    title="ক্লিক করে বাদ দিন"
+                  >
+                    <span>{item.title}</span>
+                    <span className="text-blue-500">×</span>
+                  </button>
+                ))}
               </div>
             )}
 
@@ -539,15 +583,14 @@ const StudentReportModal = ({
                   ) : (
                     <>
                       {books.map((book) => {
-                        const isSelected = book.id === bookId;
+                        const isSelected = selectedBooks.some(
+                          (item) => item.id === book.id
+                        );
                         return (
                           <button
                             key={book.id}
                             type="button"
-                            onClick={() => {
-                              handleBookChange(book.id);
-                              setIsBookDropdownOpen(false);
-                            }}
+                            onClick={() => toggleBook(book)}
                             className={`flex w-full cursor-pointer items-center justify-between border-b border-gray-50 px-3 py-2 text-left text-xs transition-colors last:border-b-0 ${
                               isSelected
                                 ? "bg-emerald-50/70 font-bold text-emerald-800"

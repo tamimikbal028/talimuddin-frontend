@@ -11,6 +11,7 @@ export interface StudentMonthlyReport {
   surah_memorized: string;
   dua: string;
   book_id?: string | null;
+  book_ids?: string[];
   book_reading: string;
   remarks: string;
   created_by: string;
@@ -22,6 +23,11 @@ export interface StudentMonthlyReport {
     title: string;
     author: string;
   } | null;
+  books?: Array<{
+    id: string;
+    title: string;
+    author?: string;
+  }>;
 }
 
 export interface UpsertStudentMonthlyReportPayload {
@@ -33,6 +39,7 @@ export interface UpsertStudentMonthlyReportPayload {
   surah_memorized: string;
   dua: string;
   book_id?: string | null;
+  book_ids?: string[];
   book_reading: string;
   remarks: string;
 }

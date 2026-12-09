@@ -152,8 +152,8 @@ const StudentReportTab = ({ branchId, student }: StudentReportTabProps) => {
                     </div>
                   </div>
 
-                  {/* Report Fields Grid */}
-                  <div className="grid grid-cols-1 gap-2.5 text-xs sm:grid-cols-2 lg:grid-cols-3">
+                  {/* Report Fields Grid (Row 1: কায়দা/কুরআন + দুআ | Row 2: সূরা মুখস্থ + বই পাঠ) */}
+                  <div className="grid grid-cols-1 gap-2.5 text-xs sm:grid-cols-2">
                     <div className="rounded-lg border border-gray-200/70 bg-white p-2.5">
                       <p className="text-[11px] font-bold text-gray-400">
                         কায়দা / কুরআন
@@ -172,15 +172,6 @@ const StudentReportTab = ({ branchId, student }: StudentReportTabProps) => {
 
                     <div className="rounded-lg border border-gray-200/70 bg-white p-2.5">
                       <p className="text-[11px] font-bold text-gray-400">
-                        বই পাঠ
-                      </p>
-                      <p className="mt-0.5 font-semibold text-gray-800">
-                        {item.book?.title || item.book_reading || "-"}
-                      </p>
-                    </div>
-
-                    <div className="rounded-lg border border-gray-200/70 bg-white p-2.5 sm:col-span-2 lg:col-span-3">
-                      <p className="text-[11px] font-bold text-gray-400">
                         সূরা মুখস্থ
                       </p>
                       <p className="mt-0.5 font-semibold text-gray-800">
@@ -188,8 +179,19 @@ const StudentReportTab = ({ branchId, student }: StudentReportTabProps) => {
                       </p>
                     </div>
 
+                    <div className="rounded-lg border border-gray-200/70 bg-white p-2.5">
+                      <p className="text-[11px] font-bold text-gray-400">
+                        বই পাঠ
+                      </p>
+                      <p className="mt-0.5 font-semibold text-gray-800">
+                        {item.books && item.books.length > 0
+                          ? item.books.map((b) => b.title).join(", ")
+                          : item.book?.title || item.book_reading || "-"}
+                      </p>
+                    </div>
+
                     {item.remarks && (
-                      <div className="rounded-lg border border-amber-200/80 bg-amber-50/50 p-2.5 sm:col-span-2 lg:col-span-3">
+                      <div className="rounded-lg border border-amber-200/80 bg-amber-50/50 p-2.5 sm:col-span-2">
                         <p className="text-[11px] font-bold text-amber-700">
                           মন্তব্য
                         </p>
