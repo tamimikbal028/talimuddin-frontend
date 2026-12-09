@@ -3,7 +3,6 @@ import {
   FaBookOpen,
   FaCheckCircle,
   FaExclamationTriangle,
-  FaMoneyBillWave,
   FaPlus,
   FaSearch,
   FaTrash,
@@ -36,9 +35,9 @@ const FILTER_OPTIONS: ReadonlyArray<{ value: IssueFilterType; label: string }> =
     { value: "ALL", label: "সব" },
     { value: "ISSUED", label: "ইস্যুকৃত" },
     { value: "OVERDUE", label: "সময় পেরোনো" },
-    { value: "LOST", label: "হারানো" },
-    { value: "UNPAID_FINE", label: "বকেয়া জরিমানা" },
-    { value: "RETURNED", label: "ফেরতকৃত" },
+    { value: "LOST", label: "হারিয়ে ফেলেছে" },
+    { value: "UNPAID_FINE", label: "জরিমানা" },
+    { value: "RETURNED", label: "ফেরত দিয়েছে" },
   ];
 
 const formatDateBn = (iso?: string | null): string => {
@@ -57,14 +56,14 @@ const getFineStatusBadge = (issue: BranchLibraryIssue) => {
   if (issue.fine_status === "UNPAID") {
     return (
       <span className="rounded-full border border-red-200 bg-red-50 px-2.5 py-0.5 text-[11px] font-bold text-red-700">
-        বকেয়া জরিমানা: ৳{toBanglaDigits(issue.fine_amount)}
+        জরিমানা: {toBanglaDigits(issue.fine_amount)}
       </span>
     );
   }
   if (issue.fine_status === "PAID") {
     return (
       <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
-        জরিমানা পরিশোধিত: ৳{toBanglaDigits(issue.fine_amount)}
+        জরিমানা পরিশোধিত: {toBanglaDigits(issue.fine_amount)}
       </span>
     );
   }
@@ -78,7 +77,7 @@ const getFineStatusBadge = (issue: BranchLibraryIssue) => {
   if (issue.fine_status === "REFUNDED") {
     return (
       <span className="rounded-full border border-purple-200 bg-purple-50 px-2.5 py-0.5 text-[11px] font-semibold text-purple-700">
-        জরিমানা রিফান্ড সম্পন্ন: ৳{toBanglaDigits(issue.fine_amount)}
+        জরিমানা রিফান্ড সম্পন্ন: {toBanglaDigits(issue.fine_amount)}
       </span>
     );
   }
@@ -132,7 +131,7 @@ const LibraryIssuesView = ({
       Number(issue.book?.price ?? 0) * Number(issue.copies_count ?? 1);
     const fineText =
       bookPrice > 0
-        ? ` বইয়ের মূল্য অনুযায়ী ৳${toBanglaDigits(bookPrice)} জরিমানা বকেয়া থাকবে।`
+        ? ` বইয়ের মূল্য অনুযায়ী ${toBanglaDigits(bookPrice)} টাকা জরিমানা থাকবে।`
         : "";
 
     const ok = await confirm({
@@ -161,9 +160,9 @@ const LibraryIssuesView = ({
       issue.status === "LOST" && issue.fine_status === "UNPAID";
     const isLostPaid = issue.status === "LOST" && issue.fine_status === "PAID";
     const confirmText = isLostUnpaid
-      ? `"${issue.book?.title || "বই"}" ফেরত নিলে স্টকে যোগ হবে এবং বকেয়া ৳${toBanglaDigits(issue.fine_amount)} জরিমানা মওকুফ হয়ে যাবে।`
+      ? `"${issue.book?.title || "বই"}" ফেরত নিলে স্টকে যোগ হবে এবং ${toBanglaDigits(issue.fine_amount)} টাকা জরিমানা মওকুফ হয়ে যাবে।`
       : isLostPaid
-        ? `"${issue.book?.title || "বই"}" ফেরত নিলে স্টকে যোগ হবে এবং পূর্বে নেওয়া ৳${toBanglaDigits(issue.fine_amount)} জরিমানা শিক্ষার্থীকে ফেরত (Refund) দেওয়া হয়েছে হিসেবে সংরক্ষিত হবে।`
+        ? `"${issue.book?.title || "বই"}" ফেরত নিলে স্টকে যোগ হবে এবং পূর্বে নেওয়া ${toBanglaDigits(issue.fine_amount)} টাকা জরিমানা শিক্ষার্থীকে ফেরত (Refund) দেওয়া হয়েছে হিসেবে সংরক্ষিত হবে।`
         : `"${issue.book?.title || "বই"}" লাইব্রেরিতে ফেরত নেওয়া হবে।`;
 
     const ok = await confirm({
@@ -382,13 +381,13 @@ const LibraryIssuesView = ({
                   )}
                   {issue.status === "LOST" && (
                     <span className="rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold text-amber-800">
-                      হারানো
+                      হারিয়ে ফেলেছে
                     </span>
                   )}
                   {issue.status === "RETURNED" && (
                     <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
                       <FaCheckCircle className="h-2.5 w-2.5" />
-                      <span>ফেরতকৃত</span>
+                      <span>ফেরত দিয়েছে</span>
                     </span>
                   )}
                   {getFineStatusBadge(issue)}
@@ -415,7 +414,7 @@ const LibraryIssuesView = ({
                       className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-xs font-semibold text-amber-800 transition-colors hover:bg-amber-50 disabled:opacity-50"
                     >
                       <FaExclamationTriangle className="h-3 w-3 text-amber-600" />
-                      <span>হারিয়ে গেছে</span>
+                      <span>বই হারিয়েছে</span>
                     </button>
                   </>
                 )}
@@ -427,13 +426,12 @@ const LibraryIssuesView = ({
                       <button
                         type="button"
                         onClick={() => openCollectFineModal(issue)}
-                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-2xs transition-colors hover:bg-indigo-700"
+                        className="inline-flex cursor-pointer items-center rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-2xs transition-colors hover:bg-indigo-700"
                       >
-                        <FaMoneyBillWave className="h-3 w-3" />
                         <span>
                           জরিমানা আদায়
                           {issue.fine_amount > 0
-                            ? ` (৳${toBanglaDigits(issue.fine_amount)})`
+                            ? ` (${toBanglaDigits(issue.fine_amount)})`
                             : ""}
                         </span>
                       </button>
@@ -511,7 +509,7 @@ const LibraryIssuesView = ({
 
               <div>
                 <label className="mb-1 block text-xs font-bold text-gray-700">
-                  আদায়কৃত টাকার পরিমাণ (৳)
+                  আদায়কৃত টাকার পরিমাণ
                 </label>
                 <input
                   type="number"

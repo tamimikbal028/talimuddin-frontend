@@ -161,7 +161,7 @@ const BookCard = ({ book, onIssue, onEdit, onDelete }: BookCardProps) => {
         {book.price > 0 && (
           <span className="inline-flex items-center gap-1 rounded-full border border-gray-200 bg-gray-50 px-2 py-0.5 text-gray-700">
             <FaTag className="h-2.5 w-2.5 text-gray-400" />
-            <span>৳{toBanglaDigits(book.price)}</span>
+            <span>মূল্য: {toBanglaDigits(book.price)}</span>
           </span>
         )}
 
@@ -477,10 +477,10 @@ const BranchLibraryTab = () => {
             </div>
             <div className="rounded-xl border border-purple-200/80 bg-purple-50/50 px-3 py-2">
               <p className="text-[11px] font-semibold text-purple-700">
-                বকেয়া জরিমানা
+                জরিমানা
               </p>
               <p className="mt-0.5 text-sm font-bold text-purple-900">
-                ৳{toBanglaDigits(summary.unpaidFineTotal)}
+                {toBanglaDigits(summary.unpaidFineTotal)}
               </p>
             </div>
           </div>
@@ -771,7 +771,7 @@ const BranchLibraryTab = () => {
                 </div>
                 <div>
                   <label className="mb-1 block text-xs font-bold text-gray-700">
-                    বইয়ের মূল্য (৳)
+                    বইয়ের মূল্য
                   </label>
                   <input
                     type="number"
