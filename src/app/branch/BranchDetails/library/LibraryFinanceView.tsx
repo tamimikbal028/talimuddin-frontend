@@ -26,7 +26,7 @@ interface LibraryFinanceViewProps {
 const CATEGORY_LABELS: Record<LibraryFinanceCategory, string> = {
   FINE_INCOME: "জরিমানা আদায়",
   FINE_REFUND: "জরিমানা রিফান্ড",
-  DONATION: "দান / হাদিয়া",
+  DONATION: "ডোনেশন",
   BOOK_PURCHASE: "বই ক্রয়",
   OTHER_INCOME: "অন্যান্য আয়",
   OTHER_EXPENSE: "অন্যান্য খরচ",
@@ -36,7 +36,7 @@ const MANUAL_CATEGORY_OPTIONS: ReadonlyArray<{
   value: LibraryManualFinanceCategory;
   label: string;
 }> = [
-  { value: "DONATION", label: "দান / হাদিয়া (আয়)" },
+  { value: "DONATION", label: "ডোনেশন (আয়)" },
   { value: "OTHER_INCOME", label: "অন্যান্য আয় (আয়)" },
   { value: "BOOK_PURCHASE", label: "বই ক্রয় (ব্যয়)" },
   { value: "OTHER_EXPENSE", label: "অন্যান্য খরচ (ব্যয়)" },
@@ -210,9 +210,7 @@ const LibraryFinanceView = ({ branchId }: LibraryFinanceViewProps) => {
             </p>
           </div>
           <div className="rounded-2xl border border-indigo-200 bg-indigo-50/50 p-3.5">
-            <p className="text-[11px] font-bold text-indigo-700">
-              দান / হাদিয়া
-            </p>
+            <p className="text-[11px] font-bold text-indigo-700">ডোনেশন</p>
             <p className="mt-1 text-base font-bold text-indigo-900">
               {toBanglaDigits(summary.totalDonations)}
             </p>
@@ -423,7 +421,9 @@ const LibraryFinanceView = ({ branchId }: LibraryFinanceViewProps) => {
               <div className="flex items-center gap-2">
                 <FaHandHoldingHeart className="h-4 w-4 text-blue-600" />
                 <h2 className="text-base font-bold text-gray-900">
-                  {editingEntry ? "লাইব্রেরি হিসাব এডিট করুন" : "নতুন হিসাব যোগ করুন"}
+                  {editingEntry
+                    ? "লাইব্রেরি হিসাব এডিট করুন"
+                    : "নতুন হিসাব যোগ করুন"}
                 </h2>
               </div>
               <button
@@ -536,7 +536,9 @@ const LibraryFinanceView = ({ branchId }: LibraryFinanceViewProps) => {
                 </button>
                 <button
                   type="submit"
-                  disabled={isCreating || isUpdating || !amount || Number(amount) <= 0}
+                  disabled={
+                    isCreating || isUpdating || !amount || Number(amount) <= 0
+                  }
                   className="cursor-pointer rounded-xl bg-blue-600 px-5 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
                 >
                   {isCreating || isUpdating
