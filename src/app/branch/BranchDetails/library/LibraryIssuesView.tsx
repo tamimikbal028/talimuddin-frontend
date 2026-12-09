@@ -386,99 +386,97 @@ const LibraryIssuesView = ({
                   )}
                 </div>
 
-                {/* Right Badges & Actions */}
-                <div className="flex flex-col items-start gap-2 sm:items-end">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {issue.status === "ISSUED" && issue.is_overdue && (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-red-200 bg-red-50 px-2.5 py-0.5 text-[11px] font-bold text-red-700">
-                        <FaExclamationTriangle className="h-2.5 w-2.5" />
-                        <span>সময় পেরোনো</span>
-                      </span>
-                    )}
-                    {issue.status === "ISSUED" && !issue.is_overdue && (
-                      <span className="rounded-full border border-blue-200 bg-blue-50 px-2.5 py-0.5 text-[11px] font-bold text-blue-700">
-                        ইস্যুকৃত
-                      </span>
-                    )}
-                    {issue.status === "LOST" && (
-                      <span className="rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold text-amber-800">
-                        হারানো
-                      </span>
-                    )}
-                    {issue.status === "RETURNED" && (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
-                        <FaCheckCircle className="h-2.5 w-2.5" />
-                        <span>ফেরতকৃত</span>
-                      </span>
-                    )}
-                    {getFineStatusBadge(issue)}
-                  </div>
+                {/* Right: Status & Fine Badges Only */}
+                <div className="flex flex-wrap items-center gap-1.5 sm:justify-end">
+                  {issue.status === "ISSUED" && issue.is_overdue && (
+                    <span className="inline-flex items-center gap-1 rounded-full border border-red-200 bg-red-50 px-2.5 py-0.5 text-[11px] font-bold text-red-700">
+                      <FaExclamationTriangle className="h-2.5 w-2.5" />
+                      <span>সময় পেরোনো</span>
+                    </span>
+                  )}
+                  {issue.status === "ISSUED" && !issue.is_overdue && (
+                    <span className="rounded-full border border-blue-200 bg-blue-50 px-2.5 py-0.5 text-[11px] font-bold text-blue-700">
+                      ইস্যুকৃত
+                    </span>
+                  )}
+                  {issue.status === "LOST" && (
+                    <span className="rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold text-amber-800">
+                      হারানো
+                    </span>
+                  )}
+                  {issue.status === "RETURNED" && (
+                    <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
+                      <FaCheckCircle className="h-2.5 w-2.5" />
+                      <span>ফেরতকৃত</span>
+                    </span>
+                  )}
+                  {getFineStatusBadge(issue)}
+                </div>
+              </div>
 
-                  {/* Action Buttons */}
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {issue.status === "ISSUED" && (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() => handleQuickReturn(issue)}
-                          disabled={isReturning}
-                          className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 disabled:opacity-50"
-                        >
-                          <FaUndo className="h-3 w-3" />
-                          <span>ফেরত নিন</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => openLostModal(issue)}
-                          className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800 hover:bg-amber-100"
-                        >
-                          <FaExclamationTriangle className="h-3 w-3" />
-                          <span>হারিয়ে গেছে</span>
-                        </button>
-                      </>
-                    )}
-
-                    {issue.status === "LOST" && (
-                      <>
-                        {issue.fine_status === "UNPAID" && (
-                          <button
-                            type="button"
-                            onClick={() => openCollectFineModal(issue)}
-                            className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 hover:bg-indigo-100"
-                          >
-                            <FaMoneyBillWave className="h-3 w-3" />
-                            <span>
-                              জরিমানা আদায় (৳{toBanglaDigits(issue.fine_amount)})
-                            </span>
-                          </button>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() =>
-                            issue.fine_status === "PAID"
-                              ? openReturnPaidLostModal(issue)
-                              : handleQuickReturn(issue)
-                          }
-                          disabled={isReturning}
-                          className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 disabled:opacity-50"
-                        >
-                          <FaUndo className="h-3 w-3" />
-                          <span>খুঁজে পাওয়া ও ফেরত</span>
-                        </button>
-                      </>
-                    )}
-
+              {/* Dedicated Bottom Action Buttons Footer */}
+              <div className="mt-3 flex flex-wrap items-center justify-end gap-2 border-t border-gray-100 pt-2.5">
+                {issue.status === "ISSUED" && (
+                  <>
                     <button
                       type="button"
-                      onClick={() => handleDeleteIssue(issue)}
-                      title="ডিলিট"
-                      className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-red-200 bg-white px-2.5 py-1 text-xs font-semibold text-red-600 hover:bg-red-50"
+                      onClick={() => handleQuickReturn(issue)}
+                      disabled={isReturning}
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white shadow-2xs transition-colors hover:bg-emerald-700 disabled:opacity-50"
                     >
-                      <FaTrash className="h-3 w-3" />
-                      <span>ডিলিট</span>
+                      <FaUndo className="h-3 w-3" />
+                      <span>ফেরত নিন</span>
                     </button>
-                  </div>
-                </div>
+                    <button
+                      type="button"
+                      onClick={() => openLostModal(issue)}
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-xs font-semibold text-amber-800 transition-colors hover:bg-amber-50"
+                    >
+                      <FaExclamationTriangle className="h-3 w-3 text-amber-600" />
+                      <span>হারিয়ে গেছে</span>
+                    </button>
+                  </>
+                )}
+
+                {issue.status === "LOST" && (
+                  <>
+                    {issue.fine_status === "UNPAID" && (
+                      <button
+                        type="button"
+                        onClick={() => openCollectFineModal(issue)}
+                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-2xs transition-colors hover:bg-indigo-700"
+                      >
+                        <FaMoneyBillWave className="h-3 w-3" />
+                        <span>
+                          জরিমানা আদায় (৳{toBanglaDigits(issue.fine_amount)})
+                        </span>
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() =>
+                        issue.fine_status === "PAID"
+                          ? openReturnPaidLostModal(issue)
+                          : handleQuickReturn(issue)
+                      }
+                      disabled={isReturning}
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white shadow-2xs transition-colors hover:bg-emerald-700 disabled:opacity-50"
+                    >
+                      <FaUndo className="h-3 w-3" />
+                      <span>খুঁজে পাওয়া ও ফেরত</span>
+                    </button>
+                  </>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => handleDeleteIssue(issue)}
+                  title="ডিলিট"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-semibold text-red-600 transition-colors hover:bg-red-50"
+                >
+                  <FaTrash className="h-3 w-3" />
+                  <span>ডিলিট</span>
+                </button>
               </div>
             </div>
           ))}
