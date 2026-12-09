@@ -78,7 +78,7 @@ const getFineStatusBadge = (issue: BranchLibraryIssue) => {
   if (issue.fine_status === "REFUNDED") {
     return (
       <span className="rounded-full border border-purple-200 bg-purple-50 px-2.5 py-0.5 text-[11px] font-semibold text-purple-700">
-        জরিমানা ফেরতকৃত: ৳{toBanglaDigits(issue.fine_amount)}
+        জরিমানা রিফান্ড সম্পন্ন: ৳{toBanglaDigits(issue.fine_amount)}
       </span>
     );
   }
@@ -88,7 +88,6 @@ const getFineStatusBadge = (issue: BranchLibraryIssue) => {
 type ActionModalState =
   | { type: "lost"; issue: BranchLibraryIssue }
   | { type: "collect_fine"; issue: BranchLibraryIssue }
-  | { type: "return_paid_lost"; issue: BranchLibraryIssue }
   | null;
 
 const LibraryIssuesView = ({
@@ -101,7 +100,6 @@ const LibraryIssuesView = ({
   const [actionModal, setActionModal] = useState<ActionModalState>(null);
   const [modalAmount, setModalAmount] = useState("");
   const [modalNotes, setModalNotes] = useState("");
-  const [refundFineChecked, setRefundFineChecked] = useState(true);
 
   const debouncedSearch = useDebouncedValue(search, 300);
 
@@ -146,20 +144,22 @@ const LibraryIssuesView = ({
     setActionModal({ type: "collect_fine", issue });
   };
 
-  const openReturnPaidLostModal = (issue: BranchLibraryIssue) => {
-    setRefundFineChecked(true);
-    setModalNotes("");
-    setActionModal({ type: "return_paid_lost", issue });
-  };
-
   const handleQuickReturn = async (issue: BranchLibraryIssue) => {
     const isLostUnpaid =
       issue.status === "LOST" && issue.fine_status === "UNPAID";
+    const isLostPaid = issue.status === "LOST" && issue.fine_status === "PAID";
+    const confirmText = isLostUnpaid
+      ? `"${issue.book?.title || "বই"}" ফেরত নিলে স্টকে যোগ হবে এবং বকেয়া ৳${toBanglaDigits(issue.fine_amount)} জরিমানা মওকুফ হয়ে যাবে।`
+      : isLostPaid
+        ? `"${issue.book?.title || "বই"}" ফেরত নিলে স্টকে যোগ হবে এবং পূর্বে নেওয়া ৳${toBanglaDigits(issue.fine_amount)} জরিমানা শিক্ষার্থীকে ফেরত (Refund) দেওয়া হয়েছে হিসেবে সংরক্ষিত হবে।`
+        : `"${issue.book?.title || "বই"}" লাইব্রেরিতে ফেরত নেওয়া হবে।`;
+
     const ok = await confirm({
-      title: isLostUnpaid ? "খুঁজে পাওয়া ও ফেরত?" : "বই ফেরত নেবেন?",
-      text: isLostUnpaid
-        ? `"${issue.book?.title || "বই"}" ফেরত নিলে স্টকে যোগ হবে এবং বকেয়া ৳${toBanglaDigits(issue.fine_amount)} জরিমানা মওকুফ হয়ে যাবে।`
-        : `"${issue.book?.title || "বই"}" লাইব্রেরিতে ফেরত নেওয়া হবে।`,
+      title:
+        isLostUnpaid || isLostPaid
+          ? "বই খুঁজে পাওয়া ও ফেরত?"
+          : "বই ফেরত নেবেন?",
+      text: confirmText,
       confirmButtonText: "হ্যাঁ, ফেরত নিন",
       icon: "question",
     });
@@ -208,20 +208,6 @@ const LibraryIssuesView = ({
           issueId: actionModal.issue.id,
           data: {
             fine_amount: Number.isNaN(amount) ? 0 : amount,
-            notes: modalNotes.trim(),
-          },
-        },
-        { onSuccess: () => setActionModal(null) }
-      );
-      return;
-    }
-
-    if (actionModal.type === "return_paid_lost") {
-      returnIssue(
-        {
-          issueId: actionModal.issue.id,
-          data: {
-            refund_fine: refundFineChecked,
             notes: modalNotes.trim(),
           },
         },
@@ -454,11 +440,7 @@ const LibraryIssuesView = ({
                     )}
                     <button
                       type="button"
-                      onClick={() =>
-                        issue.fine_status === "PAID"
-                          ? openReturnPaidLostModal(issue)
-                          : handleQuickReturn(issue)
-                      }
+                      onClick={() => handleQuickReturn(issue)}
                       disabled={isReturning}
                       className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white shadow-2xs transition-colors hover:bg-emerald-700 disabled:opacity-50"
                     >
@@ -492,7 +474,7 @@ const LibraryIssuesView = ({
         </div>
       )}
 
-      {/* Action Modal (Mark Lost / Collect Fine / Return After Paid) */}
+      {/* Action Modal (Mark Lost / Collect Fine) */}
       {actionModal && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
@@ -506,9 +488,7 @@ const LibraryIssuesView = ({
               <h3 className="text-sm font-bold text-gray-900 sm:text-base">
                 {actionModal.type === "lost"
                   ? "বই হারানো হিসেবে চিহ্নিত করুন"
-                  : actionModal.type === "collect_fine"
-                    ? "জরিমানা আদায়"
-                    : "জরিমানা আদায়কৃত বই ফেরত"}
+                  : "জরিমানা আদায়"}
               </h3>
               <button
                 type="button"
@@ -531,45 +511,26 @@ const LibraryIssuesView = ({
                 </span>
               </p>
 
-              {(actionModal.type === "lost" ||
-                actionModal.type === "collect_fine") && (
-                <div>
-                  <label className="mb-1 block text-xs font-bold text-gray-700">
-                    {actionModal.type === "lost"
-                      ? "জরিমানার পরিমাণ (৳)"
-                      : "আদায়কৃত টাকার পরিমাণ (৳)"}
-                  </label>
-                  <input
-                    type="number"
-                    min={0}
-                    step="any"
-                    value={modalAmount}
-                    onChange={(e) => setModalAmount(e.target.value)}
-                    className="w-full rounded-xl border border-gray-300 px-3.5 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none"
-                  />
-                  {actionModal.type === "lost" && (
-                    <p className="mt-1 text-[11px] text-gray-500">
-                      বইয়ের মূল্য অনুযায়ী অটো হিসাব হয়েছে; চাইলে পরিবর্তন বা ০ রাখতে পারেন।
-                    </p>
-                  )}
-                </div>
-              )}
-
-              {actionModal.type === "return_paid_lost" && (
-                <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-purple-200 bg-purple-50/60 p-3 text-xs font-medium text-purple-900">
-                  <input
-                    type="checkbox"
-                    checked={refundFineChecked}
-                    onChange={(e) => setRefundFineChecked(e.target.checked)}
-                    className="mt-0.5 h-4 w-4 rounded border-purple-300 text-purple-600"
-                  />
-                  <span>
-                    আদায়কৃত জরিমানা (৳
-                    {toBanglaDigits(actionModal.issue.fine_amount)}) শিক্ষার্থীকে
-                    ফেরত (Refund) দেওয়া হয়েছে
-                  </span>
+              <div>
+                <label className="mb-1 block text-xs font-bold text-gray-700">
+                  {actionModal.type === "lost"
+                    ? "জরিমানার পরিমাণ (৳)"
+                    : "আদায়কৃত টাকার পরিমাণ (৳)"}
                 </label>
-              )}
+                <input
+                  type="number"
+                  min={0}
+                  step="any"
+                  value={modalAmount}
+                  onChange={(e) => setModalAmount(e.target.value)}
+                  className="w-full rounded-xl border border-gray-300 px-3.5 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none"
+                />
+                {actionModal.type === "lost" && (
+                  <p className="mt-1 text-[11px] text-gray-500">
+                    বইয়ের মূল্য অনুযায়ী অটো হিসাব হয়েছে; চাইলে পরিবর্তন বা ০ রাখতে পারেন।
+                  </p>
+                )}
+              </div>
 
               <div>
                 <label className="mb-1 block text-xs font-bold text-gray-700">

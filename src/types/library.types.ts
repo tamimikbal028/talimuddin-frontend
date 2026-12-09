@@ -130,7 +130,6 @@ export interface CollectLibraryFinePayload {
 }
 
 export interface ReturnBookIssuePayload {
-  refund_fine?: boolean;
   notes?: string;
 }
 
