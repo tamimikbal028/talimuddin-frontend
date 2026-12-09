@@ -87,11 +87,6 @@ const BranchDetails = () => {
     );
   }
 
-  const isMember =
-    meta?.is_member ||
-    meta?.is_admin_user ||
-    meta?.is_admin ||
-    meta?.is_moderator;
   const isManagement =
     meta?.is_admin || meta?.is_admin_user || meta?.is_moderator;
   const isStrictAdmin = Boolean(meta?.is_admin || meta?.is_admin_user);
@@ -101,8 +96,8 @@ const BranchDetails = () => {
     <div className="space-y-3">
       <BranchHeader branch={branch} meta={meta} />
 
-      {/* Members & Admins View */}
-      {isMember ? (
+      {/* Management View */}
+      {isManagement ? (
         <>
           {/* Navigation Tabs (Separated from Branch Header) */}
 
@@ -114,20 +109,11 @@ const BranchDetails = () => {
           <div className="mx-auto max-w-5xl">
             <div className="space-y-3">
               <Routes>
-                <Route
-                  index
-                  element={
-                    isManagement ? (
-                      <Navigate to="finance" replace />
-                    ) : (
-                      <Navigate to="members" replace />
-                    )
-                  }
-                />
-                <Route path="members" element={<BranchMembersTab />} />
-                {isManagement && (
-                  <Route path="finance/*" element={<BranchFinanceTab />} />
+                <Route index element={<Navigate to="finance" replace />} />
+                {isStrictAdmin && (
+                  <Route path="members" element={<BranchMembersTab />} />
                 )}
+                <Route path="finance/*" element={<BranchFinanceTab />} />
                 {isStrictAdmin && (
                   <Route path="library" element={<BranchLibraryTab />} />
                 )}
@@ -135,9 +121,7 @@ const BranchDetails = () => {
                   path="*"
                   element={
                     <Navigate
-                      to={`/branch/branches/${branchId}/${
-                        isManagement ? "finance" : "members"
-                      }`}
+                      to={`/branch/branches/${branchId}/finance`}
                       replace
                     />
                   }

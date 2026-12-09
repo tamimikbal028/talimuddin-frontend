@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import {
   FaBook,
@@ -17,21 +17,40 @@ import type { BranchLibraryBook } from "@/types";
 const BranchLibraryTab = () => {
   const { branchId } = useParams<{ branchId: string }>();
   const [search, setSearch] = useState("");
+  const [selectedCategoryId, setSelectedCategoryId] = useState("");
+  const [selectedAuthorId, setSelectedAuthorId] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingBook, setEditingBook] = useState<BranchLibraryBook | null>(
     null
   );
 
   const [title, setTitle] = useState("");
-  const [author, setAuthor] = useState("");
-  const [category, setCategory] = useState("");
+  const [authorId, setAuthorId] = useState("");
+  const [categoryId, setCategoryId] = useState("");
   const [description, setDescription] = useState("");
+
+  // Inline creation states inside book modal
+  const [isAddingAuthor, setIsAddingAuthor] = useState(false);
+  const [newAuthorName, setNewAuthorName] = useState("");
+  const [isAddingCategory, setIsAddingCategory] = useState(false);
+  const [newCategoryName, setNewCategoryName] = useState("");
 
   const {
     data: booksData,
     isLoading,
     isError,
-  } = branchLibraryHooks.useBranchBooks(branchId as string, search);
+  } = branchLibraryHooks.useBranchBooks(branchId as string);
+
+  const { data: categoriesData } =
+    branchLibraryHooks.useBranchLibraryCategories(branchId as string);
+  const { data: authorsData } = branchLibraryHooks.useBranchLibraryAuthors(
+    branchId as string
+  );
+
+  const { mutate: createCategory, isPending: isCreatingCategory } =
+    branchLibraryHooks.useCreateBranchLibraryCategory(branchId as string);
+  const { mutate: createAuthor, isPending: isCreatingAuthor } =
+    branchLibraryHooks.useCreateBranchLibraryAuthor(branchId as string);
 
   const { mutate: createBook, isPending: isCreating } =
     branchLibraryHooks.useCreateBranchBook(branchId as string);
@@ -41,29 +60,108 @@ const BranchLibraryTab = () => {
     branchId as string
   );
 
-  const books = booksData?.data?.books ?? [];
+  const books = useMemo(() => booksData?.data?.books ?? [], [booksData]);
+  const categories = useMemo(
+    () => categoriesData?.data?.categories ?? [],
+    [categoriesData]
+  );
+  const authors = useMemo(
+    () => authorsData?.data?.authors ?? [],
+    [authorsData]
+  );
+
+  const filteredBooks = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return books.filter((b) => {
+      if (selectedCategoryId && b.category_id !== selectedCategoryId) {
+        return false;
+      }
+      if (selectedAuthorId && b.author_id !== selectedAuthorId) {
+        return false;
+      }
+      if (!q) return true;
+      return (
+        b.title.toLowerCase().includes(q) ||
+        (b.author || "").toLowerCase().includes(q) ||
+        (b.category || "").toLowerCase().includes(q)
+      );
+    });
+  }, [books, search, selectedCategoryId, selectedAuthorId]);
+
+  const hasActiveFilters =
+    Boolean(search.trim()) ||
+    Boolean(selectedCategoryId) ||
+    Boolean(selectedAuthorId);
+
+  const clearFilters = () => {
+    setSearch("");
+    setSelectedCategoryId("");
+    setSelectedAuthorId("");
+  };
 
   const openAddModal = () => {
     setEditingBook(null);
     setTitle("");
-    setAuthor("");
-    setCategory("");
+    setAuthorId("");
+    setCategoryId("");
     setDescription("");
+    setIsAddingAuthor(false);
+    setNewAuthorName("");
+    setIsAddingCategory(false);
+    setNewCategoryName("");
     setIsModalOpen(true);
   };
 
   const openEditModal = (book: BranchLibraryBook) => {
     setEditingBook(book);
     setTitle(book.title || "");
-    setAuthor(book.author || "");
-    setCategory(book.category || "");
+    setAuthorId(book.author_id || "");
+    setCategoryId(book.category_id || "");
     setDescription(book.description || "");
+    setIsAddingAuthor(false);
+    setNewAuthorName("");
+    setIsAddingCategory(false);
+    setNewCategoryName("");
     setIsModalOpen(true);
   };
 
   const closeModal = () => {
     setIsModalOpen(false);
     setEditingBook(null);
+    setIsAddingAuthor(false);
+    setNewAuthorName("");
+    setIsAddingCategory(false);
+    setNewCategoryName("");
+  };
+
+  const handleCreateAuthor = () => {
+    const trimmed = newAuthorName.trim();
+    if (!trimmed) return;
+    createAuthor(trimmed, {
+      onSuccess: (res) => {
+        const createdAuthor = res.data?.author;
+        if (createdAuthor?.id) {
+          setAuthorId(createdAuthor.id);
+        }
+        setNewAuthorName("");
+        setIsAddingAuthor(false);
+      },
+    });
+  };
+
+  const handleCreateCategory = () => {
+    const trimmed = newCategoryName.trim();
+    if (!trimmed) return;
+    createCategory(trimmed, {
+      onSuccess: (res) => {
+        const createdCat = res.data?.category;
+        if (createdCat?.id) {
+          setCategoryId(createdCat.id);
+        }
+        setNewCategoryName("");
+        setIsAddingCategory(false);
+      },
+    });
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -72,8 +170,8 @@ const BranchLibraryTab = () => {
 
     const payload = {
       title: title.trim(),
-      author: author.trim(),
-      category: category.trim(),
+      author_id: authorId || null,
+      category_id: categoryId || null,
       description: description.trim(),
     };
 
@@ -115,7 +213,10 @@ const BranchLibraryTab = () => {
                   লাইব্রেরি
                 </h1>
                 <span className="rounded-full border border-blue-200 bg-blue-50 px-2 py-0.5 text-xs font-bold text-blue-700">
-                  {toBanglaDigits(books.length)} টি বই
+                  {hasActiveFilters
+                    ? `${toBanglaDigits(filteredBooks.length)} / ${toBanglaDigits(books.length)}`
+                    : toBanglaDigits(books.length)}{" "}
+                  টি বই
                 </span>
               </div>
               <p className="text-xs font-medium text-gray-500">
@@ -135,26 +236,86 @@ const BranchLibraryTab = () => {
           </button>
         </div>
 
-        {/* Search */}
-        <div className="relative mt-4">
-          <FaSearch className="pointer-events-none absolute top-1/2 left-3.5 h-3.5 w-3.5 -translate-y-1/2 text-gray-400" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="বইয়ের নাম, লেখক বা বিষয় দিয়ে খুঁজুন..."
-            className="w-full rounded-xl border border-gray-300 bg-white py-2 pr-10 pl-9 text-xs text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 focus:outline-none sm:text-sm"
-          />
-          {search && (
-            <button
-              type="button"
-              onClick={() => setSearch("")}
-              className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer text-xs font-semibold text-gray-400 hover:text-gray-600"
+        {/* Search & Author Filter Row */}
+        <div className="mt-4 flex flex-col gap-2.5 sm:flex-row sm:items-center">
+          <div className="relative flex-1">
+            <FaSearch className="pointer-events-none absolute top-1/2 left-3.5 h-3.5 w-3.5 -translate-y-1/2 text-gray-400" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="বইয়ের নাম, লেখক বা ক্যাটাগরি দিয়ে খুঁজুন..."
+              className="w-full rounded-xl border border-gray-300 bg-white py-2 pr-10 pl-9 text-xs text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 focus:outline-none sm:text-sm"
+            />
+            {search && (
+              <button
+                type="button"
+                onClick={() => setSearch("")}
+                className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer text-xs font-semibold text-gray-400 hover:text-gray-600"
+              >
+                মুছুন
+              </button>
+            )}
+          </div>
+
+          {authors.length > 0 && (
+            <select
+              value={selectedAuthorId}
+              onChange={(e) => setSelectedAuthorId(e.target.value)}
+              className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs font-medium text-gray-700 focus:border-blue-500 focus:outline-none sm:w-56 sm:text-sm"
             >
-              মুছুন
-            </button>
+              <option value="">সব লেখক</option>
+              {authors.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.name}
+                </option>
+              ))}
+            </select>
           )}
         </div>
+
+        {/* Category Filter Pills */}
+        {categories.length > 0 && (
+          <div className="mt-3 flex flex-wrap items-center gap-1.5 text-xs">
+            <button
+              type="button"
+              onClick={() => setSelectedCategoryId("")}
+              className={`shrink-0 cursor-pointer rounded-lg px-2.5 py-1 text-xs font-semibold transition-all ${
+                !selectedCategoryId
+                  ? "bg-blue-600 text-white shadow-2xs"
+                  : "border border-gray-200 bg-white text-gray-600 hover:bg-gray-100"
+              }`}
+            >
+              সব ক্যাটাগরি
+            </button>
+            {categories.map((cat) => {
+              const isSelected = selectedCategoryId === cat.id;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => setSelectedCategoryId(isSelected ? "" : cat.id)}
+                  className={`shrink-0 cursor-pointer rounded-lg px-2.5 py-1 text-xs font-semibold transition-all ${
+                    isSelected
+                      ? "border border-indigo-500 bg-indigo-600 text-white shadow-2xs"
+                      : "border border-gray-200 bg-white text-gray-700 hover:border-indigo-300 hover:bg-indigo-50/70 hover:text-indigo-700"
+                  }`}
+                >
+                  {cat.name}
+                </button>
+              );
+            })}
+            {(selectedCategoryId || selectedAuthorId) && (
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="shrink-0 cursor-pointer rounded-lg border border-gray-200 bg-gray-50 px-2 py-1 text-[11px] font-medium text-gray-500 hover:bg-gray-100 hover:text-gray-700"
+              >
+                রিসেট
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Books List */}
@@ -174,15 +335,23 @@ const BranchLibraryTab = () => {
             লাইব্রেরির বই লোড করা যায়নি
           </p>
         </div>
-      ) : books.length === 0 ? (
+      ) : filteredBooks.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-gray-200 bg-white py-12 text-center">
           <FaBook className="mx-auto mb-2.5 h-10 w-10 text-gray-300" />
           <p className="text-sm font-semibold text-gray-600">
-            {search
+            {hasActiveFilters
               ? "খোঁজার সাথে মিলিয়ে কোনো বই পাওয়া যায়নি"
               : "লাইব্রেরিতে এখনো কোনো বই যোগ করা হয়নি"}
           </p>
-          {!search && (
+          {hasActiveFilters ? (
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-gray-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50"
+            >
+              ফিল্টার মুছুন
+            </button>
+          ) : (
             <button
               type="button"
               onClick={openAddModal}
@@ -195,7 +364,7 @@ const BranchLibraryTab = () => {
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {books.map((book) => (
+          {filteredBooks.map((book) => (
             <div
               key={book.id}
               className="flex flex-col justify-between rounded-2xl border border-gray-200 bg-white p-4 shadow-2xs transition-all hover:border-blue-200 hover:shadow-sm"
@@ -256,7 +425,7 @@ const BranchLibraryTab = () => {
           onClick={closeModal}
         >
           <div
-            className="w-full max-w-md rounded-2xl border border-gray-200 bg-white shadow-2xl"
+            className="w-full max-w-lg rounded-2xl border border-gray-200 bg-white shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4">
@@ -287,30 +456,110 @@ const BranchLibraryTab = () => {
                 />
               </div>
 
+              {/* Author Dropdown + Inline Create */}
               <div>
-                <label className="mb-1 block text-xs font-bold text-gray-700">
-                  লেখক (ঐচ্ছিক)
-                </label>
-                <input
-                  type="text"
-                  value={author}
-                  onChange={(e) => setAuthor(e.target.value)}
-                  placeholder="লেখকের নাম"
-                  className="w-full rounded-xl border border-gray-300 px-3.5 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none"
-                />
+                <div className="mb-1 flex items-center justify-between">
+                  <label className="block text-xs font-bold text-gray-700">
+                    লেখক (ঐচ্ছিক)
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setIsAddingAuthor((prev) => !prev)}
+                    className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-semibold text-blue-600 hover:text-blue-700"
+                  >
+                    <FaPlus className="h-2.5 w-2.5" />
+                    <span>
+                      {isAddingAuthor ? "বাতিল" : "নতুন লেখক তৈরি করুন"}
+                    </span>
+                  </button>
+                </div>
+
+                {isAddingAuthor ? (
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      value={newAuthorName}
+                      onChange={(e) => setNewAuthorName(e.target.value)}
+                      placeholder="নতুন লেখকের নাম লিখুন..."
+                      className="flex-1 rounded-xl border border-blue-300 px-3.5 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleCreateAuthor}
+                      disabled={isCreatingAuthor || !newAuthorName.trim()}
+                      className="cursor-pointer rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+                    >
+                      {isCreatingAuthor ? "তৈরি হচ্ছে..." : "যোগ"}
+                    </button>
+                  </div>
+                ) : (
+                  <select
+                    value={authorId}
+                    onChange={(e) => setAuthorId(e.target.value)}
+                    className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none"
+                  >
+                    <option value="">লেখক নির্বাচন করুন</option>
+                    {authors.map((a) => (
+                      <option key={a.id} value={a.id}>
+                        {a.name}
+                      </option>
+                    ))}
+                  </select>
+                )}
               </div>
 
+              {/* Category Dropdown + Inline Create */}
               <div>
-                <label className="mb-1 block text-xs font-bold text-gray-700">
-                  বিষয় / ধরন (ঐচ্ছিক)
-                </label>
-                <input
-                  type="text"
-                  value={category}
-                  onChange={(e) => setCategory(e.target.value)}
-                  placeholder="যেমন: সীরাত, গল্প, ফিকহ"
-                  className="w-full rounded-xl border border-gray-300 px-3.5 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none"
-                />
+                <div className="mb-1 flex items-center justify-between">
+                  <label className="block text-xs font-bold text-gray-700">
+                    ক্যাটাগরি (ঐচ্ছিক)
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setIsAddingCategory((prev) => !prev)}
+                    className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-semibold text-blue-600 hover:text-blue-700"
+                  >
+                    <FaPlus className="h-2.5 w-2.5" />
+                    <span>
+                      {isAddingCategory
+                        ? "বাতিল"
+                        : "নতুন ক্যাটাগরি তৈরি করুন"}
+                    </span>
+                  </button>
+                </div>
+
+                {isAddingCategory ? (
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      value={newCategoryName}
+                      onChange={(e) => setNewCategoryName(e.target.value)}
+                      placeholder="নতুন ক্যাটাগরির নাম লিখুন..."
+                      className="flex-1 rounded-xl border border-blue-300 px-3.5 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleCreateCategory}
+                      disabled={isCreatingCategory || !newCategoryName.trim()}
+                      className="cursor-pointer rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+                    >
+                      {isCreatingCategory ? "তৈরি হচ্ছে..." : "যোগ"}
+                    </button>
+                  </div>
+                ) : (
+                  <select
+                    value={categoryId}
+                    onChange={(e) => setCategoryId(e.target.value)}
+                    className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none"
+                  >
+                    <option value="">ক্যাটাগরি নির্বাচন করুন</option>
+                    {categories.map((cat) => (
+                      <option key={cat.id} value={cat.id}>
+                        {cat.name}
+                      </option>
+                    ))}
+                  </select>
+                )}
               </div>
 
               <div>

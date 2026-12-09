@@ -6,10 +6,100 @@ import { handleMutationError } from "@/utils/errorHandler";
 import type {
   BranchBookMutationResponse,
   CreateBranchBookPayload,
+  CreateBranchLibraryAuthorResponse,
+  CreateBranchLibraryCategoryResponse,
   DeleteBranchBookResponse,
   GetBranchBooksResponse,
+  GetBranchLibraryAuthorsResponse,
+  GetBranchLibraryCategoriesResponse,
   UpdateBranchBookPayload,
 } from "@/types";
+
+const useBranchLibraryCategories = (branchId: string) => {
+  return useQuery<GetBranchLibraryCategoriesResponse>({
+    queryKey: [LIBRARY_KEYS.CATEGORIES, branchId],
+    queryFn: () => branchLibraryServices.getCategories(branchId),
+    enabled: !!branchId,
+    staleTime: 1000 * 60 * 5,
+  });
+};
+
+const useCreateBranchLibraryCategory = (branchId: string) => {
+  const queryClient = useQueryClient();
+
+  return useMutation<CreateBranchLibraryCategoryResponse, unknown, string>({
+    mutationFn: (name) => branchLibraryServices.createCategory(branchId, name),
+    onSuccess: (response) => {
+      toast.success(response.message || "ক্যাটাগরি তৈরি করা হয়েছে");
+      queryClient.invalidateQueries({
+        queryKey: [LIBRARY_KEYS.CATEGORIES, branchId],
+      });
+    },
+    onError: handleMutationError("ক্যাটাগরি তৈরি করতে সমস্যা হয়েছে"),
+  });
+};
+
+const useDeleteBranchLibraryCategory = (branchId: string) => {
+  const queryClient = useQueryClient();
+
+  return useMutation<DeleteBranchBookResponse, unknown, string>({
+    mutationFn: (categoryId) =>
+      branchLibraryServices.deleteCategory(branchId, categoryId),
+    onSuccess: (response) => {
+      toast.success(response.message || "ক্যাটাগরি মুছে ফেলা হয়েছে");
+      queryClient.invalidateQueries({
+        queryKey: [LIBRARY_KEYS.CATEGORIES, branchId],
+      });
+      queryClient.invalidateQueries({
+        queryKey: [LIBRARY_KEYS.BOOKS, branchId],
+      });
+    },
+    onError: handleMutationError("ক্যাটাগরি মুছে ফেলতে সমস্যা হয়েছে"),
+  });
+};
+
+const useBranchLibraryAuthors = (branchId: string) => {
+  return useQuery<GetBranchLibraryAuthorsResponse>({
+    queryKey: [LIBRARY_KEYS.AUTHORS, branchId],
+    queryFn: () => branchLibraryServices.getAuthors(branchId),
+    enabled: !!branchId,
+    staleTime: 1000 * 60 * 5,
+  });
+};
+
+const useCreateBranchLibraryAuthor = (branchId: string) => {
+  const queryClient = useQueryClient();
+
+  return useMutation<CreateBranchLibraryAuthorResponse, unknown, string>({
+    mutationFn: (name) => branchLibraryServices.createAuthor(branchId, name),
+    onSuccess: (response) => {
+      toast.success(response.message || "লেখক তৈরি করা হয়েছে");
+      queryClient.invalidateQueries({
+        queryKey: [LIBRARY_KEYS.AUTHORS, branchId],
+      });
+    },
+    onError: handleMutationError("লেখক তৈরি করতে সমস্যা হয়েছে"),
+  });
+};
+
+const useDeleteBranchLibraryAuthor = (branchId: string) => {
+  const queryClient = useQueryClient();
+
+  return useMutation<DeleteBranchBookResponse, unknown, string>({
+    mutationFn: (authorId) =>
+      branchLibraryServices.deleteAuthor(branchId, authorId),
+    onSuccess: (response) => {
+      toast.success(response.message || "লেখক মুছে ফেলা হয়েছে");
+      queryClient.invalidateQueries({
+        queryKey: [LIBRARY_KEYS.AUTHORS, branchId],
+      });
+      queryClient.invalidateQueries({
+        queryKey: [LIBRARY_KEYS.BOOKS, branchId],
+      });
+    },
+    onError: handleMutationError("লেখক মুছে ফেলতে সমস্যা হয়েছে"),
+  });
+};
 
 const useBranchBooks = (branchId: string, search?: string) => {
   const normalizedSearch = search?.trim() || "";
@@ -76,6 +166,12 @@ const useDeleteBranchBook = (branchId: string) => {
 };
 
 const branchLibraryHooks = {
+  useBranchLibraryCategories,
+  useCreateBranchLibraryCategory,
+  useDeleteBranchLibraryCategory,
+  useBranchLibraryAuthors,
+  useCreateBranchLibraryAuthor,
+  useDeleteBranchLibraryAuthor,
   useBranchBooks,
   useCreateBranchBook,
   useUpdateBranchBook,

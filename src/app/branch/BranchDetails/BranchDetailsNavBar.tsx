@@ -14,19 +14,14 @@ const BranchDetailsNavBar = ({
   const { branchId } = useParams<{ branchId: string }>();
   const baseUrl = `/branch/branches/${branchId}`;
 
-  const isMember =
-    meta?.is_member ||
-    meta?.is_admin_user ||
-    meta?.is_admin ||
-    meta?.is_moderator;
   const isManagement =
     meta?.is_admin || meta?.is_admin_user || meta?.is_moderator;
   const isStrictAdmin = Boolean(meta?.is_admin || meta?.is_admin_user);
 
   // Tabs list:
   // Management (Admins & Moderators) see "Finance"
-  // Strict Admins (Branch Admin & App Admin) also see "Library"
-  // Members see "Students"
+  // Strict Admins (Branch Admin & App Admin) also see "Students" and "Library"
+  // Moderators see ONLY "Finance"
   // Guests see NO tabs
   const tabs = [
     ...(isManagement
@@ -43,21 +38,17 @@ const BranchDetailsNavBar = ({
     ...(isStrictAdmin
       ? [
           {
-            path: `${baseUrl}/library`,
-            label: "Library",
-            icon: FaBook,
-            end: false,
-            display: true,
-          },
-        ]
-      : []),
-    ...(isMember
-      ? [
-          {
             path: `${baseUrl}/members`,
             label: "Students",
             icon: FaUsers,
             count: membersCount,
+            end: false,
+            display: true,
+          },
+          {
+            path: `${baseUrl}/library`,
+            label: "Library",
+            icon: FaBook,
             end: false,
             display: true,
           },
