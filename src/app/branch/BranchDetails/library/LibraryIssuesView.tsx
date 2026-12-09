@@ -352,8 +352,9 @@ const LibraryIssuesView = ({
                   )}
                 </div>
 
-                {/* Right: Status & Fine Badges Only */}
+                {/* Right: Fine & Status Badges Only */}
                 <div className="flex flex-wrap items-center gap-1.5 sm:justify-end">
+                  {getFineStatusBadge(issue)}
                   {issue.status === "ISSUED" && issue.is_overdue && (
                     <span className="inline-flex items-center gap-1 rounded-full border border-red-200 bg-red-50 px-2.5 py-0.5 text-[11px] font-bold text-red-700">
                       <FaExclamationTriangle className="h-2.5 w-2.5" />
@@ -376,7 +377,6 @@ const LibraryIssuesView = ({
                       <span>ফেরত দিয়েছে</span>
                     </span>
                   )}
-                  {getFineStatusBadge(issue)}
                 </div>
               </div>
 
