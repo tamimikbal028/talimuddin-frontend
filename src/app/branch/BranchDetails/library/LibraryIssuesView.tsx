@@ -85,10 +85,7 @@ const getFineStatusBadge = (issue: BranchLibraryIssue) => {
   return null;
 };
 
-type ActionModalState =
-  | { type: "lost"; issue: BranchLibraryIssue }
-  | { type: "collect_fine"; issue: BranchLibraryIssue }
-  | null;
+type ActionModalState = { type: "collect_fine"; issue: BranchLibraryIssue } | null;
 
 const LibraryIssuesView = ({
   branchId,
@@ -130,16 +127,31 @@ const LibraryIssuesView = ({
     [issuesData]
   );
 
-  const openLostModal = (issue: BranchLibraryIssue) => {
-    const defaultFine =
+  const handleMarkLost = async (issue: BranchLibraryIssue) => {
+    const bookPrice =
       Number(issue.book?.price ?? 0) * Number(issue.copies_count ?? 1);
-    setModalAmount(String(defaultFine));
-    setModalNotes("");
-    setActionModal({ type: "lost", issue });
+    const fineText =
+      bookPrice > 0
+        ? ` বইয়ের মূল্য অনুযায়ী ৳${toBanglaDigits(bookPrice)} জরিমানা বকেয়া থাকবে।`
+        : "";
+
+    const ok = await confirm({
+      title: "বই হারিয়ে গেছে?",
+      text: `"${issue.book?.title || "বই"}" হারানো হিসেবে চিহ্নিত করা হবে।${fineText}`,
+      confirmButtonText: "হ্যাঁ, হারিয়ে গেছে",
+      icon: "warning",
+    });
+
+    if (ok) {
+      markIssueLost({ issueId: issue.id });
+    }
   };
 
   const openCollectFineModal = (issue: BranchLibraryIssue) => {
-    setModalAmount(String(issue.fine_amount ?? 0));
+    const defaultAmount =
+      Number(issue.fine_amount ?? 0) ||
+      Number(issue.book?.price ?? 0) * Number(issue.copies_count ?? 1);
+    setModalAmount(String(defaultAmount));
     setModalNotes("");
     setActionModal({ type: "collect_fine", issue });
   };
@@ -186,34 +198,17 @@ const LibraryIssuesView = ({
     e.preventDefault();
     if (!actionModal) return;
 
-    if (actionModal.type === "lost") {
-      const amount = Math.max(0, Number(modalAmount || 0));
-      markIssueLost(
-        {
-          issueId: actionModal.issue.id,
-          data: {
-            fine_amount: Number.isNaN(amount) ? 0 : amount,
-            notes: modalNotes.trim(),
-          },
+    const amount = Math.max(0, Number(modalAmount || 0));
+    collectFine(
+      {
+        issueId: actionModal.issue.id,
+        data: {
+          fine_amount: Number.isNaN(amount) ? 0 : amount,
+          notes: modalNotes.trim(),
         },
-        { onSuccess: () => setActionModal(null) }
-      );
-      return;
-    }
-
-    if (actionModal.type === "collect_fine") {
-      const amount = Math.max(0, Number(modalAmount || 0));
-      collectFine(
-        {
-          issueId: actionModal.issue.id,
-          data: {
-            fine_amount: Number.isNaN(amount) ? 0 : amount,
-            notes: modalNotes.trim(),
-          },
-        },
-        { onSuccess: () => setActionModal(null) }
-      );
-    }
+      },
+      { onSuccess: () => setActionModal(null) }
+    );
   };
 
   return (
@@ -415,8 +410,9 @@ const LibraryIssuesView = ({
                     </button>
                     <button
                       type="button"
-                      onClick={() => openLostModal(issue)}
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-xs font-semibold text-amber-800 transition-colors hover:bg-amber-50"
+                      onClick={() => handleMarkLost(issue)}
+                      disabled={isMarkingLost}
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-xs font-semibold text-amber-800 transition-colors hover:bg-amber-50 disabled:opacity-50"
                     >
                       <FaExclamationTriangle className="h-3 w-3 text-amber-600" />
                       <span>হারিয়ে গেছে</span>
@@ -426,7 +422,8 @@ const LibraryIssuesView = ({
 
                 {issue.status === "LOST" && (
                   <>
-                    {issue.fine_status === "UNPAID" && (
+                    {(issue.fine_status === "UNPAID" ||
+                      issue.fine_status === "NONE") && (
                       <button
                         type="button"
                         onClick={() => openCollectFineModal(issue)}
@@ -434,7 +431,10 @@ const LibraryIssuesView = ({
                       >
                         <FaMoneyBillWave className="h-3 w-3" />
                         <span>
-                          জরিমানা আদায় (৳{toBanglaDigits(issue.fine_amount)})
+                          জরিমানা আদায়
+                          {issue.fine_amount > 0
+                            ? ` (৳${toBanglaDigits(issue.fine_amount)})`
+                            : ""}
                         </span>
                       </button>
                     )}
@@ -474,7 +474,7 @@ const LibraryIssuesView = ({
         </div>
       )}
 
-      {/* Action Modal (Mark Lost / Collect Fine) */}
+      {/* Collect Fine Modal */}
       {actionModal && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
@@ -486,9 +486,7 @@ const LibraryIssuesView = ({
           >
             <div className="flex items-center justify-between border-b border-gray-100 px-5 py-3.5">
               <h3 className="text-sm font-bold text-gray-900 sm:text-base">
-                {actionModal.type === "lost"
-                  ? "বই হারানো হিসেবে চিহ্নিত করুন"
-                  : "জরিমানা আদায়"}
+                জরিমানা আদায়
               </h3>
               <button
                 type="button"
@@ -513,9 +511,7 @@ const LibraryIssuesView = ({
 
               <div>
                 <label className="mb-1 block text-xs font-bold text-gray-700">
-                  {actionModal.type === "lost"
-                    ? "জরিমানার পরিমাণ (৳)"
-                    : "আদায়কৃত টাকার পরিমাণ (৳)"}
+                  আদায়কৃত টাকার পরিমাণ (৳)
                 </label>
                 <input
                   type="number"
@@ -525,11 +521,6 @@ const LibraryIssuesView = ({
                   onChange={(e) => setModalAmount(e.target.value)}
                   className="w-full rounded-xl border border-gray-300 px-3.5 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none"
                 />
-                {actionModal.type === "lost" && (
-                  <p className="mt-1 text-[11px] text-gray-500">
-                    বইয়ের মূল্য অনুযায়ী অটো হিসাব হয়েছে; চাইলে পরিবর্তন বা ০ রাখতে পারেন।
-                  </p>
-                )}
               </div>
 
               <div>
