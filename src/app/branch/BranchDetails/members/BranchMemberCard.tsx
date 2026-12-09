@@ -148,8 +148,8 @@ const BranchMemberCard = ({ member, onEdit }: BranchMemberCardProps) => {
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
               {member.serial_no != null && (
-                <span className="shrink-0 rounded-md border border-slate-200/90 bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] font-bold text-slate-700 shadow-2xs">
-                  #{member.serial_no}
+                <span className="shrink-0 rounded-md border border-slate-500 bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] font-bold text-slate-700 shadow-2xs">
+                  {member.serial_no}
                 </span>
               )}
               <span className="text-sm font-bold tracking-tight text-gray-900 sm:text-base">

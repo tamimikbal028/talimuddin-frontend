@@ -86,21 +86,14 @@ const BranchDetailsNavBar = ({
                 }`
               }
             >
-              {({ isActive }) => (
+              {() => (
                 <>
                   <Icon className="h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-hover:scale-105 sm:h-4 sm:w-4" />
-                  <span>{tab.label}</span>
-                  {typeof tab.count === "number" && (
-                    <span
-                      className={`inline-flex items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-bold transition-colors sm:px-2 sm:text-xs ${
-                        isActive
-                          ? "bg-blue-100 text-blue-700"
-                          : "text-gray-600 group-hover:text-gray-900"
-                      }`}
-                    >
-                      {tab.count.toLocaleString()}
-                    </span>
-                  )}
+                  <span>
+                    {tab.label}
+                    {typeof tab.count === "number" &&
+                      ` (${tab.count.toLocaleString()})`}
+                  </span>
                 </>
               )}
             </NavLink>

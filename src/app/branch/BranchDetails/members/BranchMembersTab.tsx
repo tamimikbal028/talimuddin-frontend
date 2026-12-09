@@ -99,10 +99,12 @@ const BranchMembersTab = () => {
             <h2 className="text-lg font-bold tracking-tight text-gray-900 sm:text-xl">
               Students
             </h2>
-            <span className="inline-flex items-center rounded-full border border-blue-200/80 bg-blue-50 px-2 py-0.5 text-xs font-semibold text-blue-700 sm:px-2.5">
+            <span className="text-sm font-medium text-gray-500 sm:text-base">
+              (
               {selectedBloodGroup
                 ? `${filteredMembers.length} of ${totalDocs}`
                 : totalDocs}
+              )
             </span>
           </div>
           <p className="mt-0.5 text-xs text-gray-500">
