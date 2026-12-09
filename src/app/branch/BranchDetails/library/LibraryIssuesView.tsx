@@ -67,13 +67,6 @@ const getFineStatusBadge = (issue: BranchLibraryIssue) => {
       </span>
     );
   }
-  if (issue.fine_status === "REFUNDED") {
-    return (
-      <span className="rounded-full border border-purple-200 bg-purple-50 px-2.5 py-0.5 text-[11px] font-semibold text-purple-700">
-        জরিমানা রিফান্ড সম্পন্ন: {toBanglaDigits(issue.fine_amount)}
-      </span>
-    );
-  }
   return null;
 };
 
