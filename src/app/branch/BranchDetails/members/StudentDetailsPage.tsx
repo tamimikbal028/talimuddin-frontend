@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom"
 import { BsThreeDots } from "react-icons/bs";
 import {
   FaArrowLeft,
+  FaBookOpen,
   FaClipboardList,
   FaPlus,
   FaReceipt,
@@ -22,9 +23,10 @@ import { toBanglaDigits } from "@/constants/reportLevels";
 import AddEditMemberModal from "./AddEditMemberModal";
 import StudentFinanceTab from "./StudentFinanceTab";
 import StudentReportTab from "./StudentReportTab";
+import StudentLibraryTab from "./StudentLibraryTab";
 import StudentReportModal from "./StudentReportModal";
 
-type StudentTabType = "finance" | "report";
+type StudentTabType = "finance" | "report" | "library";
 
 const StudentDetailsPage = () => {
   const { branchId, memberId } = useParams<{
@@ -33,8 +35,13 @@ const StudentDetailsPage = () => {
   }>();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const initialTab =
-    searchParams.get("tab") === "report" ? "report" : "finance";
+  const tabParam = searchParams.get("tab");
+  const initialTab: StudentTabType =
+    tabParam === "report"
+      ? "report"
+      : tabParam === "library"
+        ? "library"
+        : "finance";
   const [activeTab, setActiveTab] = useState<StudentTabType>(initialTab);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isAddReportOpen, setIsAddReportOpen] = useState(false);
@@ -267,12 +274,12 @@ const StudentDetailsPage = () => {
         </div>
       </div>
 
-      {/* Two Tabs: লেনদেন & রিপোর্ট */}
+      {/* Three Tabs: লেনদেন, রিপোর্ট & লাইব্রেরি */}
       <div className="flex items-center gap-1.5 rounded-2xl border border-gray-200 bg-white p-1.5 shadow-2xs">
         <button
           type="button"
           onClick={() => handleTabChange("finance")}
-          className={`flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition-all sm:text-sm ${
+          className={`flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs font-bold transition-all sm:px-4 sm:text-sm ${
             activeTab === "finance"
               ? "bg-blue-50 text-blue-700 shadow-2xs ring-1 ring-blue-200"
               : "text-gray-500 hover:bg-gray-50 hover:text-gray-800"
@@ -285,7 +292,7 @@ const StudentDetailsPage = () => {
         <button
           type="button"
           onClick={() => handleTabChange("report")}
-          className={`flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition-all sm:text-sm ${
+          className={`flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs font-bold transition-all sm:px-4 sm:text-sm ${
             activeTab === "report"
               ? "bg-blue-50 text-blue-700 shadow-2xs ring-1 ring-blue-200"
               : "text-gray-500 hover:bg-gray-50 hover:text-gray-800"
@@ -294,18 +301,41 @@ const StudentDetailsPage = () => {
           <FaClipboardList className="h-3.5 w-3.5" />
           <span>রিপোর্ট</span>
         </button>
+
+        <button
+          type="button"
+          onClick={() => handleTabChange("library")}
+          className={`flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs font-bold transition-all sm:px-4 sm:text-sm ${
+            activeTab === "library"
+              ? "bg-blue-50 text-blue-700 shadow-2xs ring-1 ring-blue-200"
+              : "text-gray-500 hover:bg-gray-50 hover:text-gray-800"
+          }`}
+        >
+          <FaBookOpen className="h-3.5 w-3.5" />
+          <span>লাইব্রেরি</span>
+        </button>
       </div>
 
       {/* Tab Content */}
       {activeTab === "finance" ? (
         <StudentFinanceTab branchId={branchId} memberId={memberId} />
-      ) : (
+      ) : activeTab === "report" ? (
         <StudentReportTab
           branchId={branchId}
           student={{
             memberId,
             name: memberName,
             serialNo: member.serial_no,
+          }}
+        />
+      ) : (
+        <StudentLibraryTab
+          branchId={branchId}
+          student={{
+            memberId,
+            name: memberName,
+            serialNo: member.serial_no,
+            phone: member.phone,
           }}
         />
       )}

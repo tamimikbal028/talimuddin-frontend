@@ -1,14 +1,22 @@
 import api from "@/config/axios";
-import { LIBRARY_BOOKS_LIMIT } from "@/constants";
+import { LIBRARY_BOOKS_LIMIT, LIBRARY_ISSUES_LIMIT } from "@/constants";
 import type {
   BranchBookMutationResponse,
+  BranchLibraryIssueMutationResponse,
+  CollectLibraryFinePayload,
+  CreateBookIssuePayload,
   CreateBranchBookPayload,
   CreateBranchLibraryAuthorResponse,
   CreateBranchLibraryCategoryResponse,
   DeleteBranchBookResponse,
+  DeleteBranchLibraryIssueResponse,
   GetBranchBooksResponse,
   GetBranchLibraryAuthorsResponse,
   GetBranchLibraryCategoriesResponse,
+  GetBranchLibraryIssuesResponse,
+  GetBranchLibrarySummaryResponse,
+  MarkBookLostPayload,
+  ReturnBookIssuePayload,
   UpdateBranchBookPayload,
 } from "@/types";
 
@@ -72,6 +80,15 @@ const deleteAuthor = async (
   return response.data;
 };
 
+const getSummary = async (
+  branchId: string
+): Promise<GetBranchLibrarySummaryResponse> => {
+  const response = await api.get<GetBranchLibrarySummaryResponse>(
+    `/branches/${branchId}/library/summary`
+  );
+  return response.data;
+};
+
 const getBooks = async (
   branchId: string,
   filters: {
@@ -80,6 +97,7 @@ const getBooks = async (
     search?: string;
     category_id?: string;
     author_id?: string;
+    availability?: string;
   } = {}
 ): Promise<GetBranchBooksResponse> => {
   const params = new URLSearchParams();
@@ -88,6 +106,7 @@ const getBooks = async (
   if (filters.search?.trim()) params.append("search", filters.search.trim());
   if (filters.category_id) params.append("category_id", filters.category_id);
   if (filters.author_id) params.append("author_id", filters.author_id);
+  if (filters.availability) params.append("availability", filters.availability);
 
   const response = await api.get<GetBranchBooksResponse>(
     `/branches/${branchId}/library/books?${params.toString()}`
@@ -128,6 +147,90 @@ const deleteBook = async (
   return response.data;
 };
 
+const getIssues = async (
+  branchId: string,
+  filters: {
+    page?: number;
+    limit?: number;
+    status?: string;
+    member_id?: string;
+    book_id?: string;
+    search?: string;
+  } = {}
+): Promise<GetBranchLibraryIssuesResponse> => {
+  const params = new URLSearchParams();
+  params.append("page", String(filters.page ?? 1));
+  params.append("limit", String(filters.limit ?? LIBRARY_ISSUES_LIMIT));
+  if (filters.status && filters.status !== "ALL") {
+    params.append("status", filters.status);
+  }
+  if (filters.member_id) params.append("member_id", filters.member_id);
+  if (filters.book_id) params.append("book_id", filters.book_id);
+  if (filters.search?.trim()) params.append("search", filters.search.trim());
+
+  const response = await api.get<GetBranchLibraryIssuesResponse>(
+    `/branches/${branchId}/library/issues?${params.toString()}`
+  );
+  return response.data;
+};
+
+const createIssue = async (
+  branchId: string,
+  payload: CreateBookIssuePayload
+): Promise<BranchLibraryIssueMutationResponse> => {
+  const response = await api.post<BranchLibraryIssueMutationResponse>(
+    `/branches/${branchId}/library/issues`,
+    payload
+  );
+  return response.data;
+};
+
+const returnIssue = async (
+  branchId: string,
+  issueId: string,
+  payload: ReturnBookIssuePayload = {}
+): Promise<BranchLibraryIssueMutationResponse> => {
+  const response = await api.patch<BranchLibraryIssueMutationResponse>(
+    `/branches/${branchId}/library/issues/${issueId}/return`,
+    payload
+  );
+  return response.data;
+};
+
+const markIssueLost = async (
+  branchId: string,
+  issueId: string,
+  payload: MarkBookLostPayload = {}
+): Promise<BranchLibraryIssueMutationResponse> => {
+  const response = await api.patch<BranchLibraryIssueMutationResponse>(
+    `/branches/${branchId}/library/issues/${issueId}/lost`,
+    payload
+  );
+  return response.data;
+};
+
+const collectIssueFine = async (
+  branchId: string,
+  issueId: string,
+  payload: CollectLibraryFinePayload = {}
+): Promise<BranchLibraryIssueMutationResponse> => {
+  const response = await api.patch<BranchLibraryIssueMutationResponse>(
+    `/branches/${branchId}/library/issues/${issueId}/collect-fine`,
+    payload
+  );
+  return response.data;
+};
+
+const deleteIssue = async (
+  branchId: string,
+  issueId: string
+): Promise<DeleteBranchLibraryIssueResponse> => {
+  const response = await api.delete<DeleteBranchLibraryIssueResponse>(
+    `/branches/${branchId}/library/issues/${issueId}`
+  );
+  return response.data;
+};
+
 const branchLibraryServices = {
   getCategories,
   createCategory,
@@ -135,10 +238,17 @@ const branchLibraryServices = {
   getAuthors,
   createAuthor,
   deleteAuthor,
+  getSummary,
   getBooks,
   createBook,
   updateBook,
   deleteBook,
+  getIssues,
+  createIssue,
+  returnIssue,
+  markIssueLost,
+  collectIssueFine,
+  deleteIssue,
 } as const;
 
 export default branchLibraryServices;

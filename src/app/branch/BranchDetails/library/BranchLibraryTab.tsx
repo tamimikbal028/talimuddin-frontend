@@ -2,11 +2,15 @@ import { useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import {
   FaBook,
+  FaBookOpen,
   FaPlus,
   FaEdit,
   FaTrash,
   FaSearch,
   FaExclamationTriangle,
+  FaMapMarkerAlt,
+  FaTag,
+  FaClipboardList,
 } from "react-icons/fa";
 import { IoClose } from "react-icons/io5";
 import { BsThreeDotsVertical } from "react-icons/bs";
@@ -16,15 +20,20 @@ import dropdownHooks from "@/hooks/useDropdown";
 import LoadMoreButton from "@/app/shared/Button/LoadMoreButton";
 import { toBanglaDigits } from "@/constants/reportLevels";
 import confirm from "@/utils/sweetAlert";
+import IssueBookModal from "./IssueBookModal";
+import LibraryIssuesView from "./LibraryIssuesView";
 import type { BranchLibraryBook } from "@/types";
+
+type LibrarySubTab = "books" | "issues";
 
 interface BookCardProps {
   book: BranchLibraryBook;
+  onIssue: (book: BranchLibraryBook) => void;
   onEdit: (book: BranchLibraryBook) => void;
   onDelete: (book: BranchLibraryBook) => void;
 }
 
-const BookCard = ({ book, onEdit, onDelete }: BookCardProps) => {
+const BookCard = ({ book, onIssue, onEdit, onDelete }: BookCardProps) => {
   const {
     isOpen: showMenu,
     openUpward,
@@ -34,14 +43,23 @@ const BookCard = ({ book, onEdit, onDelete }: BookCardProps) => {
     close: closeMenu,
   } = dropdownHooks.useDropdown();
 
+  const hasAvailable = book.available_copies > 0;
+
   return (
     <div className="flex flex-col justify-between rounded-2xl border border-gray-200 bg-white p-4 shadow-2xs transition-all hover:border-blue-200 hover:shadow-sm">
       <div>
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0 flex-1">
-            <h3 className="text-sm font-bold text-gray-900 sm:text-base">
-              {book.title}
-            </h3>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <h3 className="text-sm font-bold text-gray-900 sm:text-base">
+                {book.title}
+              </h3>
+              {book.book_code && (
+                <span className="rounded-md bg-gray-100 px-2 py-0.5 text-[11px] font-semibold text-gray-600">
+                  {book.book_code}
+                </span>
+              )}
+            </div>
             {book.author && (
               <p className="mt-0.5 text-xs font-medium text-gray-500">
                 লেখক: {book.author}
@@ -69,10 +87,23 @@ const BookCard = ({ book, onEdit, onDelete }: BookCardProps) => {
 
               {showMenu && (
                 <div
-                  className={`absolute right-0 z-30 w-36 rounded-xl border border-gray-200 bg-white p-1 shadow-lg ${
+                  className={`absolute right-0 z-30 w-40 rounded-xl border border-gray-200 bg-white p-1 shadow-lg ${
                     openUpward ? "bottom-full mb-1" : "top-full mt-1"
                   }`}
                 >
+                  {hasAvailable && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        closeMenu();
+                        onIssue(book);
+                      }}
+                      className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-semibold text-emerald-700 transition-colors hover:bg-emerald-50"
+                    >
+                      <FaBookOpen className="h-3 w-3" />
+                      <span>বই ইস্যু করুন</span>
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => {
@@ -107,21 +138,66 @@ const BookCard = ({ book, onEdit, onDelete }: BookCardProps) => {
           </p>
         )}
       </div>
+
+      {/* Stock, Price & Shelf Location Footer */}
+      <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-gray-100 pt-2.5 text-[11px] font-semibold">
+        <span
+          className={`rounded-full border px-2 py-0.5 ${
+            hasAvailable
+              ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+              : "border-red-200 bg-red-50 text-red-700"
+          }`}
+        >
+          উপলব্ধ: {toBanglaDigits(book.available_copies)}/
+          {toBanglaDigits(book.total_copies)} টি
+        </span>
+
+        {book.lost_copies > 0 && (
+          <span className="rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-amber-800">
+            হারানো: {toBanglaDigits(book.lost_copies)} টি
+          </span>
+        )}
+
+        {book.price > 0 && (
+          <span className="inline-flex items-center gap-1 rounded-full border border-gray-200 bg-gray-50 px-2 py-0.5 text-gray-700">
+            <FaTag className="h-2.5 w-2.5 text-gray-400" />
+            <span>৳{toBanglaDigits(book.price)}</span>
+          </span>
+        )}
+
+        {book.shelf_location && (
+          <span className="inline-flex items-center gap-1 text-gray-500">
+            <FaMapMarkerAlt className="h-2.5 w-2.5 text-blue-500" />
+            <span>{book.shelf_location}</span>
+          </span>
+        )}
+      </div>
     </div>
   );
 };
 
 const BranchLibraryTab = () => {
   const { branchId } = useParams<{ branchId: string }>();
+  const [subTab, setSubTab] = useState<LibrarySubTab>("books");
+
   const [search, setSearch] = useState("");
   const [selectedCategoryId, setSelectedCategoryId] = useState("");
   const [selectedAuthorId, setSelectedAuthorId] = useState("");
+  const [selectedAvailability, setSelectedAvailability] = useState("");
+
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingBook, setEditingBook] = useState<BranchLibraryBook | null>(
     null
   );
+  const [issueModalBook, setIssueModalBook] = useState<
+    BranchLibraryBook | null | undefined
+  >(undefined);
 
   const [title, setTitle] = useState("");
+  const [bookCode, setBookCode] = useState("");
+  const [shelfLocation, setShelfLocation] = useState("");
+  const [price, setPrice] = useState("0");
+  const [totalCopies, setTotalCopies] = useState("1");
   const [authorId, setAuthorId] = useState("");
   const [categoryId, setCategoryId] = useState("");
   const [description, setDescription] = useState("");
@@ -134,6 +210,10 @@ const BranchLibraryTab = () => {
 
   const debouncedSearch = useDebouncedValue(search, 300);
 
+  const { data: summaryData } = branchLibraryHooks.useBranchLibrarySummary(
+    branchId as string
+  );
+
   const {
     data: booksData,
     isLoading,
@@ -145,6 +225,7 @@ const BranchLibraryTab = () => {
     search: debouncedSearch,
     category_id: selectedCategoryId,
     author_id: selectedAuthorId,
+    availability: selectedAvailability,
   });
 
   const { data: categoriesData } =
@@ -166,6 +247,7 @@ const BranchLibraryTab = () => {
     branchId as string
   );
 
+  const summary = summaryData?.data?.summary;
   const books = useMemo(
     () => booksData?.pages.flatMap((page) => page.data.books) ?? [],
     [booksData]
@@ -184,17 +266,23 @@ const BranchLibraryTab = () => {
   const hasActiveFilters =
     Boolean(search.trim()) ||
     Boolean(selectedCategoryId) ||
-    Boolean(selectedAuthorId);
+    Boolean(selectedAuthorId) ||
+    Boolean(selectedAvailability);
 
   const clearFilters = () => {
     setSearch("");
     setSelectedCategoryId("");
     setSelectedAuthorId("");
+    setSelectedAvailability("");
   };
 
   const openAddModal = () => {
     setEditingBook(null);
     setTitle("");
+    setBookCode("");
+    setShelfLocation("");
+    setPrice("0");
+    setTotalCopies("1");
     setAuthorId("");
     setCategoryId("");
     setDescription("");
@@ -208,6 +296,10 @@ const BranchLibraryTab = () => {
   const openEditModal = (book: BranchLibraryBook) => {
     setEditingBook(book);
     setTitle(book.title || "");
+    setBookCode(book.book_code || "");
+    setShelfLocation(book.shelf_location || "");
+    setPrice(String(book.price ?? 0));
+    setTotalCopies(String(book.total_copies ?? 1));
     setAuthorId(book.author_id || "");
     setCategoryId(book.category_id || "");
     setDescription(book.description || "");
@@ -261,8 +353,15 @@ const BranchLibraryTab = () => {
     e.preventDefault();
     if (!title.trim()) return;
 
+    const parsedCopies = Math.max(0, Number.parseInt(totalCopies || "0", 10) || 0);
+    const parsedPrice = Math.max(0, Number.parseFloat(price || "0") || 0);
+
     const payload = {
       title: title.trim(),
+      book_code: bookCode.trim(),
+      shelf_location: shelfLocation.trim(),
+      price: parsedPrice,
+      total_copies: parsedCopies,
       author_id: authorId || null,
       category_id: categoryId || null,
       description: description.trim(),
@@ -293,7 +392,7 @@ const BranchLibraryTab = () => {
 
   return (
     <div className="space-y-4 pb-8">
-      {/* Header Card */}
+      {/* Header & Summary Card */}
       <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-xs sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
@@ -306,174 +405,284 @@ const BranchLibraryTab = () => {
                   লাইব্রেরি
                 </h1>
                 <span className="rounded-full border border-blue-200 bg-blue-50 px-2 py-0.5 text-xs font-bold text-blue-700">
-                  {toBanglaDigits(totalDocs)} টি বই
+                  {toBanglaDigits(summary?.totalBooks ?? totalDocs)} টি বই
                 </span>
               </div>
               <p className="text-xs font-medium text-gray-500">
-                বইয়ের তালিকা পরিচালনা করুন — এখানকার বইগুলো শিক্ষার্থীর রিপোর্টে
-                পাওয়া যাবে
+                বইয়ের স্টক, অবস্থান এবং ইস্যু/ফেরত পরিচালনা করুন
               </p>
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={openAddModal}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-blue-700"
-          >
-            <FaPlus className="h-3.5 w-3.5" />
-            <span>নতুন বই যোগ করুন</span>
-          </button>
-        </div>
-
-        {/* Search & Author Filter Row */}
-        <div className="mt-4 flex flex-col gap-2.5 sm:flex-row sm:items-center">
-          <div className="relative flex-1">
-            <FaSearch className="pointer-events-none absolute top-1/2 left-3.5 h-3.5 w-3.5 -translate-y-1/2 text-gray-400" />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="বইয়ের নাম, লেখক বা ক্যাটাগরি দিয়ে খুঁজুন..."
-              className="w-full rounded-xl border border-gray-300 bg-white py-2 pr-10 pl-9 text-xs text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 focus:outline-none sm:text-sm"
-            />
-            {search && (
-              <button
-                type="button"
-                onClick={() => setSearch("")}
-                className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer text-xs font-semibold text-gray-400 hover:text-gray-600"
-              >
-                ক্লিয়ার
-              </button>
-            )}
-          </div>
-
-          {authors.length > 0 && (
-            <select
-              value={selectedAuthorId}
-              onChange={(e) => setSelectedAuthorId(e.target.value)}
-              className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs font-medium text-gray-700 focus:border-blue-500 focus:outline-none sm:w-56 sm:text-sm"
-            >
-              <option value="">সব লেখক</option>
-              {authors.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.name}
-                </option>
-              ))}
-            </select>
-          )}
-        </div>
-
-        {/* Category Filter Pills */}
-        {categories.length > 0 && (
-          <div className="mt-3 flex flex-wrap items-center gap-1.5 text-xs">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={() => setSelectedCategoryId("")}
-              className={`shrink-0 cursor-pointer rounded-lg px-2.5 py-1 text-xs font-semibold transition-all ${
-                !selectedCategoryId
-                  ? "bg-blue-600 text-white shadow-2xs"
-                  : "border border-gray-200 bg-white text-gray-600 hover:bg-gray-100"
-              }`}
+              onClick={() => setIssueModalBook(null)}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-700 transition-colors hover:bg-emerald-100"
             >
-              সব ক্যাটাগরি
+              <FaBookOpen className="h-3.5 w-3.5" />
+              <span>বই ইস্যু করুন</span>
             </button>
-            {categories.map((cat) => {
-              const isSelected = selectedCategoryId === cat.id;
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => setSelectedCategoryId(isSelected ? "" : cat.id)}
-                  className={`shrink-0 cursor-pointer rounded-lg px-2.5 py-1 text-xs font-semibold transition-all ${
-                    isSelected
-                      ? "border border-indigo-500 bg-indigo-600 text-white shadow-2xs"
-                      : "border border-gray-200 bg-white text-gray-700 hover:border-indigo-300 hover:bg-indigo-50/70 hover:text-indigo-700"
-                  }`}
-                >
-                  {cat.name}
-                </button>
-              );
-            })}
-            {(selectedCategoryId || selectedAuthorId) && (
-              <button
-                type="button"
-                onClick={clearFilters}
-                className="shrink-0 cursor-pointer rounded-lg border border-gray-200 bg-gray-50 px-2 py-1 text-[11px] font-medium text-gray-500 hover:bg-gray-100 hover:text-gray-700"
-              >
-                রিসেট
-              </button>
-            )}
-          </div>
-        )}
-      </div>
-
-      {/* Books List */}
-      {isLoading ? (
-        <div className="space-y-3 rounded-2xl border border-gray-100 bg-white p-5">
-          {[...Array(4)].map((_, i) => (
-            <div
-              key={i}
-              className="h-16 animate-pulse rounded-xl bg-gray-100"
-            />
-          ))}
-        </div>
-      ) : isError ? (
-        <div className="rounded-2xl border border-red-200 bg-red-50 p-8 text-center">
-          <FaExclamationTriangle className="mx-auto mb-2 h-6 w-6 text-red-500" />
-          <p className="text-sm font-bold text-red-900">
-            লাইব্রেরির বই লোড করা যায়নি
-          </p>
-        </div>
-      ) : books.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-gray-200 bg-white py-12 text-center">
-          <FaBook className="mx-auto mb-2.5 h-10 w-10 text-gray-300" />
-          <p className="text-sm font-semibold text-gray-600">
-            {hasActiveFilters
-              ? "খোঁজার সাথে মিলিয়ে কোনো বই পাওয়া যায়নি"
-              : "লাইব্রেরিতে এখনো কোনো বই যোগ করা হয়নি"}
-          </p>
-          {hasActiveFilters ? (
-            <button
-              type="button"
-              onClick={clearFilters}
-              className="mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-gray-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50"
-            >
-              ফিল্টার ক্লিয়ার
-            </button>
-          ) : (
             <button
               type="button"
               onClick={openAddModal}
-              className="mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-blue-700"
             >
-              <FaPlus className="h-3 w-3" />
-              <span>প্রথম বই যোগ করুন</span>
+              <FaPlus className="h-3.5 w-3.5" />
+              <span>নতুন বই যোগ করুন</span>
             </button>
-          )}
+          </div>
         </div>
+
+        {/* Summary Strip */}
+        {summary && (
+          <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
+            <div className="rounded-xl border border-gray-200/80 bg-gray-50/70 px-3 py-2">
+              <p className="text-[11px] font-semibold text-gray-500">মোট কপি</p>
+              <p className="mt-0.5 text-sm font-bold text-gray-900">
+                {toBanglaDigits(summary.totalCopies)} টি
+              </p>
+            </div>
+            <div className="rounded-xl border border-emerald-200/80 bg-emerald-50/50 px-3 py-2">
+              <p className="text-[11px] font-semibold text-emerald-700">
+                উপলব্ধ কপি
+              </p>
+              <p className="mt-0.5 text-sm font-bold text-emerald-800">
+                {toBanglaDigits(summary.availableCopies)} টি
+              </p>
+            </div>
+            <div className="rounded-xl border border-blue-200/80 bg-blue-50/50 px-3 py-2">
+              <p className="text-[11px] font-semibold text-blue-700">
+                ইস্যুকৃত কপি
+              </p>
+              <p className="mt-0.5 text-sm font-bold text-blue-800">
+                {toBanglaDigits(summary.issuedCopies)} টি
+              </p>
+            </div>
+            <div className="rounded-xl border border-red-200/80 bg-red-50/50 px-3 py-2">
+              <p className="text-[11px] font-semibold text-red-700">
+                সময় পেরোনো
+              </p>
+              <p className="mt-0.5 text-sm font-bold text-red-800">
+                {toBanglaDigits(summary.overdueIssuesCount)} টি
+              </p>
+            </div>
+            <div className="rounded-xl border border-amber-200/80 bg-amber-50/50 px-3 py-2">
+              <p className="text-[11px] font-semibold text-amber-800">
+                হারানো কপি
+              </p>
+              <p className="mt-0.5 text-sm font-bold text-amber-900">
+                {toBanglaDigits(summary.lostCopies)} টি
+              </p>
+            </div>
+            <div className="rounded-xl border border-purple-200/80 bg-purple-50/50 px-3 py-2">
+              <p className="text-[11px] font-semibold text-purple-700">
+                বকেয়া জরিমানা
+              </p>
+              <p className="mt-0.5 text-sm font-bold text-purple-900">
+                ৳{toBanglaDigits(summary.unpaidFineTotal)}
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* Sub-tabs */}
+        <div className="mt-4 flex items-center gap-1.5 border-t border-gray-100 pt-3">
+          <button
+            type="button"
+            onClick={() => setSubTab("books")}
+            className={`flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all sm:text-sm ${
+              subTab === "books"
+                ? "bg-blue-50 text-blue-700 ring-1 ring-blue-200"
+                : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+            }`}
+          >
+            <FaBook className="h-3.5 w-3.5" />
+            <span>বইয়ের তালিকা</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setSubTab("issues")}
+            className={`flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all sm:text-sm ${
+              subTab === "issues"
+                ? "bg-blue-50 text-blue-700 ring-1 ring-blue-200"
+                : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+            }`}
+          >
+            <FaClipboardList className="h-3.5 w-3.5" />
+            <span>ইস্যু ও ফেরত</span>
+            {summary && summary.overdueIssuesCount > 0 && (
+              <span className="rounded-full bg-red-600 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                {toBanglaDigits(summary.overdueIssuesCount)}
+              </span>
+            )}
+          </button>
+        </div>
+      </div>
+
+      {/* Sub-tab Content */}
+      {subTab === "issues" ? (
+        <LibraryIssuesView
+          branchId={branchId as string}
+          onOpenIssueModal={() => setIssueModalBook(null)}
+        />
       ) : (
-        <div className="space-y-4">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {books.map((book) => (
-              <BookCard
-                key={book.id}
-                book={book}
-                onEdit={openEditModal}
-                onDelete={handleDelete}
-              />
-            ))}
+        <>
+          {/* Books Search & Filters Card */}
+          <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-2xs">
+            <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+              <div className="relative flex-1">
+                <FaSearch className="pointer-events-none absolute top-1/2 left-3.5 h-3.5 w-3.5 -translate-y-1/2 text-gray-400" />
+                <input
+                  type="text"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="বইয়ের নাম, কোড, তাক, লেখক বা ক্যাটাগরি দিয়ে খুঁজুন..."
+                  className="w-full rounded-xl border border-gray-300 bg-white py-2 pr-14 pl-9 text-xs text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 focus:outline-none sm:text-sm"
+                />
+                {search && (
+                  <button
+                    type="button"
+                    onClick={() => setSearch("")}
+                    className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer text-xs font-semibold text-gray-400 hover:text-gray-600"
+                  >
+                    ক্লিয়ার
+                  </button>
+                )}
+              </div>
+
+              {authors.length > 0 && (
+                <select
+                  value={selectedAuthorId}
+                  onChange={(e) => setSelectedAuthorId(e.target.value)}
+                  className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs font-medium text-gray-700 focus:border-blue-500 focus:outline-none sm:w-44 sm:text-sm"
+                >
+                  <option value="">সকল লেখক</option>
+                  {authors.map((a) => (
+                    <option key={a.id} value={a.id}>
+                      {a.name}
+                    </option>
+                  ))}
+                </select>
+              )}
+
+              <select
+                value={selectedAvailability}
+                onChange={(e) => setSelectedAvailability(e.target.value)}
+                className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs font-medium text-gray-700 focus:border-blue-500 focus:outline-none sm:w-40 sm:text-sm"
+              >
+                <option value="">সব স্টক</option>
+                <option value="available">শুধু উপলব্ধ</option>
+                <option value="out_of_stock">স্টক শেষ</option>
+                <option value="lost">হারানো আছে</option>
+              </select>
+            </div>
+
+            {categories.length > 0 && (
+              <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                <span className="mr-1 text-[11px] font-bold text-gray-500">
+                  ক্যাটাগরি:
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setSelectedCategoryId("")}
+                  className={`cursor-pointer rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
+                    selectedCategoryId === ""
+                      ? "border-blue-600 bg-blue-600 text-white"
+                      : "border-gray-200 bg-gray-50 text-gray-700 hover:bg-gray-100"
+                  }`}
+                >
+                  সকল
+                </button>
+                {categories.map((cat) => (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() =>
+                      setSelectedCategoryId((prev) =>
+                        prev === cat.id ? "" : cat.id
+                      )
+                    }
+                    className={`cursor-pointer rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
+                      selectedCategoryId === cat.id
+                        ? "border-indigo-600 bg-indigo-600 text-white"
+                        : "border-gray-200 bg-gray-50 text-gray-700 hover:bg-gray-100"
+                    }`}
+                  >
+                    {cat.name}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
-          {hasNextPage && (
-            <LoadMoreButton
-              onClick={() => fetchNextPage()}
-              isLoading={isFetchingNextPage}
-              label="আরও বই লোড করুন"
-              loadingLabel="বই লোড হচ্ছে..."
-            />
+          {/* Book List */}
+          {isLoading ? (
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {[1, 2, 3, 4].map((i) => (
+                <div
+                  key={i}
+                  className="h-32 animate-pulse rounded-2xl border border-gray-200 bg-white p-4"
+                />
+              ))}
+            </div>
+          ) : isError ? (
+            <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-center text-sm text-red-700">
+              <FaExclamationTriangle className="mx-auto mb-2 h-6 w-6" />
+              লাইব্রেরির বই লোড করতে সমস্যা হয়েছে।
+            </div>
+          ) : books.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-gray-300 bg-white p-10 text-center text-gray-500">
+              <FaBook className="mx-auto mb-2.5 h-10 w-10 text-gray-300" />
+              <p className="text-sm font-semibold text-gray-600">
+                {hasActiveFilters
+                  ? "খোঁজার সাথে মিলিয়ে কোনো বই পাওয়া যায়নি"
+                  : "লাইব্রেরিতে এখনো কোনো বই যোগ করা হয়নি"}
+              </p>
+              {hasActiveFilters ? (
+                <button
+                  type="button"
+                  onClick={clearFilters}
+                  className="mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-gray-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50"
+                >
+                  ফিল্টার ক্লিয়ার
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={openAddModal}
+                  className="mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700"
+                >
+                  <FaPlus className="h-3 w-3" />
+                  <span>প্রথম বই যোগ করুন</span>
+                </button>
+              )}
+            </div>
+          ) : (
+            <div className="space-y-4">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {books.map((book) => (
+                  <BookCard
+                    key={book.id}
+                    book={book}
+                    onIssue={(b) => setIssueModalBook(b)}
+                    onEdit={openEditModal}
+                    onDelete={handleDelete}
+                  />
+                ))}
+              </div>
+
+              {hasNextPage && (
+                <LoadMoreButton
+                  onClick={() => fetchNextPage()}
+                  isLoading={isFetchingNextPage}
+                  label="আরও বই লোড করুন"
+                  loadingLabel="বই লোড হচ্ছে..."
+                />
+              )}
+            </div>
           )}
-        </div>
+        </>
       )}
 
       {/* Add / Edit Book Modal */}
@@ -483,7 +692,7 @@ const BranchLibraryTab = () => {
           onClick={closeModal}
         >
           <div
-            className="w-full max-w-lg rounded-2xl border border-gray-200 bg-white shadow-2xl"
+            className="flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4">
@@ -499,7 +708,10 @@ const BranchLibraryTab = () => {
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-3.5 p-5">
+            <form
+              onSubmit={handleSubmit}
+              className="flex-1 space-y-3.5 overflow-y-auto p-5"
+            >
               <div>
                 <label className="mb-1 block text-xs font-bold text-gray-700">
                   বইয়ের নাম <span className="text-red-500">*</span>
@@ -512,6 +724,65 @@ const BranchLibraryTab = () => {
                   placeholder="যেমন: আদর্শ জীবন গঠন"
                   className="w-full rounded-xl border border-gray-300 px-3.5 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none"
                 />
+              </div>
+
+              {/* Book Code & Shelf Location */}
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1 block text-xs font-bold text-gray-700">
+                    বই কোড (ঐচ্ছিক)
+                  </label>
+                  <input
+                    type="text"
+                    value={bookCode}
+                    onChange={(e) => setBookCode(e.target.value)}
+                    placeholder="যেমন: LIB-001"
+                    className="w-full rounded-xl border border-gray-300 px-3.5 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-bold text-gray-700">
+                    তাক / আলমারি অবস্থান (ঐচ্ছিক)
+                  </label>
+                  <input
+                    type="text"
+                    value={shelfLocation}
+                    onChange={(e) => setShelfLocation(e.target.value)}
+                    placeholder="যেমন: আলমারি-১, তাক-২"
+                    className="w-full rounded-xl border border-gray-300 px-3.5 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              {/* Total Copies & Price */}
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1 block text-xs font-bold text-gray-700">
+                    মোট কপি সংখ্যা
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    max={10000}
+                    value={totalCopies}
+                    onChange={(e) => setTotalCopies(e.target.value)}
+                    className="w-full rounded-xl border border-gray-300 px-3.5 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-bold text-gray-700">
+                    বইয়ের মূল্য (৳)
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    step="any"
+                    value={price}
+                    onChange={(e) => setPrice(e.target.value)}
+                    placeholder="যেমন: ১৫০"
+                    className="w-full rounded-xl border border-gray-300 px-3.5 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none"
+                  />
+                </div>
               </div>
 
               {/* Author Dropdown + Inline Create */}
@@ -677,6 +948,14 @@ const BranchLibraryTab = () => {
           </div>
         </div>
       )}
+
+      {/* Issue Book Modal */}
+      <IssueBookModal
+        isOpen={issueModalBook !== undefined}
+        onClose={() => setIssueModalBook(undefined)}
+        branchId={branchId as string}
+        preselectedBook={issueModalBook ?? null}
+      />
     </div>
   );
 };

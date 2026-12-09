@@ -7,6 +7,7 @@ import {
   HiEnvelope,
   HiDocumentText,
 } from "react-icons/hi2";
+import { toBanglaDigits } from "@/constants/reportLevels";
 import type { BranchMember } from "@/types";
 
 interface BranchMemberCardProps {
@@ -69,7 +70,7 @@ const BranchMemberCard = ({
             <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
               {member.serial_no != null && (
                 <span className="shrink-0 rounded-md border border-slate-200/90 bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] font-bold text-slate-700 shadow-2xs">
-                  #{member.serial_no}
+                  {toBanglaDigits(member.serial_no)}
                 </span>
               )}
               <span className="text-sm font-bold tracking-tight text-gray-900 sm:text-base">
