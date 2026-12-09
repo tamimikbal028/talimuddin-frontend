@@ -23,7 +23,7 @@ import { toBanglaDigits } from "@/constants/reportLevels";
 import confirm from "@/utils/sweetAlert";
 import IssueBookModal from "./IssueBookModal";
 import LibraryIssuesView from "./LibraryIssuesView";
-import LibraryFinanceView from "./LibraryFinanceView";
+import BranchFinanceTab from "../finance/BranchFinanceTab";
 import type { BranchLibraryBook } from "@/types";
 
 type LibrarySubTab = "books" | "issues" | "finances";
@@ -438,7 +438,7 @@ const BranchLibraryTab = () => {
 
         {/* Summary Strip */}
         {summary && (
-          <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-7">
+          <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
             <div className="rounded-xl border border-gray-200/80 bg-gray-50/70 px-3 py-2">
               <p className="text-[11px] font-semibold text-gray-500">মোট কপি</p>
               <p className="mt-0.5 text-sm font-bold text-gray-900">
@@ -469,28 +469,12 @@ const BranchLibraryTab = () => {
                 {toBanglaDigits(summary.overdueIssuesCount)} টি
               </p>
             </div>
-            <div className="rounded-xl border border-amber-200/80 bg-amber-50/50 px-3 py-2">
+            <div className="col-span-2 rounded-xl border border-amber-200/80 bg-amber-50/50 px-3 py-2 sm:col-span-1">
               <p className="text-[11px] font-semibold text-amber-800">
                 হারানো কপি
               </p>
               <p className="mt-0.5 text-sm font-bold text-amber-900">
                 {toBanglaDigits(summary.lostCopies)} টি
-              </p>
-            </div>
-            <div className="rounded-xl border border-purple-200/80 bg-purple-50/50 px-3 py-2">
-              <p className="text-[11px] font-semibold text-purple-700">
-                জরিমানা
-              </p>
-              <p className="mt-0.5 text-sm font-bold text-purple-900">
-                {toBanglaDigits(summary.unpaidFineTotal)}
-              </p>
-            </div>
-            <div className="col-span-2 rounded-xl border border-indigo-200/80 bg-indigo-50/50 px-3 py-2 sm:col-span-1">
-              <p className="text-[11px] font-semibold text-indigo-700">
-                লাইব্রেরি ব্যালেন্স
-              </p>
-              <p className="mt-0.5 text-sm font-bold text-indigo-950">
-                {toBanglaDigits(summary.libraryBalance ?? 0)}
               </p>
             </div>
           </div>
@@ -549,7 +533,7 @@ const BranchLibraryTab = () => {
           onOpenIssueModal={() => setIssueModalBook(null)}
         />
       ) : subTab === "finances" ? (
-        <LibraryFinanceView branchId={branchId as string} />
+        <BranchFinanceTab scope="LIBRARY" />
       ) : (
         <>
           {/* Books Search & Filters Card */}

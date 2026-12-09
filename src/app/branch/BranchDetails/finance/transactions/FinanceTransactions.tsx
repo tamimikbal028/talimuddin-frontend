@@ -18,26 +18,35 @@ import {
   TransactionsTableSkeleton,
   FetchingIndicator,
 } from "@/app/shared/LoadingSkeleton/FinanceSkeletons";
-import type { FinanceEntry } from "@/types";
+import type { FinanceEntry, FinanceScope } from "@/types";
 import {
   FaPlus,
   FaChevronDown,
   FaChevronUp,
   FaMoneyBillWave,
+  FaLock,
 } from "react-icons/fa";
 
-const FinanceTransactions = () => {
+interface FinanceTransactionsProps {
+  scope?: FinanceScope;
+}
+
+const FinanceTransactions = ({ scope = "MAIN" }: FinanceTransactionsProps) => {
   const { branchId } = useParams<{ branchId: string }>();
 
   // Current logged in user
   const { user } = authHooks.useUser();
 
-  // Only Branch Admin or Branch Moderator can add entries / manage finance
+  // MAIN: Branch Admin / Moderator | LIBRARY: Branch Admin / App Admin only
   const { data: branchDetailsData } = branchHooks.useBranchDetails();
   const meta = branchDetailsData?.data?.meta;
-  const canManageFinance = !!meta?.is_admin || !!meta?.is_moderator;
-  const isAdmin = !!meta?.is_admin;
-  const isModerator = !!meta?.is_moderator && !isAdmin;
+  const isAppAdmin = user?.user_type === "ADMIN";
+  const isLibraryScope = scope === "LIBRARY";
+  const isAdmin = !!meta?.is_admin || (isLibraryScope && isAppAdmin);
+  const isModerator = !isLibraryScope && !!meta?.is_moderator && !isAdmin;
+  const canManageFinance = isLibraryScope
+    ? isAdmin
+    : !!meta?.is_admin || !!meta?.is_moderator;
 
   // State for adding/editing entry modal
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -64,12 +73,13 @@ const FinanceTransactions = () => {
   const [expandedRows, setExpandedRows] = useState<Record<string, boolean>>({});
 
   // Query categories for filter dropdown
-  const { data: categoriesData } = useCategoriesList(branchId as string);
+  const { data: categoriesData } = useCategoriesList(branchId as string, scope);
   const categories = categoriesData?.data?.categories ?? [];
 
   // Query transactions
   const limit = 15;
   const filters = {
+    scope,
     type: type || undefined,
     category_id: categoryId || undefined,
     payment_status: paymentStatus || undefined,
@@ -82,7 +92,10 @@ const FinanceTransactions = () => {
     branchId as string,
     filters
   );
-  const { mutate: deleteEntry } = useDeleteFinanceEntry(branchId as string);
+  const { mutate: deleteEntry } = useDeleteFinanceEntry(
+    branchId as string,
+    scope
+  );
 
   const entries = data?.data?.entries ?? [];
   const pagination = data?.data?.pagination;
@@ -92,6 +105,10 @@ const FinanceTransactions = () => {
   };
 
   const handleDelete = async (entry: FinanceEntry) => {
+    if (entry.is_system_locked) {
+      toast.error("সিস্টেম অটো এন্ট্রি ডিলিট করা যাবে না");
+      return;
+    }
     const isOwner = !!user?.id && user.id === entry.recorded_by?.id;
     const hasDue =
       (entry.due_amount !== undefined && entry.due_amount > 0) ||
@@ -124,6 +141,10 @@ const FinanceTransactions = () => {
   };
 
   const handleEdit = async (entry: FinanceEntry) => {
+    if (entry.is_system_locked) {
+      toast.error("সিস্টেম অটো এন্ট্রি এডিট করা যাবে না");
+      return;
+    }
     const isOwner = !!user?.id && user.id === entry.recorded_by?.id;
     const hasDue =
       (entry.due_amount !== undefined && entry.due_amount > 0) ||
@@ -303,12 +324,23 @@ const FinanceTransactions = () => {
 
                         {/* Category & Status */}
                         <td className="max-w-[145px] border-b border-gray-200/80 px-2.5 py-3.5 sm:max-w-xs sm:px-5 md:max-w-sm lg:max-w-none">
-                          <span
-                            className="block max-w-[138px] truncate font-semibold text-gray-900 sm:max-w-xs md:max-w-sm lg:max-w-none"
-                            title={entry.category?.name}
-                          >
-                            {entry.category?.name}
-                          </span>
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span
+                              className="block max-w-[138px] truncate font-semibold text-gray-900 sm:max-w-xs md:max-w-sm lg:max-w-none"
+                              title={entry.category?.name}
+                            >
+                              {entry.category?.name}
+                            </span>
+                            {entry.is_system_locked && (
+                              <span
+                                className="inline-flex shrink-0 items-center gap-1 rounded-full border border-slate-200 bg-slate-100 px-1.5 py-0.5 text-[9px] font-bold text-slate-600"
+                                title="সিস্টেম কর্তৃক স্বয়ংক্রিয়ভাবে যুক্ত"
+                              >
+                                <FaLock className="h-2 w-2" />
+                                অটো
+                              </span>
+                            )}
+                          </div>
                           <div className="mt-1 flex items-center gap-1.5 whitespace-nowrap">
                             {entry.payment_status === "PARTIAL" ? (
                               <span className="inline-flex shrink-0 items-center rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[9px] font-bold text-amber-800 sm:text-[10px]">
@@ -377,7 +409,9 @@ const FinanceTransactions = () => {
                           <div className="flex items-center justify-center gap-1 sm:gap-2">
                             {/* Slot 1: Due Action button */}
                             {canManageFinance &&
-                              (hasDue && isOwner ? (
+                              (!entry.is_system_locked &&
+                              hasDue &&
+                              (isLibraryScope ? isOwner || isAppAdmin : isOwner) ? (
                                 <button
                                   type="button"
                                   onClick={(e) => {
@@ -435,6 +469,7 @@ const FinanceTransactions = () => {
                       {isExpanded && canExpand && (
                         <TransactionExpandedRow
                           entry={entry}
+                          scope={scope}
                           canManageFinance={!!canManageFinance}
                           isAdmin={isAdmin}
                           isModerator={isModerator}
@@ -563,6 +598,7 @@ const FinanceTransactions = () => {
       <FinanceAddEntryForm
         isOpen={isModalOpen}
         branchId={branchId as string}
+        scope={scope}
         entryToEdit={editingEntry}
         actionCode={editingActionCode}
         onClose={() => {
@@ -576,6 +612,7 @@ const FinanceTransactions = () => {
       <CollectDueModal
         isOpen={isDueModalOpen}
         branchId={branchId as string}
+        scope={scope}
         entry={selectedDueEntry}
         onClose={() => {
           setIsDueModalOpen(false);

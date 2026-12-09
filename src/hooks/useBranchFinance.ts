@@ -3,47 +3,64 @@ import { branchFinanceServices } from "@/services/branchFinance.service";
 import { toast } from "sonner";
 import { handleMutationError } from "@/utils/errorHandler";
 import { FINANCE_KEYS } from "@/constants/queryKeys";
-import type { CreateFinanceEntryRequest } from "@/types";
+import type { CreateFinanceEntryRequest, FinanceScope } from "@/types";
 
-const useCategoriesList = (branchId: string) => {
-  return useQuery({
-    queryKey: [FINANCE_KEYS.CATEGORIES_LIST, branchId],
-    queryFn: () => branchFinanceServices.getCategoriesList(branchId),
-    enabled: !!branchId,
-    staleTime: 1000 * 60 * 10, // 10 minutes
+const invalidateScopedFinanceQueries = (
+  queryClient: ReturnType<typeof useQueryClient>,
+  branchId: string,
+  scope: FinanceScope
+) => {
+  queryClient.invalidateQueries({
+    queryKey: [FINANCE_KEYS.ENTRIES, branchId, scope],
+  });
+  queryClient.invalidateQueries({
+    queryKey: [FINANCE_KEYS.SUMMARY, branchId, scope],
+  });
+  queryClient.invalidateQueries({
+    queryKey: [FINANCE_KEYS.CATEGORIES, branchId, scope],
+  });
+  queryClient.invalidateQueries({
+    queryKey: [FINANCE_KEYS.MONTH_EXPORT, branchId, scope],
   });
 };
 
-const useCreateCategory = (branchId: string) => {
+const useCategoriesList = (branchId: string, scope: FinanceScope = "MAIN") => {
+  return useQuery({
+    queryKey: [FINANCE_KEYS.CATEGORIES_LIST, branchId, scope],
+    queryFn: () => branchFinanceServices.getCategoriesList(branchId, scope),
+    enabled: !!branchId,
+    staleTime: 1000 * 60 * 10,
+  });
+};
+
+const useCreateCategory = (branchId: string, scope: FinanceScope = "MAIN") => {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: (data: { name: string; type: "INCOME" | "EXPENSE" }) =>
-      branchFinanceServices.createCategory(branchId, data),
+      branchFinanceServices.createCategory(branchId, { ...data, scope }),
     onSuccess: (response) => {
       toast.success(response.message);
       queryClient.invalidateQueries({
-        queryKey: [FINANCE_KEYS.CATEGORIES_LIST, branchId],
+        queryKey: [FINANCE_KEYS.CATEGORIES_LIST, branchId, scope],
       });
     },
     onError: handleMutationError("Failed to create category"),
   });
 };
 
-const useCreateFinanceEntry = (branchId: string) => {
+const useCreateFinanceEntry = (
+  branchId: string,
+  scope: FinanceScope = "MAIN"
+) => {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: (data: CreateFinanceEntryRequest) =>
-      branchFinanceServices.createFinanceEntry(branchId, data),
+      branchFinanceServices.createFinanceEntry(branchId, { ...data, scope }),
     onSuccess: (response) => {
       toast.success(response.message);
-      // Invalidate all related queries
-      queryClient.invalidateQueries({ queryKey: [FINANCE_KEYS.ENTRIES, branchId] });
-      queryClient.invalidateQueries({ queryKey: [FINANCE_KEYS.SUMMARY, branchId] });
-      queryClient.invalidateQueries({
-        queryKey: [FINANCE_KEYS.CATEGORIES, branchId],
-      });
+      invalidateScopedFinanceQueries(queryClient, branchId, scope);
     },
     onError: handleMutationError("Failed to save transaction"),
   });
@@ -52,6 +69,7 @@ const useCreateFinanceEntry = (branchId: string) => {
 const useFinanceEntries = (
   branchId: string,
   filters: {
+    scope?: FinanceScope;
     type?: string;
     category_id?: string;
     payment_status?: string;
@@ -62,9 +80,11 @@ const useFinanceEntries = (
     endDate?: string;
   }
 ) => {
+  const scope = filters.scope || "MAIN";
   return useQuery({
-    queryKey: [FINANCE_KEYS.ENTRIES, branchId, filters],
-    queryFn: () => branchFinanceServices.getFinanceEntries(branchId, filters),
+    queryKey: [FINANCE_KEYS.ENTRIES, branchId, scope, filters],
+    queryFn: () =>
+      branchFinanceServices.getFinanceEntries(branchId, { ...filters, scope }),
     enabled: !!branchId,
   });
 };
@@ -72,12 +92,14 @@ const useFinanceEntries = (
 const useMemberFinanceEntries = (
   branchId: string,
   memberId?: string,
-  enabled = false
+  enabled = false,
+  scope: FinanceScope = "MAIN"
 ) => {
   return useQuery({
-    queryKey: [FINANCE_KEYS.ENTRIES, branchId, "member", memberId],
+    queryKey: [FINANCE_KEYS.ENTRIES, branchId, scope, "member", memberId],
     queryFn: () =>
       branchFinanceServices.getFinanceEntries(branchId, {
+        scope,
         member_id: memberId,
         limit: 100,
       }),
@@ -86,18 +108,23 @@ const useMemberFinanceEntries = (
   });
 };
 
-const useFinanceSummary = (branchId: string) => {
+const useFinanceSummary = (branchId: string, scope: FinanceScope = "MAIN") => {
   return useQuery({
-    queryKey: [FINANCE_KEYS.SUMMARY, branchId],
-    queryFn: () => branchFinanceServices.getFinanceSummary(branchId),
+    queryKey: [FINANCE_KEYS.SUMMARY, branchId, scope],
+    queryFn: () => branchFinanceServices.getFinanceSummary(branchId, scope),
     enabled: !!branchId,
   });
 };
 
-const useFinanceCategories = (branchId: string, type?: "INCOME" | "EXPENSE") => {
+const useFinanceCategories = (
+  branchId: string,
+  type?: "INCOME" | "EXPENSE",
+  scope: FinanceScope = "MAIN"
+) => {
   return useQuery({
-    queryKey: [FINANCE_KEYS.CATEGORIES, branchId, type],
-    queryFn: () => branchFinanceServices.getFinanceCategories(branchId, type),
+    queryKey: [FINANCE_KEYS.CATEGORIES, branchId, scope, type],
+    queryFn: () =>
+      branchFinanceServices.getFinanceCategories(branchId, type, scope),
     enabled: !!branchId,
   });
 };
@@ -106,16 +133,21 @@ const useFinanceMonthExport = (
   branchId: string,
   year: number,
   month: number,
-  enabled = false
+  enabled = false,
+  scope: FinanceScope = "MAIN"
 ) => {
   return useQuery({
-    queryKey: [FINANCE_KEYS.MONTH_EXPORT, branchId, year, month],
-    queryFn: () => branchFinanceServices.getFinanceMonthExport(branchId, year, month),
+    queryKey: [FINANCE_KEYS.MONTH_EXPORT, branchId, scope, year, month],
+    queryFn: () =>
+      branchFinanceServices.getFinanceMonthExport(branchId, year, month, scope),
     enabled: enabled && !!branchId && year > 0 && month > 0,
   });
 };
 
-const useUpdateFinanceEntry = (branchId: string) => {
+const useUpdateFinanceEntry = (
+  branchId: string,
+  scope: FinanceScope = "MAIN"
+) => {
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -125,63 +157,78 @@ const useUpdateFinanceEntry = (branchId: string) => {
     }: {
       entryId: string;
       data: CreateFinanceEntryRequest;
-    }) => branchFinanceServices.updateFinanceEntry(branchId, entryId, data),
+    }) =>
+      branchFinanceServices.updateFinanceEntry(branchId, entryId, {
+        ...data,
+        scope,
+      }),
     onSuccess: (response) => {
       toast.success(response.message);
-      // Invalidate all related queries
-      queryClient.invalidateQueries({ queryKey: [FINANCE_KEYS.ENTRIES, branchId] });
-      queryClient.invalidateQueries({ queryKey: [FINANCE_KEYS.SUMMARY, branchId] });
-      queryClient.invalidateQueries({
-        queryKey: [FINANCE_KEYS.CATEGORIES, branchId],
-      });
+      invalidateScopedFinanceQueries(queryClient, branchId, scope);
     },
     onError: handleMutationError("Failed to update transaction"),
   });
 };
 
-const useDeleteFinanceEntry = (branchId: string) => {
+const useDeleteFinanceEntry = (
+  branchId: string,
+  scope: FinanceScope = "MAIN"
+) => {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: (args: string | { entryId: string; actionCode?: string }) => {
       const entryId = typeof args === "string" ? args : args.entryId;
       const actionCode = typeof args === "string" ? undefined : args.actionCode;
-      return branchFinanceServices.deleteFinanceEntry(branchId, entryId, actionCode);
+      return branchFinanceServices.deleteFinanceEntry(
+        branchId,
+        entryId,
+        actionCode,
+        scope
+      );
     },
     onSuccess: (response) => {
       toast.success(response.message);
-      // Invalidate all related queries
-      queryClient.invalidateQueries({ queryKey: [FINANCE_KEYS.ENTRIES, branchId] });
-      queryClient.invalidateQueries({ queryKey: [FINANCE_KEYS.SUMMARY, branchId] });
-      queryClient.invalidateQueries({
-        queryKey: [FINANCE_KEYS.CATEGORIES, branchId],
-      });
+      invalidateScopedFinanceQueries(queryClient, branchId, scope);
     },
     onError: handleMutationError("Failed to delete transaction"),
   });
 };
 
-const useRecordFinancePayment = (branchId: string, entryId: string) => {
+const useRecordFinancePayment = (
+  branchId: string,
+  entryId: string,
+  scope: FinanceScope = "MAIN"
+) => {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: (data: { amount: number; date: string; note?: string }) =>
-      branchFinanceServices.recordFinancePayment(branchId, entryId, data),
+      branchFinanceServices.recordFinancePayment(branchId, entryId, {
+        ...data,
+        scope,
+      }),
     onSuccess: (response) => {
       toast.success(response.message);
-      queryClient.invalidateQueries({ queryKey: [FINANCE_KEYS.ENTRIES, branchId] });
-      queryClient.invalidateQueries({ queryKey: [FINANCE_KEYS.SUMMARY, branchId] });
-      queryClient.invalidateQueries({ queryKey: [FINANCE_KEYS.CATEGORIES, branchId] });
-      queryClient.invalidateQueries({ queryKey: [FINANCE_KEYS.PAYMENTS, branchId, entryId] });
+      invalidateScopedFinanceQueries(queryClient, branchId, scope);
+      queryClient.invalidateQueries({
+        queryKey: [FINANCE_KEYS.PAYMENTS, branchId, entryId],
+      });
     },
     onError: handleMutationError("Failed to record payment"),
   });
 };
 
-const useFinancePayments = (branchId: string, entryId: string, enabled = true) => {
+const useFinancePayments = (
+  branchId: string,
+  entryId: string,
+  enabled = true,
+  scope: FinanceScope = "MAIN"
+) => {
   return useQuery({
-    queryKey: [FINANCE_KEYS.PAYMENTS, branchId, entryId],
-    queryFn: () => branchFinanceServices.getFinancePayments(branchId, entryId),
+    queryKey: [FINANCE_KEYS.PAYMENTS, branchId, entryId, scope],
+    queryFn: () =>
+      branchFinanceServices.getFinancePayments(branchId, entryId, scope),
     enabled: enabled && !!branchId && !!entryId,
   });
 };

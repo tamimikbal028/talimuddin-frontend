@@ -13,10 +13,18 @@ import {
   OverviewSkeleton,
   FetchingIndicator,
 } from "@/app/shared/LoadingSkeleton/FinanceSkeletons";
+import type { FinanceScope } from "@/types";
 
-const FinanceOverview = () => {
+interface FinanceOverviewProps {
+  scope?: FinanceScope;
+}
+
+const FinanceOverview = ({ scope = "MAIN" }: FinanceOverviewProps) => {
   const { branchId } = useParams<{ branchId: string }>();
-  const { data, isLoading, isFetching } = useFinanceSummary(branchId as string);
+  const { data, isLoading, isFetching } = useFinanceSummary(
+    branchId as string,
+    scope
+  );
 
   const overall = data?.data?.overall;
   const monthlyStats = data?.data?.monthlyStats ?? [];

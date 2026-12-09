@@ -1,10 +1,15 @@
 import type { User } from "./user.types";
 
+export type FinanceScope = "MAIN" | "LIBRARY";
+
 export interface FinanceCategory {
   id: string;
   branch_id: string;
   name: string;
   type: "INCOME" | "EXPENSE";
+  scope?: FinanceScope;
+  is_locked?: boolean;
+  is_auto_only?: boolean;
   created_at: string;
 }
 
@@ -27,6 +32,9 @@ export interface FinanceEntry {
   id: string;
   branch_id: string;
   type: "INCOME" | "EXPENSE";
+  scope?: FinanceScope;
+  is_system_locked?: boolean;
+  library_issue_id?: string | null;
   amount: number;
   total_amount?: number;
   paid_amount?: number;
@@ -52,6 +60,8 @@ export interface FinanceEntry {
     id: string;
     name: string;
     type: "INCOME" | "EXPENSE";
+    scope?: FinanceScope;
+    is_locked?: boolean;
   };
 }
 
@@ -81,6 +91,7 @@ export interface FinanceCategoryBreakdown {
   id: string;
   category: string;
   type: "INCOME" | "EXPENSE";
+  is_locked?: boolean;
   income: number;
   expense: number;
   balance: number;
@@ -122,6 +133,7 @@ export interface FinanceSummaryResponse {
 
 export interface CreateFinanceEntryRequest {
   type: "INCOME" | "EXPENSE";
+  scope?: FinanceScope;
   amount: number;
   total_amount?: number;
   paid_amount?: number;
@@ -142,6 +154,7 @@ export interface RecordFinancePaymentRequest {
   amount: number;
   date: string;
   note?: string;
+  scope?: FinanceScope;
 }
 
 export interface RecordFinancePaymentResponse {

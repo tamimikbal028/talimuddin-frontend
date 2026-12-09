@@ -13,20 +13,23 @@ import type {
   RecordFinancePaymentResponse,
   FinancePaymentsResponse,
   BranchActionCodeResponse,
+  FinanceScope,
 } from "../types";
 
 const getCategoriesList = async (
-  branchId: string
+  branchId: string,
+  scope: FinanceScope = "MAIN"
 ): Promise<CategoriesListResponse> => {
   const response = await api.get<CategoriesListResponse>(
-    `/branches/${branchId}/finance/categories-list`
+    `/branches/${branchId}/finance/categories-list`,
+    { params: { scope } }
   );
   return response.data;
 };
 
 const createCategory = async (
   branchId: string,
-  data: { name: string; type: "INCOME" | "EXPENSE" }
+  data: { name: string; type: "INCOME" | "EXPENSE"; scope?: FinanceScope }
 ): Promise<CreateCategoryResponse> => {
   const response = await api.post<CreateCategoryResponse>(
     `/branches/${branchId}/finance/categories`,
@@ -49,6 +52,7 @@ const createFinanceEntry = async (
 const getFinanceEntries = async (
   branchId: string,
   filters: {
+    scope?: FinanceScope;
     type?: string;
     category_id?: string;
     payment_status?: string;
@@ -60,6 +64,7 @@ const getFinanceEntries = async (
   }
 ): Promise<FinanceEntriesResponse> => {
   const params = new URLSearchParams();
+  params.append("scope", filters.scope || "MAIN");
   if (filters.type) params.append("type", filters.type);
   if (filters.category_id) params.append("category_id", filters.category_id);
   if (filters.payment_status)
@@ -77,33 +82,40 @@ const getFinanceEntries = async (
 };
 
 const getFinanceSummary = async (
-  branchId: string
+  branchId: string,
+  scope: FinanceScope = "MAIN"
 ): Promise<FinanceSummaryResponse> => {
   const response = await api.get<FinanceSummaryResponse>(
-    `/branches/${branchId}/finance/summary`
+    `/branches/${branchId}/finance/summary`,
+    { params: { scope } }
   );
   return response.data;
 };
 
 const getFinanceCategories = async (
   branchId: string,
-  type?: "INCOME" | "EXPENSE"
+  type?: "INCOME" | "EXPENSE",
+  scope: FinanceScope = "MAIN"
 ): Promise<FinanceCategoriesBreakdownResponse> => {
-  let url = `/branches/${branchId}/finance/categories`;
-  if (type) {
-    url += `?type=${type}`;
-  }
-  const response = await api.get<FinanceCategoriesBreakdownResponse>(url);
+  const params = new URLSearchParams();
+  params.append("scope", scope);
+  if (type) params.append("type", type);
+
+  const response = await api.get<FinanceCategoriesBreakdownResponse>(
+    `/branches/${branchId}/finance/categories?${params.toString()}`
+  );
   return response.data;
 };
 
 const getFinanceMonthExport = async (
   branchId: string,
   year: number,
-  month: number
+  month: number,
+  scope: FinanceScope = "MAIN"
 ): Promise<FinanceMonthExportResponse> => {
   const response = await api.get<FinanceMonthExportResponse>(
-    `/branches/${branchId}/finance/export/month?year=${year}&month=${month}`
+    `/branches/${branchId}/finance/export/month`,
+    { params: { year, month, scope } }
   );
   return response.data;
 };
@@ -111,12 +123,14 @@ const getFinanceMonthExport = async (
 const deleteFinanceEntry = async (
   branchId: string,
   entryId: string,
-  actionCode?: string
+  actionCode?: string,
+  scope: FinanceScope = "MAIN"
 ): Promise<DeleteFinanceEntryResponse> => {
   const response = await api.delete<DeleteFinanceEntryResponse>(
     `/branches/${branchId}/finance/${entryId}`,
     {
-      data: actionCode ? { actionCode } : undefined,
+      params: { scope },
+      data: actionCode ? { actionCode, scope } : { scope },
       headers: actionCode ? { "x-action-code": actionCode } : undefined,
     }
   );
@@ -154,10 +168,12 @@ const recordFinancePayment = async (
 
 const getFinancePayments = async (
   branchId: string,
-  entryId: string
+  entryId: string,
+  scope: FinanceScope = "MAIN"
 ): Promise<FinancePaymentsResponse> => {
   const response = await api.get<FinancePaymentsResponse>(
-    `/branches/${branchId}/finance/${entryId}/payments`
+    `/branches/${branchId}/finance/${entryId}/payments`,
+    { params: { scope } }
   );
   return response.data;
 };

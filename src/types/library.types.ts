@@ -106,70 +106,6 @@ export interface BranchLibrarySummary {
   overdueIssuesCount: number;
   unpaidFineCount: number;
   unpaidFineTotal: number;
-  libraryBalance: number;
-  totalFinanceIncome: number;
-  totalFinanceExpense: number;
-  totalDonations: number;
-}
-
-export type LibraryFinanceType = "INCOME" | "EXPENSE";
-export type LibraryFinanceCategory =
-  | "FINE_INCOME"
-  | "FINE_REFUND"
-  | "DONATION"
-  | "BOOK_PURCHASE"
-  | "OTHER_INCOME"
-  | "OTHER_EXPENSE";
-
-export type LibraryManualFinanceCategory =
-  | "DONATION"
-  | "BOOK_PURCHASE"
-  | "OTHER_INCOME"
-  | "OTHER_EXPENSE";
-
-export interface BranchLibraryFinance {
-  id: string;
-  branch_id: string;
-  type: LibraryFinanceType;
-  category: LibraryFinanceCategory;
-  amount: number;
-  transaction_date: string;
-  person_name: string;
-  person_phone: string;
-  note: string;
-  issue_id?: string | null;
-  member_id?: string | null;
-  is_auto: boolean;
-  recorded_by?: string | null;
-  created_at: string;
-  updated_at: string;
-}
-
-export interface BranchLibraryFinanceSummary {
-  totalIncome: number;
-  totalExpense: number;
-  balance: number;
-  totalDonations: number;
-  netFines: number;
-}
-
-export interface CreateLibraryFinancePayload {
-  category: LibraryManualFinanceCategory;
-  amount: number;
-  transaction_date?: string;
-  person_name?: string;
-  person_phone?: string;
-  member_id?: string | null;
-  note?: string;
-}
-
-export interface UpdateLibraryFinancePayload {
-  category?: LibraryManualFinanceCategory;
-  amount?: number;
-  transaction_date?: string;
-  person_name?: string;
-  person_phone?: string;
-  note?: string;
 }
 
 export interface CreateBookIssuePayload {
@@ -240,19 +176,5 @@ export type BranchLibraryIssueMutationResponse = ApiResponse<{
 }>;
 
 export type DeleteBranchLibraryIssueResponse = ApiResponse<{
-  deleted: boolean;
-}>;
-
-export type GetBranchLibraryFinancesResponse = ApiResponse<{
-  finances: BranchLibraryFinance[];
-  summary: BranchLibraryFinanceSummary;
-  pagination: Pagination;
-}>;
-
-export type BranchLibraryFinanceMutationResponse = ApiResponse<{
-  finance: BranchLibraryFinance;
-}>;
-
-export type DeleteBranchLibraryFinanceResponse = ApiResponse<{
   deleted: boolean;
 }>;

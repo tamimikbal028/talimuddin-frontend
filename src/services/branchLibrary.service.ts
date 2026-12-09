@@ -1,32 +1,26 @@
 import api from "@/config/axios";
 import {
   LIBRARY_BOOKS_LIMIT,
-  LIBRARY_FINANCES_LIMIT,
   LIBRARY_ISSUES_LIMIT,
 } from "@/constants";
 import type {
   BranchBookMutationResponse,
-  BranchLibraryFinanceMutationResponse,
   BranchLibraryIssueMutationResponse,
   CollectLibraryFinePayload,
   CreateBookIssuePayload,
   CreateBranchBookPayload,
   CreateBranchLibraryAuthorResponse,
   CreateBranchLibraryCategoryResponse,
-  CreateLibraryFinancePayload,
   DeleteBranchBookResponse,
-  DeleteBranchLibraryFinanceResponse,
   DeleteBranchLibraryIssueResponse,
   GetBranchBooksResponse,
   GetBranchLibraryAuthorsResponse,
   GetBranchLibraryCategoriesResponse,
-  GetBranchLibraryFinancesResponse,
   GetBranchLibraryIssuesResponse,
   GetBranchLibrarySummaryResponse,
   MarkBookLostPayload,
   ReturnBookIssuePayload,
   UpdateBranchBookPayload,
-  UpdateLibraryFinancePayload,
 } from "@/types";
 
 const getCategories = async (
@@ -240,66 +234,6 @@ const deleteIssue = async (
   return response.data;
 };
 
-const getFinances = async (
-  branchId: string,
-  filters: {
-    page?: number;
-    limit?: number;
-    type?: string;
-    category?: string;
-    search?: string;
-  } = {}
-): Promise<GetBranchLibraryFinancesResponse> => {
-  const params = new URLSearchParams();
-  params.append("page", String(filters.page ?? 1));
-  params.append("limit", String(filters.limit ?? LIBRARY_FINANCES_LIMIT));
-  if (filters.type && filters.type !== "ALL") {
-    params.append("type", filters.type);
-  }
-  if (filters.category && filters.category !== "ALL") {
-    params.append("category", filters.category);
-  }
-  if (filters.search?.trim()) params.append("search", filters.search.trim());
-
-  const response = await api.get<GetBranchLibraryFinancesResponse>(
-    `/branches/${branchId}/library/finances?${params.toString()}`
-  );
-  return response.data;
-};
-
-const createFinance = async (
-  branchId: string,
-  payload: CreateLibraryFinancePayload
-): Promise<BranchLibraryFinanceMutationResponse> => {
-  const response = await api.post<BranchLibraryFinanceMutationResponse>(
-    `/branches/${branchId}/library/finances`,
-    payload
-  );
-  return response.data;
-};
-
-const updateFinance = async (
-  branchId: string,
-  financeId: string,
-  payload: UpdateLibraryFinancePayload
-): Promise<BranchLibraryFinanceMutationResponse> => {
-  const response = await api.patch<BranchLibraryFinanceMutationResponse>(
-    `/branches/${branchId}/library/finances/${financeId}`,
-    payload
-  );
-  return response.data;
-};
-
-const deleteFinance = async (
-  branchId: string,
-  financeId: string
-): Promise<DeleteBranchLibraryFinanceResponse> => {
-  const response = await api.delete<DeleteBranchLibraryFinanceResponse>(
-    `/branches/${branchId}/library/finances/${financeId}`
-  );
-  return response.data;
-};
-
 const branchLibraryServices = {
   getCategories,
   createCategory,
@@ -318,10 +252,6 @@ const branchLibraryServices = {
   markIssueLost,
   collectIssueFine,
   deleteIssue,
-  getFinances,
-  createFinance,
-  updateFinance,
-  deleteFinance,
 } as const;
 
 export default branchLibraryServices;

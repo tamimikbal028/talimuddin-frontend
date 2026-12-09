@@ -8,11 +8,12 @@ import {
 import authHooks from "@/hooks/useAuth";
 import { toast } from "sonner";
 import { formatCurrency, getMonthName } from "../../financeUtils";
-import type { FinanceEntry } from "@/types";
+import type { FinanceEntry, FinanceScope } from "@/types";
 
 interface CollectDueModalProps {
   isOpen: boolean;
   branchId: string;
+  scope?: FinanceScope;
   entry: FinanceEntry | null;
   onClose: () => void;
   onSuccess?: () => void;
@@ -21,6 +22,7 @@ interface CollectDueModalProps {
 const CollectDueModal = ({
   isOpen,
   branchId,
+  scope = "MAIN",
   entry,
   onClose,
   onSuccess,
@@ -40,13 +42,15 @@ const CollectDueModal = ({
 
   const { mutate: recordPayment, isPending } = useRecordFinancePayment(
     branchId,
-    entryId
+    entryId,
+    scope
   );
 
   const { data: paymentsData, isLoading: isLoadingPayments } = useFinancePayments(
     branchId,
     entryId,
-    isOpen && !!entryId
+    isOpen && !!entryId,
+    scope
   );
 
   const payments = paymentsData?.data?.payments || [];

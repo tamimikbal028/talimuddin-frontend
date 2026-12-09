@@ -22,7 +22,7 @@ import {
 } from "@/hooks/useBranchFinance";
 import branchHooks from "@/hooks/useBranch";
 import { toast } from "sonner";
-import type { FinanceEntry } from "@/types";
+import type { FinanceEntry, FinanceScope } from "@/types";
 
 const entrySchema = z
   .object({
@@ -66,6 +66,7 @@ type EntryFormData = z.infer<typeof entrySchema>;
 interface FinanceAddEntryFormProps {
   isOpen: boolean;
   branchId: string;
+  scope?: FinanceScope;
   entryToEdit?: FinanceEntry | null;
   actionCode?: string;
   onClose: () => void;
@@ -75,19 +76,23 @@ interface FinanceAddEntryFormProps {
 const FinanceAddEntryForm = ({
   isOpen,
   branchId,
+  scope = "MAIN",
   entryToEdit,
   actionCode,
   onClose,
   onSuccess,
 }: FinanceAddEntryFormProps) => {
-  const { data: categoriesData, isLoading: isCatLoading } =
-    useCategoriesList(branchId);
+  const isLibraryScope = scope === "LIBRARY";
+  const { data: categoriesData, isLoading: isCatLoading } = useCategoriesList(
+    branchId,
+    scope
+  );
   const { mutate: createCategory, isPending: isCreatingCat } =
-    useCreateCategory(branchId);
+    useCreateCategory(branchId, scope);
   const { mutate: createEntry, isPending: isCreatingEntry } =
-    useCreateFinanceEntry(branchId);
+    useCreateFinanceEntry(branchId, scope);
   const { mutate: updateEntry, isPending: isUpdatingEntry } =
-    useUpdateFinanceEntry(branchId);
+    useUpdateFinanceEntry(branchId, scope);
 
   const isSavingEntry = isCreatingEntry || isUpdatingEntry;
   const isEditing = !!entryToEdit;
@@ -198,9 +203,9 @@ const FinanceAddEntryForm = ({
   const enteredAmount = watch("amount");
   const enteredPaidAmount = watch("paid_amount");
 
-  // Filter categories by selected type (INCOME / EXPENSE)
+  // Filter categories by selected type (INCOME / EXPENSE) and exclude auto-only categories from manual entry
   const filteredCategories = categories.filter(
-    (cat) => cat.type === selectedType
+    (cat) => cat.type === selectedType && !cat.is_auto_only
   );
 
   const handleCreateCustomCategory = () => {
@@ -254,7 +259,8 @@ const FinanceAddEntryForm = ({
       category_id: data.category_id,
       note: data.note || undefined,
       date: data.date,
-      salary_month: data.is_salary_entry ? data.salary_month : null,
+      salary_month:
+        !isLibraryScope && data.is_salary_entry ? data.salary_month : null,
       member_id: data.member_id || undefined,
       personName: data.personName || undefined,
       personPhone: data.personPhone || undefined,
@@ -482,7 +488,7 @@ const FinanceAddEntryForm = ({
                 )}
               </div>
 
-              {selectedType === "INCOME" && (
+              {!isLibraryScope && selectedType === "INCOME" && (
                 <div className="sm:col-span-2 grid grid-cols-1 gap-3 rounded-xl border border-gray-200 bg-gray-50/70 p-3 sm:grid-cols-2 sm:items-center">
                   <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-gray-700">
                     <input

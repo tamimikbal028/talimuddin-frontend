@@ -9,8 +9,13 @@ import {
 import { FaPrint, FaArrowUp, FaArrowDown, FaWallet } from "react-icons/fa";
 import branchHooks from "@/hooks/useBranch";
 import dayjs from "dayjs";
+import type { FinanceScope } from "@/types";
 
-const FinanceExport = () => {
+interface FinanceExportProps {
+  scope?: FinanceScope;
+}
+
+const FinanceExport = ({ scope = "MAIN" }: FinanceExportProps) => {
   const { branchId } = useParams<{ branchId: string }>();
   const { data: branchData } = branchHooks.useBranchDetails();
   const branch = branchData?.data?.branch;
@@ -33,7 +38,8 @@ const FinanceExport = () => {
     branchId as string,
     year,
     month,
-    shouldFetch
+    shouldFetch,
+    scope
   );
 
   const report = data?.data;
@@ -214,6 +220,7 @@ const FinanceExport = () => {
                 </h1>
               )}
               <h2 className="mt-1 text-lg font-bold text-blue-600 sm:text-xl">
+                {scope === "LIBRARY" ? "লাইব্রেরি ফিন্যান্স — " : ""}
                 {getMonthName(month)} {year}
               </h2>
             </div>

@@ -7,35 +7,30 @@ import {
 import { toast } from "sonner";
 import branchLibraryServices from "@/services/branchLibrary.service";
 import {
+  FINANCE_KEYS,
   LIBRARY_BOOKS_LIMIT,
-  LIBRARY_FINANCES_LIMIT,
   LIBRARY_ISSUES_LIMIT,
   LIBRARY_KEYS,
 } from "@/constants";
 import { handleMutationError } from "@/utils/errorHandler";
 import type {
   BranchBookMutationResponse,
-  BranchLibraryFinanceMutationResponse,
   BranchLibraryIssueMutationResponse,
   CollectLibraryFinePayload,
   CreateBookIssuePayload,
   CreateBranchBookPayload,
   CreateBranchLibraryAuthorResponse,
   CreateBranchLibraryCategoryResponse,
-  CreateLibraryFinancePayload,
   DeleteBranchBookResponse,
-  DeleteBranchLibraryFinanceResponse,
   DeleteBranchLibraryIssueResponse,
   GetBranchBooksResponse,
   GetBranchLibraryAuthorsResponse,
   GetBranchLibraryCategoriesResponse,
-  GetBranchLibraryFinancesResponse,
   GetBranchLibraryIssuesResponse,
   GetBranchLibrarySummaryResponse,
   MarkBookLostPayload,
   ReturnBookIssuePayload,
   UpdateBranchBookPayload,
-  UpdateLibraryFinancePayload,
 } from "@/types";
 
 const invalidateLibraryStockAndIssues = (
@@ -45,7 +40,18 @@ const invalidateLibraryStockAndIssues = (
   queryClient.invalidateQueries({ queryKey: [LIBRARY_KEYS.BOOKS, branchId] });
   queryClient.invalidateQueries({ queryKey: [LIBRARY_KEYS.ISSUES, branchId] });
   queryClient.invalidateQueries({ queryKey: [LIBRARY_KEYS.SUMMARY, branchId] });
-  queryClient.invalidateQueries({ queryKey: [LIBRARY_KEYS.FINANCES, branchId] });
+  queryClient.invalidateQueries({
+    queryKey: [FINANCE_KEYS.ENTRIES, branchId, "LIBRARY"],
+  });
+  queryClient.invalidateQueries({
+    queryKey: [FINANCE_KEYS.SUMMARY, branchId, "LIBRARY"],
+  });
+  queryClient.invalidateQueries({
+    queryKey: [FINANCE_KEYS.CATEGORIES, branchId, "LIBRARY"],
+  });
+  queryClient.invalidateQueries({
+    queryKey: [FINANCE_KEYS.MONTH_EXPORT, branchId, "LIBRARY"],
+  });
 };
 
 const useBranchLibraryCategories = (branchId: string) => {
@@ -369,106 +375,6 @@ const useDeleteBookIssue = (branchId: string) => {
   });
 };
 
-const useBranchLibraryFinances = (
-  branchId: string,
-  filters: {
-    type?: string;
-    category?: string;
-    search?: string;
-    limit?: number;
-  } = {},
-  enabled = true
-) => {
-  const type = filters.type || "ALL";
-  const category = filters.category || "ALL";
-  const search = filters.search?.trim() || "";
-  const limit = filters.limit ?? LIBRARY_FINANCES_LIMIT;
-
-  return useInfiniteQuery<GetBranchLibraryFinancesResponse>({
-    queryKey: [LIBRARY_KEYS.FINANCES, branchId, type, category, search, limit],
-    queryFn: ({ pageParam }) =>
-      branchLibraryServices.getFinances(branchId, {
-        page: pageParam as number,
-        limit,
-        type,
-        category,
-        search,
-      }),
-    initialPageParam: 1,
-    getNextPageParam: (lastPage) => {
-      const { page, totalPages } = lastPage.data.pagination;
-      return page < totalPages ? page + 1 : undefined;
-    },
-    enabled: enabled && !!branchId,
-    staleTime: 1000 * 60 * 1,
-  });
-};
-
-const useCreateLibraryFinance = (branchId: string) => {
-  const queryClient = useQueryClient();
-
-  return useMutation<
-    BranchLibraryFinanceMutationResponse,
-    unknown,
-    CreateLibraryFinancePayload
-  >({
-    mutationFn: (payload) =>
-      branchLibraryServices.createFinance(branchId, payload),
-    onSuccess: (response) => {
-      toast.success(response.message || "লাইব্রেরি হিসাব সংরক্ষণ করা হয়েছে");
-      queryClient.invalidateQueries({
-        queryKey: [LIBRARY_KEYS.FINANCES, branchId],
-      });
-      queryClient.invalidateQueries({
-        queryKey: [LIBRARY_KEYS.SUMMARY, branchId],
-      });
-    },
-    onError: handleMutationError("হিসাব সংরক্ষণ করতে সমস্যা হয়েছে"),
-  });
-};
-
-const useUpdateLibraryFinance = (branchId: string) => {
-  const queryClient = useQueryClient();
-
-  return useMutation<
-    BranchLibraryFinanceMutationResponse,
-    unknown,
-    { financeId: string; data: UpdateLibraryFinancePayload }
-  >({
-    mutationFn: ({ financeId, data }) =>
-      branchLibraryServices.updateFinance(branchId, financeId, data),
-    onSuccess: (response) => {
-      toast.success(response.message || "লাইব্রেরি হিসাব আপডেট করা হয়েছে");
-      queryClient.invalidateQueries({
-        queryKey: [LIBRARY_KEYS.FINANCES, branchId],
-      });
-      queryClient.invalidateQueries({
-        queryKey: [LIBRARY_KEYS.SUMMARY, branchId],
-      });
-    },
-    onError: handleMutationError("হিসাব আপডেট করতে সমস্যা হয়েছে"),
-  });
-};
-
-const useDeleteLibraryFinance = (branchId: string) => {
-  const queryClient = useQueryClient();
-
-  return useMutation<DeleteBranchLibraryFinanceResponse, unknown, string>({
-    mutationFn: (financeId) =>
-      branchLibraryServices.deleteFinance(branchId, financeId),
-    onSuccess: (response) => {
-      toast.success(response.message || "লাইব্রেরি হিসাব ডিলিট করা হয়েছে");
-      queryClient.invalidateQueries({
-        queryKey: [LIBRARY_KEYS.FINANCES, branchId],
-      });
-      queryClient.invalidateQueries({
-        queryKey: [LIBRARY_KEYS.SUMMARY, branchId],
-      });
-    },
-    onError: handleMutationError("হিসাব ডিলিট করতে সমস্যা হয়েছে"),
-  });
-};
-
 const branchLibraryHooks = {
   useBranchLibraryCategories,
   useCreateBranchLibraryCategory,
@@ -487,10 +393,6 @@ const branchLibraryHooks = {
   useMarkBookIssueLost,
   useCollectLibraryFine,
   useDeleteBookIssue,
-  useBranchLibraryFinances,
-  useCreateLibraryFinance,
-  useUpdateLibraryFinance,
-  useDeleteLibraryFinance,
 } as const;
 
 export default branchLibraryHooks;

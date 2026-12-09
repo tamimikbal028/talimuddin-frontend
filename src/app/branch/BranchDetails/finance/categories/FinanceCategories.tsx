@@ -1,11 +1,16 @@
 import { useState, useMemo, useEffect } from "react";
 import { useParams } from "react-router-dom";
-import { useFinanceCategories } from "@/hooks/useBranchFinance";
+import {
+  useFinanceCategories,
+  useCategoriesList,
+  useCreateCategory,
+} from "@/hooks/useBranchFinance";
 import { formatCurrency, getMonthName } from "../financeUtils";
 import {
   CategoriesTableSkeleton,
   FetchingIndicator,
 } from "@/app/shared/LoadingSkeleton/FinanceSkeletons";
+import type { FinanceScope } from "@/types";
 import {
   FaTag,
   FaChevronDown,
@@ -14,10 +19,17 @@ import {
   FaExpandAlt,
   FaCompressAlt,
   FaTimes,
+  FaLock,
+  FaPlus,
 } from "react-icons/fa";
 
-const FinanceCategories = () => {
+interface FinanceCategoriesProps {
+  scope?: FinanceScope;
+}
+
+const FinanceCategories = ({ scope = "MAIN" }: FinanceCategoriesProps) => {
   const { branchId } = useParams<{ branchId: string }>();
+  const isLibraryScope = scope === "LIBRARY";
 
   // Filter state (All, Income, Expense)
   const [filterType, setFilterType] = useState<string>("");
@@ -25,9 +37,23 @@ const FinanceCategories = () => {
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
   const [isInitialized, setIsInitialized] = useState<boolean>(false);
 
+  // Quick category creator for Library Finance
+  const [showNewCatForm, setShowNewCatForm] = useState(false);
+  const [newCatName, setNewCatName] = useState("");
+  const [newCatType, setNewCatType] = useState<"INCOME" | "EXPENSE">("INCOME");
+
+  const { data: definedCatsData } = useCategoriesList(
+    isLibraryScope ? (branchId as string) : "",
+    "LIBRARY"
+  );
+  const definedCategories = definedCatsData?.data?.categories ?? [];
+  const { mutate: createCategory, isPending: isCreatingCategory } =
+    useCreateCategory(branchId as string, scope);
+
   const { data, isLoading, isFetching } = useFinanceCategories(
     branchId as string,
-    filterType === "INCOME" || filterType === "EXPENSE" ? filterType : undefined
+    filterType === "INCOME" || filterType === "EXPENSE" ? filterType : undefined,
+    scope
   );
 
   const categories = useMemo(
@@ -162,6 +188,111 @@ const FinanceCategories = () => {
           </div>
         </div>
       </div>
+
+      {/* Defined Categories Overview + Quick Creator for Library Finance */}
+      {isLibraryScope && (
+        <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-2xs">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="text-xs font-bold text-gray-800 sm:text-sm">
+                লাইব্রেরি ফিন্যান্স ক্যাটাগরিসমূহ
+              </h3>
+              <p className="text-[11px] text-gray-500">
+                স্থায়ী ক্যাটাগরিগুলো সিস্টেম দ্বারা সংরক্ষিত (এডিট/ডিলিট হবে না); প্রয়োজনে নতুন কাস্টম ক্যাটাগরি তৈরি করতে পারেন।
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowNewCatForm((v) => !v)}
+              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                showNewCatForm
+                  ? "border border-red-200 bg-red-50 text-red-700 hover:bg-red-100"
+                  : "bg-blue-600 text-white hover:bg-blue-700"
+              }`}
+            >
+              {showNewCatForm ? (
+                <>
+                  <FaTimes className="h-3 w-3" />
+                  <span>বাতিল</span>
+                </>
+              ) : (
+                <>
+                  <FaPlus className="h-3 w-3" />
+                  <span>নতুন ক্যাটাগরি</span>
+                </>
+              )}
+            </button>
+          </div>
+
+          {showNewCatForm && (
+            <div className="mt-3 flex flex-col gap-2 rounded-xl border border-blue-100 bg-blue-50/40 p-3 sm:flex-row sm:items-center">
+              <select
+                value={newCatType}
+                onChange={(e) =>
+                  setNewCatType(e.target.value as "INCOME" | "EXPENSE")
+                }
+                className="rounded-lg border border-gray-300 bg-white px-2.5 py-2 text-xs font-semibold text-gray-700 focus:border-blue-500 focus:outline-none"
+              >
+                <option value="INCOME">আয় (Income)</option>
+                <option value="EXPENSE">ব্যয় (Expense)</option>
+              </select>
+              <input
+                type="text"
+                value={newCatName}
+                onChange={(e) => setNewCatName(e.target.value)}
+                placeholder="নতুন ক্যাটাগরির নাম লিখুন..."
+                className="flex-1 rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs focus:border-blue-500 focus:outline-none"
+              />
+              <button
+                type="button"
+                disabled={isCreatingCategory || !newCatName.trim()}
+                onClick={() => {
+                  const trimmed = newCatName.trim();
+                  if (!trimmed) return;
+                  createCategory(
+                    { name: trimmed, type: newCatType },
+                    {
+                      onSuccess: () => {
+                        setNewCatName("");
+                        setShowNewCatForm(false);
+                      },
+                    }
+                  );
+                }}
+                className="inline-flex cursor-pointer items-center justify-center rounded-lg bg-blue-600 px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-blue-700 disabled:opacity-50"
+              >
+                {isCreatingCategory ? "তৈরি হচ্ছে..." : "তৈরি করুন"}
+              </button>
+            </div>
+          )}
+
+          {definedCategories.length > 0 && (
+            <div className="mt-3 flex flex-wrap gap-2">
+              {definedCategories.map((cat) => (
+                <span
+                  key={cat.id}
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${
+                    cat.type === "INCOME"
+                      ? "border-emerald-200 bg-emerald-50/70 text-emerald-800"
+                      : "border-rose-200 bg-rose-50/70 text-rose-800"
+                  }`}
+                >
+                  <span>{cat.name}</span>
+                  <span className="text-[10px] opacity-75">
+                    ({cat.type === "INCOME" ? "আয়" : "ব্যয়"})
+                  </span>
+                  {cat.is_locked && (
+                    <FaLock
+                      className="h-2.5 w-2.5 text-slate-500"
+                      title="স্থায়ী ক্যাটাগরি (এডিট/ডিলিট হবে না)"
+                    />
+                  )}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Summary Metrics Strip */}
       {!isLoading && categories.length > 0 && (
@@ -312,6 +443,12 @@ const FinanceCategories = () => {
                         >
                           {isIncome ? "আয়" : "ব্যয়"}
                         </span>
+                        {cat.is_locked && (
+                          <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600">
+                            <FaLock className="h-2.5 w-2.5" />
+                            স্থায়ী
+                          </span>
+                        )}
                       </div>
                       <div className="mt-1 flex items-center gap-2 text-xs text-gray-500">
                         <span>{cat.count} টি লেনদেন</span>

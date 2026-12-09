@@ -7,13 +7,20 @@ import FinanceTransactions from "./transactions/FinanceTransactions";
 import FinanceCategories from "./categories/FinanceCategories";
 import FinanceOverview from "./overview/FinanceOverview";
 import ModeratorCodeModal from "./components/ModeratorCodeModal";
+import type { FinanceScope } from "@/types";
 
 type SubTab = "TRANSACTIONS" | "OVERVIEW" | "CATEGORIES" | "DOWNLOADS";
 
-const BranchFinanceTab = () => {
+interface BranchFinanceTabProps {
+  scope?: FinanceScope;
+}
+
+const BranchFinanceTab = ({ scope = "MAIN" }: BranchFinanceTabProps) => {
   const { branchId } = useParams<{ branchId: string }>();
   const [activeSubTab, setActiveSubTab] = useState<SubTab>("TRANSACTIONS");
   const [isCodeModalOpen, setIsCodeModalOpen] = useState(false);
+
+  const isLibraryScope = scope === "LIBRARY";
 
   // Check if current user is Branch Admin
   const { data: branchDetailsData } = branchHooks.useBranchDetails();
@@ -31,16 +38,18 @@ const BranchFinanceTab = () => {
             </div>
             <div>
               <h1 className="text-lg font-bold text-gray-950">
-                Branch Finance
+                {isLibraryScope ? "লাইব্রেরি ফিন্যান্স" : "Branch Finance"}
               </h1>
               <p className="text-xs font-medium text-gray-500">
-                Income & Expense tracker for this branch
+                {isLibraryScope
+                  ? "লাইব্রেরির আয়, ব্যয়, ডোনেশন ও জরিমানার সম্পূর্ণ হিসাব"
+                  : "Income & Expense tracker for this branch"}
               </p>
             </div>
           </div>
 
-          {/* Branch Admin only: Moderator Action Code Button */}
-          {isBranchAdmin && (
+          {/* Branch Admin only (MAIN scope): Moderator Action Code Button */}
+          {!isLibraryScope && isBranchAdmin && (
             <button
               type="button"
               onClick={() => setIsCodeModalOpen(true)}
@@ -83,13 +92,13 @@ const BranchFinanceTab = () => {
         </div>
       </div>
 
-      {activeSubTab === "TRANSACTIONS" && <FinanceTransactions />}
-      {activeSubTab === "OVERVIEW" && <FinanceOverview />}
-      {activeSubTab === "CATEGORIES" && <FinanceCategories />}
-      {activeSubTab === "DOWNLOADS" && <FinanceExport />}
+      {activeSubTab === "TRANSACTIONS" && <FinanceTransactions scope={scope} />}
+      {activeSubTab === "OVERVIEW" && <FinanceOverview scope={scope} />}
+      {activeSubTab === "CATEGORIES" && <FinanceCategories scope={scope} />}
+      {activeSubTab === "DOWNLOADS" && <FinanceExport scope={scope} />}
 
       {/* Moderator Action Code Modal */}
-      {isBranchAdmin && (
+      {!isLibraryScope && isBranchAdmin && (
         <ModeratorCodeModal
           isOpen={isCodeModalOpen}
           branchId={branchId as string}
