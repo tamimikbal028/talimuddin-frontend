@@ -123,7 +123,7 @@ const AddEditMemberModal = ({
       />
 
       {/* Modal Card */}
-      <div className="relative z-10 w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl transition-all">
+      <div className="relative z-10 flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl transition-all">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-gray-100 bg-gray-50/75 px-6 py-4">
           <div className="flex items-center gap-2.5">
@@ -160,7 +160,7 @@ const AddEditMemberModal = ({
         </div>
 
         {/* Form Body */}
-        <form onSubmit={handleSubmit} className="space-y-4 p-6">
+        <form onSubmit={handleSubmit} className="space-y-4 overflow-y-auto p-6">
           <div className="grid grid-cols-3 gap-3">
             {/* Serial No Field (Optional Number) */}
             <div className="col-span-1">

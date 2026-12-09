@@ -13,14 +13,12 @@ import FriendCardSkeleton from "@/app/shared/LoadingSkeleton/FriendCardSkeleton"
 import branchHooks from "@/hooks/useBranch";
 import LoadMoreButton from "@/app/shared/Button/LoadMoreButton";
 import { BLOOD_GROUPS } from "@/constants";
-import type { BranchMember } from "@/types";
 
 const BranchMembersTab = () => {
   const { branchId } = useParams<{ branchId: string }>();
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedBloodGroup, setSelectedBloodGroup] = useState<string>("");
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [memberToEdit, setMemberToEdit] = useState<BranchMember | null>(null);
   const [reportTarget, setReportTarget] = useState<{
     memberId: string;
     name: string;
@@ -67,12 +65,6 @@ const BranchMembersTab = () => {
     data?.pages[0]?.data.pagination?.totalDocs || members.length;
 
   const handleOpenAddModal = () => {
-    setMemberToEdit(null);
-    setIsModalOpen(true);
-  };
-
-  const handleOpenEditModal = (member: BranchMember) => {
-    setMemberToEdit(member);
     setIsModalOpen(true);
   };
 
@@ -206,7 +198,6 @@ const BranchMembersTab = () => {
               key={member.meta.member_id}
               member={member}
               isStrictAdmin={isStrictAdmin}
-              onEdit={canAddMember ? handleOpenEditModal : undefined}
               onAddReport={
                 isStrictAdmin
                   ? (m) =>
@@ -263,11 +254,10 @@ const BranchMembersTab = () => {
         </div>
       )}
 
-      {/* Add / Edit Member Modal */}
+      {/* Add Member Modal */}
       <AddEditMemberModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        memberToEdit={memberToEdit}
       />
 
       {/* Quick Add Report Modal */}

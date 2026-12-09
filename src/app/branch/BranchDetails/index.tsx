@@ -3,7 +3,6 @@ import branchHooks from "@/hooks/useBranch";
 import BranchHeader from "./BranchHeader";
 import BranchDetailsNavBar from "./BranchDetailsNavBar";
 import BranchMembersTab from "./members/BranchMembersTab";
-import StudentDetailsPage from "./members/StudentDetailsPage";
 import BranchFinanceTab from "./finance/BranchFinanceTab";
 import BranchLibraryTab from "./library/BranchLibraryTab";
 import BranchDetailsSkeleton from "@/app/shared/LoadingSkeleton/BranchDetailsSkeleton";
@@ -126,12 +125,6 @@ const BranchDetails = () => {
                   }
                 />
                 <Route path="members" element={<BranchMembersTab />} />
-                {isStrictAdmin && (
-                  <Route
-                    path="members/:memberId"
-                    element={<StudentDetailsPage />}
-                  />
-                )}
                 {isManagement && (
                   <Route path="finance/*" element={<BranchFinanceTab />} />
                 )}

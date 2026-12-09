@@ -1,30 +1,23 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { BsThreeDots } from "react-icons/bs";
-import { FaPlus, FaUserMinus } from "react-icons/fa";
+import { FaPlus } from "react-icons/fa";
 import {
-  HiPencilSquare,
   HiPhone,
   HiMapPin,
   HiEnvelope,
   HiDocumentText,
 } from "react-icons/hi2";
-import branchHooks from "@/hooks/useBranch";
-import confirm from "@/utils/sweetAlert";
-import dropdownHooks from "@/hooks/useDropdown";
 import type { BranchMember } from "@/types";
 
 interface BranchMemberCardProps {
   member: BranchMember;
   isStrictAdmin?: boolean;
-  onEdit?: (member: BranchMember) => void;
   onAddReport?: (member: BranchMember) => void;
 }
 
 const BranchMemberCard = ({
   member,
   isStrictAdmin = false,
-  onEdit,
   onAddReport,
 }: BranchMemberCardProps) => {
   const { branchId } = useParams<{ branchId: string }>();
@@ -36,38 +29,9 @@ const BranchMemberCard = ({
   const memberName = member.name || user?.full_name || "Student";
   const memberId = member.id || meta.member_id;
 
-  const {
-    isOpen: showMenu,
-    openUpward,
-    menuRef,
-    triggerRef: buttonRef,
-    toggle: toggleMenu,
-    close: closeMenu,
-  } = dropdownHooks.useDropdown();
-
-  const { mutate: removeMember } = branchHooks.useRemoveBranchMember();
-
-  const canManage = meta.can_manage;
-
   const handleCardClick = () => {
     if (!isStrictAdmin || !branchId || !memberId) return;
     navigate(`/branch/branches/${branchId}/members/${memberId}`);
-  };
-
-  const handleRemove = async () => {
-    closeMenu();
-    const ok = await confirm({
-      title: "Remove Student?",
-      text: `${memberName} will be removed from this branch.`,
-      confirmButtonText: "Yes, remove",
-      icon: "warning",
-    });
-    if (ok) {
-      removeMember({
-        memberId: meta.member_id,
-        userId: user?.id || undefined,
-      });
-    }
   };
 
   const getRoleBadge = () => {
@@ -194,12 +158,12 @@ const BranchMemberCard = ({
           </div>
         </div>
 
-        {/* Right Actions: + Add Report button & 3-dot Menu */}
-        <div
-          className="ml-3 flex shrink-0 items-center gap-1.5 sm:gap-2"
-          onClick={(e) => e.stopPropagation()}
-        >
-          {isStrictAdmin && onAddReport && (
+        {/* Right Action: + Add Report button */}
+        {isStrictAdmin && onAddReport && (
+          <div
+            className="ml-3 flex shrink-0 items-center"
+            onClick={(e) => e.stopPropagation()}
+          >
             <button
               type="button"
               onClick={() => onAddReport(member)}
@@ -209,50 +173,8 @@ const BranchMemberCard = ({
             >
               <FaPlus className="h-3.5 w-3.5" />
             </button>
-          )}
-
-          {canManage && (
-            <div className="relative" ref={menuRef}>
-              <button
-                ref={buttonRef}
-                onClick={toggleMenu}
-                className="rounded-lg p-2 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700"
-                title="More actions"
-              >
-                <BsThreeDots className="h-5 w-5" />
-              </button>
-
-              {showMenu && (
-                <div
-                  className={`absolute right-0 z-50 w-52 rounded-xl border border-gray-200 bg-white p-1 shadow-xl ${
-                    openUpward ? "bottom-full mb-1" : "top-full mt-1"
-                  } animate-in fade-in zoom-in duration-150`}
-                >
-                  {onEdit && (
-                    <button
-                      onClick={() => {
-                        closeMenu();
-                        onEdit(member);
-                      }}
-                      className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-gray-700 transition-colors hover:bg-gray-100"
-                    >
-                      <HiPencilSquare className="h-4 w-4 shrink-0 text-blue-500" />
-                      <span>Edit Details</span>
-                    </button>
-                  )}
-
-                  <button
-                    onClick={handleRemove}
-                    className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-red-600 transition-colors hover:bg-red-50"
-                  >
-                    <FaUserMinus className="h-4 w-4 shrink-0 text-red-500" />
-                    <span>Remove from Branch</span>
-                  </button>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
+          </div>
+        )}
       </div>
     </div>
   );

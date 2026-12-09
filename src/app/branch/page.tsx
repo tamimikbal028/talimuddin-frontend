@@ -8,6 +8,9 @@ import PageLoader from "@/app/shared/PageLoader";
 const BranchDetails = lazy(() => import("./BranchDetails/index"));
 const CreateBranchPage = lazy(() => import("./CreateBranch/index"));
 const EditBranchPage = lazy(() => import("./EditBranch/index"));
+const StudentDetailsPage = lazy(
+  () => import("./BranchDetails/members/StudentDetailsPage")
+);
 
 const BranchLayout = () => {
   return (
@@ -29,6 +32,10 @@ const Branch = () => {
         {/* Standalone Routes (No Header/Tabs) */}
         <Route path="createbranch" element={<CreateBranchPage />} />
         <Route path="branches/:branchId/edit" element={<EditBranchPage />} />
+        <Route
+          path="branches/:branchId/members/:memberId"
+          element={<StudentDetailsPage />}
+        />
         <Route path="branches/:branchId/*" element={<BranchDetails />} />
       </Routes>
     </Suspense>

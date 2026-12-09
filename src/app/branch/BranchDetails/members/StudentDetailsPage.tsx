@@ -1,10 +1,12 @@
 import { useState } from "react";
-import { Link, useParams, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { BsThreeDots } from "react-icons/bs";
 import {
   FaArrowLeft,
   FaClipboardList,
   FaPlus,
   FaReceipt,
+  FaUserMinus,
 } from "react-icons/fa";
 import {
   HiEnvelope,
@@ -14,6 +16,8 @@ import {
   HiDocumentText,
 } from "react-icons/hi2";
 import branchHooks from "@/hooks/useBranch";
+import dropdownHooks from "@/hooks/useDropdown";
+import confirm from "@/utils/sweetAlert";
 import { toBanglaDigits } from "@/constants/reportLevels";
 import AddEditMemberModal from "./AddEditMemberModal";
 import StudentFinanceTab from "./StudentFinanceTab";
@@ -27,12 +31,34 @@ const StudentDetailsPage = () => {
     branchId: string;
     memberId: string;
   }>();
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const initialTab =
     searchParams.get("tab") === "report" ? "report" : "finance";
   const [activeTab, setActiveTab] = useState<StudentTabType>(initialTab);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isAddReportOpen, setIsAddReportOpen] = useState(false);
+
+  const {
+    isOpen: showMenu,
+    openUpward,
+    menuRef,
+    triggerRef: buttonRef,
+    toggle: toggleMenu,
+    close: closeMenu,
+  } = dropdownHooks.useDropdown();
+
+  const { mutate: removeMember } = branchHooks.useRemoveBranchMember();
+
+  const {
+    data: branchDetailsData,
+    isLoading: isBranchLoading,
+  } = branchHooks.useBranchDetails();
+  const branch = branchDetailsData?.data?.branch;
+  const branchMeta = branchDetailsData?.data?.meta;
+  const isStrictAdmin = Boolean(
+    branchMeta?.is_admin || branchMeta?.is_admin_user
+  );
 
   const {
     data: memberResponse,
@@ -47,11 +73,28 @@ const StudentDetailsPage = () => {
     setSearchParams({ tab }, { replace: true });
   };
 
-  if (isLoading) {
+  if (isLoading || isBranchLoading) {
     return (
       <div className="space-y-4">
         <div className="h-32 animate-pulse rounded-2xl bg-white p-5 shadow-xs" />
         <div className="h-64 animate-pulse rounded-2xl bg-white p-5 shadow-xs" />
+      </div>
+    );
+  }
+
+  if (!isStrictAdmin) {
+    return (
+      <div className="rounded-2xl border border-amber-200 bg-amber-50 p-8 text-center">
+        <p className="font-bold text-amber-900">
+          শুধুমাত্র শাখা অ্যাডমিন বা অ্যাপ অ্যাডমিন এই পেজটি দেখতে পারবেন
+        </p>
+        <Link
+          to={`/branch/branches/${branchId}/members`}
+          className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700"
+        >
+          <FaArrowLeft className="h-3 w-3" />
+          <span>শিক্ষার্থীদের তালিকায় ফিরুন</span>
+        </Link>
       </div>
     );
   }
@@ -73,10 +116,33 @@ const StudentDetailsPage = () => {
 
   const memberName = member.name || member.user?.full_name || "Student";
 
+  const handleRemove = async () => {
+    closeMenu();
+    const ok = await confirm({
+      title: "Remove Student?",
+      text: `${memberName} will be removed from this branch.`,
+      confirmButtonText: "Yes, remove",
+      icon: "warning",
+    });
+    if (ok) {
+      removeMember(
+        {
+          memberId: member.meta.member_id,
+          userId: member.user?.id || undefined,
+        },
+        {
+          onSuccess: () => {
+            navigate(`/branch/branches/${branchId}/members`, { replace: true });
+          },
+        }
+      );
+    }
+  };
+
   return (
     <div className="space-y-4 pb-8">
       {/* Top Back Bar */}
-      <div>
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <Link
           to={`/branch/branches/${branchId}/members`}
           className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 shadow-2xs transition-colors hover:bg-gray-50"
@@ -84,6 +150,11 @@ const StudentDetailsPage = () => {
           <FaArrowLeft className="h-3 w-3" />
           <span>শিক্ষার্থীদের তালিকা</span>
         </Link>
+        {branch?.name && (
+          <span className="text-xs font-semibold text-gray-500">
+            {branch.name}
+          </span>
+        )}
       </div>
 
       {/* Student Profile Header */}
@@ -144,20 +215,54 @@ const StudentDetailsPage = () => {
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={() => setIsEditOpen(true)}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50"
-            >
-              <HiPencilSquare className="h-4 w-4 text-blue-600" />
-              <span>তথ্য এডিট</span>
-            </button>
-            <button
-              type="button"
               onClick={() => setIsAddReportOpen(true)}
               className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white shadow-xs hover:bg-blue-700"
             >
               <FaPlus className="h-3 w-3" />
               <span>রিপোর্ট যোগ করুন</span>
             </button>
+
+            <div className="relative" ref={menuRef}>
+              <button
+                ref={buttonRef}
+                type="button"
+                onClick={toggleMenu}
+                className="cursor-pointer rounded-xl border border-gray-200 bg-white p-2 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700"
+                title="More actions"
+                aria-label="More actions"
+              >
+                <BsThreeDots className="h-4 w-4" />
+              </button>
+
+              {showMenu && (
+                <div
+                  className={`absolute right-0 z-50 w-52 rounded-xl border border-gray-200 bg-white p-1 shadow-xl ${
+                    openUpward ? "bottom-full mb-1" : "top-full mt-1"
+                  } animate-in fade-in zoom-in duration-150`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      closeMenu();
+                      setIsEditOpen(true);
+                    }}
+                    className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-gray-700 transition-colors hover:bg-gray-100"
+                  >
+                    <HiPencilSquare className="h-4 w-4 shrink-0 text-blue-500" />
+                    <span>Edit Details</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleRemove}
+                    className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-red-600 transition-colors hover:bg-red-50"
+                  >
+                    <FaUserMinus className="h-4 w-4 shrink-0 text-red-500" />
+                    <span>Remove from Branch</span>
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </div>
