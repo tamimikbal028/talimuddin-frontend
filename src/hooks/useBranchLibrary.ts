@@ -1,7 +1,12 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { toast } from "sonner";
 import branchLibraryServices from "@/services/branchLibrary.service";
-import { LIBRARY_KEYS } from "@/constants/queryKeys";
+import { LIBRARY_BOOKS_LIMIT, LIBRARY_KEYS } from "@/constants";
 import { handleMutationError } from "@/utils/errorHandler";
 import type {
   BranchBookMutationResponse,
@@ -101,12 +106,44 @@ const useDeleteBranchLibraryAuthor = (branchId: string) => {
   });
 };
 
-const useBranchBooks = (branchId: string, search?: string) => {
-  const normalizedSearch = search?.trim() || "";
-  return useQuery<GetBranchBooksResponse>({
-    queryKey: [LIBRARY_KEYS.BOOKS, branchId, normalizedSearch],
-    queryFn: () => branchLibraryServices.getBooks(branchId, normalizedSearch),
-    enabled: !!branchId,
+const useBranchBooks = (
+  branchId: string,
+  filters: {
+    search?: string;
+    category_id?: string;
+    author_id?: string;
+    limit?: number;
+  } = {},
+  enabled = true
+) => {
+  const normalizedSearch = filters.search?.trim() || "";
+  const categoryId = filters.category_id || "";
+  const authorId = filters.author_id || "";
+  const limit = filters.limit ?? LIBRARY_BOOKS_LIMIT;
+
+  return useInfiniteQuery<GetBranchBooksResponse>({
+    queryKey: [
+      LIBRARY_KEYS.BOOKS,
+      branchId,
+      normalizedSearch,
+      categoryId,
+      authorId,
+      limit,
+    ],
+    queryFn: ({ pageParam }) =>
+      branchLibraryServices.getBooks(branchId, {
+        page: pageParam as number,
+        limit,
+        search: normalizedSearch,
+        category_id: categoryId,
+        author_id: authorId,
+      }),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage) => {
+      const { page, totalPages } = lastPage.data.pagination;
+      return page < totalPages ? page + 1 : undefined;
+    },
+    enabled: enabled && !!branchId,
     staleTime: 1000 * 60 * 2,
   });
 };

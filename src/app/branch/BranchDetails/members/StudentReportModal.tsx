@@ -11,6 +11,7 @@ import {
 } from "@/constants/reportLevels";
 import branchLibraryHooks from "@/hooks/useBranchLibrary";
 import branchReportHooks from "@/hooks/useBranchReport";
+import useDebouncedValue from "@/hooks/common/useDebouncedValue";
 
 interface StudentReportModalProps {
   isOpen: boolean;
@@ -52,6 +53,8 @@ const StudentReportModal = ({
   const [dua, setDua] = useState<string>("");
   const [bookId, setBookId] = useState<string>("");
   const [bookReading, setBookReading] = useState<string>("");
+  const [bookSearch, setBookSearch] = useState<string>("");
+  const [isBookDropdownOpen, setIsBookDropdownOpen] = useState<boolean>(false);
   const [remarks, setRemarks] = useState<string>("");
 
   const years = useMemo(
@@ -66,6 +69,8 @@ const StudentReportModal = ({
       setMonth(initialMonth ?? currentMonth);
       setSurahSearch("");
       setIsSurahDropdownOpen(false);
+      setBookSearch("");
+      setIsBookDropdownOpen(false);
     }
   }, [isOpen, initialYear, initialMonth, currentYear, currentMonth]);
 
@@ -76,11 +81,25 @@ const StudentReportModal = ({
       isOpen && student?.memberId ? student.memberId : ""
     );
 
-  // Fetch branch library books for "বই পাঠ" dropdown
-  const { data: booksData, isLoading: isBooksLoading } =
-    branchLibraryHooks.useBranchBooks(isOpen ? branchId : "");
+  const debouncedBookSearch = useDebouncedValue(bookSearch, 300);
 
-  const books = useMemo(() => booksData?.data?.books ?? [], [booksData]);
+  // Fetch branch library books (paginated + searchable) for "বই পাঠ" dropdown
+  const {
+    data: booksData,
+    isLoading: isBooksLoading,
+    fetchNextPage: fetchMoreBooks,
+    hasNextPage: hasMoreBooks,
+    isFetchingNextPage: isFetchingMoreBooks,
+  } = branchLibraryHooks.useBranchBooks(
+    branchId,
+    { search: debouncedBookSearch },
+    isOpen
+  );
+
+  const books = useMemo(
+    () => booksData?.pages.flatMap((page) => page.data.books) ?? [],
+    [booksData]
+  );
 
   const existingEntry = useMemo(() => {
     const reports = studentHistoryData?.data?.reports ?? [];
@@ -458,38 +477,116 @@ const StudentReportModal = ({
             </div>
           </div>
 
-          {/* Book Reading (Dropdown from Library DB) */}
-          <div>
-            <label className="mb-1 flex items-center gap-1.5 text-xs font-bold text-gray-700">
+          {/* Book Reading (Searchable & Paginated Dropdown from Library DB) */}
+          <div className="space-y-2 rounded-xl border border-gray-200 p-3.5">
+            <label className="flex items-center gap-1.5 text-xs font-bold text-gray-700">
               <FaBookOpen className="h-3.5 w-3.5 text-blue-600" />
               <span>বই পাঠ (লাইব্রেরি থেকে)</span>
             </label>
-            <select
-              value={bookId}
-              onChange={(e) => handleBookChange(e.target.value)}
-              disabled={isBooksLoading}
-              className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2 text-xs text-gray-800 focus:border-blue-500 focus:outline-none sm:text-sm"
-            >
-              <option value="">
-                {isBooksLoading ? "বইয়ের তালিকা লোড হচ্ছে..." : "বই নির্বাচন করুন"}
-              </option>
-              {books.map((book) => (
-                <option key={book.id} value={book.id}>
-                  {book.title}
-                  {book.author ? ` — ${book.author}` : ""}
-                </option>
-              ))}
-            </select>
-            {!isBooksLoading && books.length === 0 && (
-              <p className="mt-1 text-[11px] text-amber-700">
-                লাইব্রেরিতে এখনো কোনো বই যোগ করা হয়নি। Library ট্যাব থেকে নতুন বই যোগ করলে এখানে ড্রপডাউনে দেখাবে।
-              </p>
+
+            {bookReading && (
+              <div className="flex items-center justify-between gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-800">
+                <span className="truncate">{bookReading}</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBookId("");
+                    setBookReading("");
+                  }}
+                  className="shrink-0 cursor-pointer text-blue-600 hover:text-blue-800"
+                  title="মুছে ফেলুন"
+                >
+                  ×
+                </button>
+              </div>
             )}
-            {!bookId && bookReading && (
-              <p className="mt-1 text-[11px] text-gray-500">
-                পূর্বের সংরক্ষিত বই: {bookReading}
-              </p>
-            )}
+
+            <div className="relative">
+              <div className="relative flex items-center">
+                <FaSearch className="pointer-events-none absolute left-3 h-3.5 w-3.5 text-gray-400" />
+                <input
+                  type="text"
+                  value={bookSearch}
+                  onFocus={() => setIsBookDropdownOpen(true)}
+                  onChange={(e) => {
+                    setBookSearch(e.target.value);
+                    setIsBookDropdownOpen(true);
+                  }}
+                  placeholder="বইয়ের নাম বা লেখক দিয়ে খুঁজুন..."
+                  className="w-full rounded-lg border border-gray-300 bg-white py-2 pr-16 pl-9 text-xs text-gray-800 focus:border-blue-500 focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => setIsBookDropdownOpen((prev) => !prev)}
+                  className="absolute right-2 cursor-pointer rounded px-2 py-0.5 text-[11px] font-semibold text-blue-600 hover:bg-blue-50"
+                >
+                  {isBookDropdownOpen ? "বন্ধ" : "তালিকা"}
+                </button>
+              </div>
+
+              {isBookDropdownOpen && (
+                <div className="mt-1.5 max-h-44 overflow-y-auto rounded-lg border border-gray-200 bg-white shadow-md">
+                  {isBooksLoading ? (
+                    <p className="py-3 text-center text-xs text-gray-400">
+                      বইয়ের তালিকা লোড হচ্ছে...
+                    </p>
+                  ) : books.length === 0 ? (
+                    <p className="py-3 text-center text-xs text-gray-400">
+                      {bookSearch.trim()
+                        ? "খোঁজার সাথে মিলিয়ে কোনো বই পাওয়া যায়নি"
+                        : "লাইব্রেরিতে এখনো কোনো বই যোগ করা হয়নি"}
+                    </p>
+                  ) : (
+                    <>
+                      {books.map((book) => {
+                        const isSelected = book.id === bookId;
+                        return (
+                          <button
+                            key={book.id}
+                            type="button"
+                            onClick={() => {
+                              handleBookChange(book.id);
+                              setIsBookDropdownOpen(false);
+                            }}
+                            className={`flex w-full cursor-pointer items-center justify-between border-b border-gray-50 px-3 py-2 text-left text-xs transition-colors last:border-b-0 ${
+                              isSelected
+                                ? "bg-emerald-50/70 font-bold text-emerald-800"
+                                : "text-gray-700 hover:bg-gray-50"
+                            }`}
+                          >
+                            <span className="truncate">
+                              {book.title}
+                              {book.author && (
+                                <span className="text-[11px] font-normal text-gray-400">
+                                  {" "}
+                                  — {book.author}
+                                </span>
+                              )}
+                            </span>
+                            {isSelected && (
+                              <FaCheck className="h-3 w-3 shrink-0 text-emerald-600" />
+                            )}
+                          </button>
+                        );
+                      })}
+
+                      {hasMoreBooks && (
+                        <button
+                          type="button"
+                          onClick={() => fetchMoreBooks()}
+                          disabled={isFetchingMoreBooks}
+                          className="w-full cursor-pointer border-t border-gray-100 bg-gray-50 py-2 text-center text-[11px] font-semibold text-blue-600 hover:bg-blue-50 disabled:opacity-50"
+                        >
+                          {isFetchingMoreBooks
+                            ? "লোড হচ্ছে..."
+                            : "আরও বই লোড করুন"}
+                        </button>
+                      )}
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
 
           {/* Remarks */}

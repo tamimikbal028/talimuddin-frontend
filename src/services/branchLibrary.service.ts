@@ -1,4 +1,5 @@
 import api from "@/config/axios";
+import { LIBRARY_BOOKS_LIMIT } from "@/constants";
 import type {
   BranchBookMutationResponse,
   CreateBranchBookPayload,
@@ -73,13 +74,23 @@ const deleteAuthor = async (
 
 const getBooks = async (
   branchId: string,
-  search?: string
+  filters: {
+    page?: number;
+    limit?: number;
+    search?: string;
+    category_id?: string;
+    author_id?: string;
+  } = {}
 ): Promise<GetBranchBooksResponse> => {
-  const query = search?.trim()
-    ? `?search=${encodeURIComponent(search.trim())}`
-    : "";
+  const params = new URLSearchParams();
+  params.append("page", String(filters.page ?? 1));
+  params.append("limit", String(filters.limit ?? LIBRARY_BOOKS_LIMIT));
+  if (filters.search?.trim()) params.append("search", filters.search.trim());
+  if (filters.category_id) params.append("category_id", filters.category_id);
+  if (filters.author_id) params.append("author_id", filters.author_id);
+
   const response = await api.get<GetBranchBooksResponse>(
-    `/branches/${branchId}/library/books${query}`
+    `/branches/${branchId}/library/books?${params.toString()}`
   );
   return response.data;
 };

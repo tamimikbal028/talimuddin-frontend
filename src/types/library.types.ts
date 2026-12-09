@@ -1,4 +1,4 @@
-import type { ApiResponse } from "./common.types";
+import type { ApiResponse, Pagination } from "./common.types";
 
 export interface BranchLibraryCategory {
   id: string;
@@ -65,6 +65,7 @@ export type CreateBranchLibraryAuthorResponse = ApiResponse<{
 
 export type GetBranchBooksResponse = ApiResponse<{
   books: BranchLibraryBook[];
+  pagination: Pagination;
 }>;
 
 export type BranchBookMutationResponse = ApiResponse<{
