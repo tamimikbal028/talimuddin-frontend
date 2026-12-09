@@ -11,6 +11,7 @@ import {
   FaMapMarkerAlt,
   FaTag,
   FaClipboardList,
+  FaWallet,
 } from "react-icons/fa";
 import { IoClose } from "react-icons/io5";
 import { BsThreeDotsVertical } from "react-icons/bs";
@@ -22,9 +23,10 @@ import { toBanglaDigits } from "@/constants/reportLevels";
 import confirm from "@/utils/sweetAlert";
 import IssueBookModal from "./IssueBookModal";
 import LibraryIssuesView from "./LibraryIssuesView";
+import LibraryFinanceView from "./LibraryFinanceView";
 import type { BranchLibraryBook } from "@/types";
 
-type LibrarySubTab = "books" | "issues";
+type LibrarySubTab = "books" | "issues" | "finances";
 
 interface BookCardProps {
   book: BranchLibraryBook;
@@ -436,7 +438,7 @@ const BranchLibraryTab = () => {
 
         {/* Summary Strip */}
         {summary && (
-          <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
+          <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-7">
             <div className="rounded-xl border border-gray-200/80 bg-gray-50/70 px-3 py-2">
               <p className="text-[11px] font-semibold text-gray-500">মোট কপি</p>
               <p className="mt-0.5 text-sm font-bold text-gray-900">
@@ -483,6 +485,14 @@ const BranchLibraryTab = () => {
                 {toBanglaDigits(summary.unpaidFineTotal)}
               </p>
             </div>
+            <div className="col-span-2 rounded-xl border border-indigo-200/80 bg-indigo-50/50 px-3 py-2 sm:col-span-1">
+              <p className="text-[11px] font-semibold text-indigo-700">
+                লাইব্রেরি ব্যালেন্স
+              </p>
+              <p className="mt-0.5 text-sm font-bold text-indigo-950">
+                {toBanglaDigits(summary.libraryBalance ?? 0)}
+              </p>
+            </div>
           </div>
         )}
 
@@ -491,7 +501,7 @@ const BranchLibraryTab = () => {
           <button
             type="button"
             onClick={() => setSubTab("books")}
-            className={`flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all sm:text-sm ${
+            className={`flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-bold transition-all sm:px-4 sm:text-sm ${
               subTab === "books"
                 ? "bg-blue-50 text-blue-700 ring-1 ring-blue-200"
                 : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
@@ -503,7 +513,7 @@ const BranchLibraryTab = () => {
           <button
             type="button"
             onClick={() => setSubTab("issues")}
-            className={`flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all sm:text-sm ${
+            className={`flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-bold transition-all sm:px-4 sm:text-sm ${
               subTab === "issues"
                 ? "bg-blue-50 text-blue-700 ring-1 ring-blue-200"
                 : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
@@ -512,10 +522,22 @@ const BranchLibraryTab = () => {
             <FaClipboardList className="h-3.5 w-3.5" />
             <span>ইস্যু ও ফেরত</span>
             {summary && summary.overdueIssuesCount > 0 && (
-              <span className="rounded-full bg-red-600 px-1.5 py-0.5 text-[10px] font-bold text-white">
-                {toBanglaDigits(summary.overdueIssuesCount)}
+              <span className="font-bold text-red-600">
+                ({toBanglaDigits(summary.overdueIssuesCount)})
               </span>
             )}
+          </button>
+          <button
+            type="button"
+            onClick={() => setSubTab("finances")}
+            className={`flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-bold transition-all sm:px-4 sm:text-sm ${
+              subTab === "finances"
+                ? "bg-blue-50 text-blue-700 ring-1 ring-blue-200"
+                : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+            }`}
+          >
+            <FaWallet className="h-3.5 w-3.5" />
+            <span>ফিন্যান্স</span>
           </button>
         </div>
       </div>
@@ -526,6 +548,8 @@ const BranchLibraryTab = () => {
           branchId={branchId as string}
           onOpenIssueModal={() => setIssueModalBook(null)}
         />
+      ) : subTab === "finances" ? (
+        <LibraryFinanceView branchId={branchId as string} />
       ) : (
         <>
           {/* Books Search & Filters Card */}
