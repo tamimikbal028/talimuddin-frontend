@@ -505,11 +505,6 @@ const BranchLibraryTab = () => {
           >
             <FaClipboardList className="h-3.5 w-3.5" />
             <span>ইস্যু ও ফেরত</span>
-            {summary && summary.overdueIssuesCount > 0 && (
-              <span className="font-bold text-red-600">
-                ({toBanglaDigits(summary.overdueIssuesCount)})
-              </span>
-            )}
           </button>
           <button
             type="button"
