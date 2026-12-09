@@ -13,6 +13,7 @@ import FriendCardSkeleton from "@/app/shared/LoadingSkeleton/FriendCardSkeleton"
 import branchHooks from "@/hooks/useBranch";
 import LoadMoreButton from "@/app/shared/Button/LoadMoreButton";
 import { BLOOD_GROUPS } from "@/constants";
+import { toBanglaDigits } from "@/constants/reportLevels";
 
 const BranchMembersTab = () => {
   const { branchId } = useParams<{ branchId: string }>();
@@ -108,8 +109,8 @@ const BranchMembersTab = () => {
             <span className="text-sm font-medium text-gray-500 sm:text-base">
               (
               {selectedBloodGroup
-                ? `${filteredMembers.length} of ${totalDocs}`
-                : totalDocs}
+                ? `${toBanglaDigits(filteredMembers.length)} / ${toBanglaDigits(totalDocs)}`
+                : toBanglaDigits(totalDocs)}
               )
             </span>
           </div>

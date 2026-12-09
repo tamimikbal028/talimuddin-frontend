@@ -13,6 +13,7 @@ import branchLibraryHooks from "@/hooks/useBranchLibrary";
 import useDebouncedValue from "@/hooks/common/useDebouncedValue";
 import LoadMoreButton from "@/app/shared/Button/LoadMoreButton";
 import { toBanglaDigits } from "@/constants/reportLevels";
+import { formatDateShort } from "@/utils/dateUtils";
 import confirm from "@/utils/sweetAlert";
 import type { BranchLibraryIssue } from "@/types";
 
@@ -39,18 +40,6 @@ const FILTER_OPTIONS: ReadonlyArray<{ value: IssueFilterType; label: string }> =
     { value: "UNPAID_FINE", label: "জরিমানা" },
     { value: "RETURNED", label: "ফেরত দিয়েছে" },
   ];
-
-const formatDateBn = (iso?: string | null): string => {
-  if (!iso) return "-";
-  const date = new Date(iso.includes("T") ? iso : `${iso}T00:00:00`);
-  if (Number.isNaN(date.getTime())) return iso;
-  const formatted = date.toLocaleDateString("bn-BD", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-  return toBanglaDigits(formatted);
-};
 
 const getFineStatusBadge = (issue: BranchLibraryIssue) => {
   if (issue.fine_status === "UNPAID") {
@@ -325,24 +314,24 @@ const LibraryIssuesView = ({
                       </span>
                       {issue.borrower_display_phone && (
                         <span className="ml-2 text-gray-500">
-                          ({issue.borrower_display_phone})
+                          ({toBanglaDigits(issue.borrower_display_phone)})
                         </span>
                       )}
                     </p>
                   )}
 
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-medium text-gray-500">
-                    <span>ইস্যু: {formatDateBn(issue.issue_date)}</span>
+                    <span>ইস্যু: {formatDateShort(issue.issue_date)}</span>
                     <span
                       className={
                         issue.is_overdue ? "font-bold text-red-600" : ""
                       }
                     >
-                      ফেরত দেওয়ার তারিখ: {formatDateBn(issue.due_date)}
+                      ফেরত দেওয়ার তারিখ: {formatDateShort(issue.due_date)}
                     </span>
                     {issue.returned_at && (
                       <span className="font-semibold text-emerald-700">
-                        ফেরত: {formatDateBn(issue.returned_at)}
+                        ফেরত: {formatDateShort(issue.returned_at)}
                       </span>
                     )}
                   </div>

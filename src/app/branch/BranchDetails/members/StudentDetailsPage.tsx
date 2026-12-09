@@ -191,7 +191,7 @@ const StudentDetailsPage = () => {
                   className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-gray-50 px-2.5 py-1 font-medium text-gray-700 hover:bg-gray-100"
                 >
                   <HiPhone className="h-3.5 w-3.5 text-gray-400" />
-                  <span>{member.phone}</span>
+                  <span>{toBanglaDigits(member.phone)}</span>
                 </a>
               )}
               {member.email && (

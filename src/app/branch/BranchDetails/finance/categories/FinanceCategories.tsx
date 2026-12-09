@@ -6,6 +6,7 @@ import {
   useCreateCategory,
 } from "@/hooks/useBranchFinance";
 import { formatCurrency, getMonthName } from "../financeUtils";
+import { toBanglaDigits } from "@/constants/reportLevels";
 import {
   CategoriesTableSkeleton,
   FetchingIndicator,
@@ -302,10 +303,10 @@ const FinanceCategories = ({ scope = "MAIN" }: FinanceCategoriesProps) => {
               মোট ক্যাটাগরি
             </span>
             <p className="mt-1 text-lg font-bold text-gray-900 sm:text-xl">
-              {summaryStats.totalCategories} টি
+              {toBanglaDigits(summaryStats.totalCategories)} টি
             </p>
             <span className="text-[10px] text-gray-400">
-              {summaryStats.totalCount} টি মোট লেনদেন
+              {toBanglaDigits(summaryStats.totalCount)} টি মোট লেনদেন
             </span>
           </div>
 
@@ -314,7 +315,7 @@ const FinanceCategories = ({ scope = "MAIN" }: FinanceCategoriesProps) => {
               মোট আয় (ক্যাটাগরি)
             </span>
             <p className="mt-1 text-lg font-bold text-emerald-700 sm:text-xl">
-              ৳{formatCurrency(summaryStats.totalIncome)}
+              {formatCurrency(summaryStats.totalIncome)}
             </p>
             <span className="text-[10px] text-gray-400">
               আয় খাতের মোট পরিমাণ
@@ -326,7 +327,7 @@ const FinanceCategories = ({ scope = "MAIN" }: FinanceCategoriesProps) => {
               মোট ব্যয় (ক্যাটাগরি)
             </span>
             <p className="mt-1 text-lg font-bold text-rose-700 sm:text-xl">
-              ৳{formatCurrency(summaryStats.totalExpense)}
+              {formatCurrency(summaryStats.totalExpense)}
             </p>
             <span className="text-[10px] text-gray-400">
               ব্যয় খাতের মোট পরিমাণ
@@ -338,7 +339,7 @@ const FinanceCategories = ({ scope = "MAIN" }: FinanceCategoriesProps) => {
               মোট বকেয়া
             </span>
             <p className="mt-1 text-lg font-bold text-amber-800 sm:text-xl">
-              ৳{formatCurrency(summaryStats.totalDue)}
+              {formatCurrency(summaryStats.totalDue)}
             </p>
             <span className="text-[10px] text-gray-400">
               অপরিশোধিত পাওনা/দেনা
@@ -451,10 +452,10 @@ const FinanceCategories = ({ scope = "MAIN" }: FinanceCategoriesProps) => {
                         )}
                       </div>
                       <div className="mt-1 flex items-center gap-2 text-xs text-gray-500">
-                        <span>{cat.count} টি লেনদেন</span>
+                        <span>{toBanglaDigits(cat.count)} টি লেনদেন</span>
                         <span>•</span>
                         <span className="font-medium text-blue-600">
-                          {monthsList.length} টি মাস সক্রিয়
+                          {toBanglaDigits(monthsList.length)} টি মাস সক্রিয়
                         </span>
                       </div>
                     </div>
@@ -468,15 +469,16 @@ const FinanceCategories = ({ scope = "MAIN" }: FinanceCategoriesProps) => {
                           isIncome ? "text-emerald-600" : "text-rose-600"
                         }`}
                       >
-                        {isIncome ? "+" : "-"}৳{formatCurrency(totalAmount)}
+                        {isIncome ? "+" : "-"}
+                        {formatCurrency(totalAmount)}
                       </div>
                       <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] sm:justify-end">
                         <span className="text-gray-600">
-                          পরিশোধ: ৳{formatCurrency(cat.paid ?? 0)}
+                          পরিশোধ: {formatCurrency(cat.paid ?? 0)}
                         </span>
                         {(cat.due ?? 0) > 0 && (
                           <span className="rounded-md border border-amber-200 bg-amber-50 px-2 py-0.5 font-bold text-amber-700">
-                            বকেয়া: ৳{formatCurrency(cat.due ?? 0)}
+                            বকেয়া: {formatCurrency(cat.due ?? 0)}
                           </span>
                         )}
                       </div>
@@ -499,7 +501,7 @@ const FinanceCategories = ({ scope = "MAIN" }: FinanceCategoriesProps) => {
                       <div className="flex items-center gap-2 text-xs font-bold tracking-wider text-gray-700 uppercase">
                         <FaCalendarAlt className="h-3.5 w-3.5 text-blue-600" />
                         <span>
-                          মাসভিত্তিক লেনদেন বিভাজন ({monthsList.length} টি মাস)
+                          মাসভিত্তিক লেনদেন বিভাজন ({toBanglaDigits(monthsList.length)} টি মাস)
                         </span>
                       </div>
                       <span className="text-[11px] text-gray-400">
@@ -553,13 +555,14 @@ const FinanceCategories = ({ scope = "MAIN" }: FinanceCategoriesProps) => {
                                           📅
                                         </span>
                                         <span className="font-bold text-gray-900">
-                                          {getMonthName(m.month)} {m.year}
+                                          {getMonthName(m.month)}{" "}
+                                          {toBanglaDigits(m.year)}
                                         </span>
                                       </div>
                                     </td>
                                     <td className="px-4 py-3 text-center whitespace-nowrap">
                                       <span className="rounded-full bg-gray-100 px-2.5 py-0.5 text-[11px] font-semibold text-gray-600">
-                                        {m.count} টি
+                                        {toBanglaDigits(m.count)} টি
                                       </span>
                                     </td>
                                     <td
@@ -569,16 +572,16 @@ const FinanceCategories = ({ scope = "MAIN" }: FinanceCategoriesProps) => {
                                           : "text-rose-600"
                                       }`}
                                     >
-                                      {isIncome ? "+" : "-"}৳
+                                      {isIncome ? "+" : "-"}
                                       {formatCurrency(mTotal)}
                                     </td>
                                     <td className="px-4 py-3 text-right whitespace-nowrap text-gray-800">
-                                      ৳{formatCurrency(m.paid)}
+                                      {formatCurrency(m.paid)}
                                     </td>
                                     <td className="px-4 py-3 text-right whitespace-nowrap">
                                       {m.due > 0 ? (
                                         <span className="rounded-md border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-700">
-                                          ৳{formatCurrency(m.due)}
+                                          {formatCurrency(m.due)}
                                         </span>
                                       ) : (
                                         <span className="text-[11px] text-gray-400">
@@ -604,7 +607,7 @@ const FinanceCategories = ({ scope = "MAIN" }: FinanceCategoriesProps) => {
                                           />
                                         </div>
                                         <span className="min-w-[34px] text-[11px] font-bold text-gray-500">
-                                          {percentage}%
+                                          {toBanglaDigits(percentage)}%
                                         </span>
                                       </div>
                                     </td>
@@ -633,11 +636,12 @@ const FinanceCategories = ({ scope = "MAIN" }: FinanceCategoriesProps) => {
                                   <div className="flex items-center gap-1.5 text-xs font-bold text-gray-900">
                                     <span>📅</span>
                                     <span>
-                                      {getMonthName(m.month)} {m.year}
+                                      {getMonthName(m.month)}{" "}
+                                      {toBanglaDigits(m.year)}
                                     </span>
                                   </div>
                                   <span className="rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-semibold text-gray-600">
-                                    {m.count} টি এন্ট্রি
+                                    {toBanglaDigits(m.count)} টি এন্ট্রি
                                   </span>
                                 </div>
 
@@ -653,7 +657,7 @@ const FinanceCategories = ({ scope = "MAIN" }: FinanceCategoriesProps) => {
                                           : "text-rose-600"
                                       }`}
                                     >
-                                      ৳{formatCurrency(mTotal)}
+                                      {formatCurrency(mTotal)}
                                     </span>
                                   </div>
                                   <div>
@@ -661,7 +665,7 @@ const FinanceCategories = ({ scope = "MAIN" }: FinanceCategoriesProps) => {
                                       পরিশোধিত
                                     </span>
                                     <span className="text-xs font-semibold text-gray-800">
-                                      ৳{formatCurrency(m.paid)}
+                                      {formatCurrency(m.paid)}
                                     </span>
                                   </div>
                                   <div>
@@ -676,14 +680,17 @@ const FinanceCategories = ({ scope = "MAIN" }: FinanceCategoriesProps) => {
                                       }`}
                                     >
                                       {m.due > 0
-                                        ? `৳${formatCurrency(m.due)}`
+                                        ? formatCurrency(m.due)
                                         : "০"}
                                     </span>
                                   </div>
                                 </div>
 
                                 <div className="flex items-center justify-between pt-0.5 text-[11px] text-gray-500">
-                                  <span>ক্যাটাগরির অবদান ({percentage}%)</span>
+                                  <span>
+                                    ক্যাটাগরির অবদান (
+                                    {toBanglaDigits(percentage)}%)
+                                  </span>
                                   <div className="h-1.5 w-24 overflow-hidden rounded-full bg-gray-100">
                                     <div
                                       className={`h-full rounded-full ${

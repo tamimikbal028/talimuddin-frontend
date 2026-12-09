@@ -8,7 +8,8 @@ import {
 } from "@/app/shared/LoadingSkeleton/FinanceSkeletons";
 import { FaPrint, FaArrowUp, FaArrowDown, FaWallet } from "react-icons/fa";
 import branchHooks from "@/hooks/useBranch";
-import dayjs from "dayjs";
+import { toBanglaDigits } from "@/constants/reportLevels";
+import { formatDateShort } from "@/utils/dateUtils";
 import type { FinanceScope } from "@/types";
 
 interface FinanceExportProps {
@@ -79,12 +80,6 @@ const FinanceExport = ({ scope = "MAIN" }: FinanceExportProps) => {
     window.print();
   };
 
-  const formatDateShort = (dateStr: string) => {
-    if (!dateStr) return "-";
-    const d = dayjs(dateStr);
-    return d.isValid() ? d.format("DD MMM YYYY") : "-";
-  };
-
   return (
     <div className="space-y-5">
       {/* Dynamic media print stylesheet to hide page shell and remove browser headers/footers when printing */}
@@ -149,7 +144,7 @@ const FinanceExport = ({ scope = "MAIN" }: FinanceExportProps) => {
             >
               {years.map((y) => (
                 <option key={y} value={y}>
-                  {y}
+                  {toBanglaDigits(y)}
                 </option>
               ))}
             </select>
@@ -196,7 +191,7 @@ const FinanceExport = ({ scope = "MAIN" }: FinanceExportProps) => {
       ) : entries.length === 0 ? (
         <div className="rounded-xl border border-dashed border-gray-200 bg-white py-14 text-center">
           <p className="text-sm text-gray-500">
-            No finance entries recorded for {getMonthName(month)} {year}.
+            {getMonthName(month)} {toBanglaDigits(year)} মাসে কোনো লেনদেন পাওয়া যায়নি।
           </p>
         </div>
       ) : (
@@ -221,7 +216,7 @@ const FinanceExport = ({ scope = "MAIN" }: FinanceExportProps) => {
               )}
               <h2 className="mt-1 text-lg font-bold text-blue-600 sm:text-xl">
                 {scope === "LIBRARY" ? "লাইব্রেরি ফিন্যান্স — " : ""}
-                {getMonthName(month)} {year}
+                {getMonthName(month)} {toBanglaDigits(year)}
               </h2>
             </div>
             <div className="text-right">
@@ -229,7 +224,7 @@ const FinanceExport = ({ scope = "MAIN" }: FinanceExportProps) => {
                 Report Generated
               </p>
               <p className="mt-0.5 text-xs font-bold text-gray-700">
-                {dayjs().format("DD MMM YYYY")}
+                {formatDateShort(new Date())}
               </p>
             </div>
           </div>

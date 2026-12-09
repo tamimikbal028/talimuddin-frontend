@@ -7,7 +7,8 @@ import {
 } from "@/hooks/useBranchFinance";
 import authHooks from "@/hooks/useAuth";
 import { toast } from "sonner";
-import { formatCurrency, getMonthName } from "../../financeUtils";
+import { formatCurrency, formatDate } from "../../financeUtils";
+import { toBanglaDigits } from "@/constants/reportLevels";
 import type { FinanceEntry, FinanceScope } from "@/types";
 
 interface CollectDueModalProps {
@@ -112,15 +113,6 @@ const CollectDueModal = ({
     );
   };
 
-  const formatDate = (dateStr: string) => {
-    if (!dateStr) return "-";
-    const d = new Date(dateStr);
-    const day = d.getDate().toString().padStart(2, "0");
-    const month = getMonthName(d.getMonth() + 1).slice(0, 3);
-    const year = d.getFullYear();
-    return `${day} ${month} ${year}`;
-  };
-
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
       {/* Backdrop */}
@@ -221,7 +213,7 @@ const CollectDueModal = ({
                       }}
                       className="cursor-pointer text-[11px] font-bold text-blue-600 hover:text-blue-800"
                     >
-                      পুরো বাকি ({dueAmount})
+                      পুরো বাকি ({formatCurrency(dueAmount)})
                     </button>
                   )}
                 </div>
@@ -283,7 +275,8 @@ const CollectDueModal = ({
               <div className="mt-4 rounded-xl border border-gray-100 bg-gray-50/70 p-3">
                 <h4 className="flex items-center gap-1.5 text-xs font-bold text-gray-700">
                   <FaHistory className="h-3 w-3 text-gray-500" />
-                  পূর্ববর্তী কিস্তি ও পেমেন্ট হিস্ট্রি ({payments.length})
+                  পূর্ববর্তী কিস্তি ও পেমেন্ট হিস্ট্রি (
+                  {toBanglaDigits(payments.length)})
                 </h4>
                 <div className="mt-2 divide-y divide-gray-200/60">
                   {payments.map((p) => (

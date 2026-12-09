@@ -1,9 +1,6 @@
 import { FaTimes, FaThumbtack, FaCalendarAlt, FaUserTie } from "react-icons/fa";
-import dayjs from "dayjs";
-import relativeTime from "dayjs/plugin/relativeTime";
+import { formatPostDateTime, formatRelativeTime } from "@/utils/dateUtils";
 import type { Notice } from "@/types";
-
-dayjs.extend(relativeTime);
 
 interface NoticeDetailModalProps {
   notice: Notice | null;
@@ -35,8 +32,8 @@ const NoticeDetailModal = ({ notice, onClose }: NoticeDetailModalProps) => {
             <div className="flex flex-wrap items-center gap-4 text-xs text-gray-500">
               <span className="flex items-center gap-1.5">
                 <FaCalendarAlt className="h-3 w-3 text-gray-400" />
-                {dayjs(notice.created_at).format("DD MMMM, YYYY - hh:mm A")} (
-                {dayjs(notice.created_at).fromNow()})
+                {formatPostDateTime(notice.created_at)} (
+                {formatRelativeTime(notice.created_at)})
               </span>
               {notice.author && (
                 <span className="flex items-center gap-1.5 font-medium text-gray-700">

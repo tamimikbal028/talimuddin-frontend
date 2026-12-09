@@ -362,7 +362,7 @@ const IssueBookModal = ({
                     </p>
                     {selectedMember.phone && (
                       <p className="text-[11px] text-gray-600">
-                        {selectedMember.phone}
+                        {toBanglaDigits(selectedMember.phone)}
                       </p>
                     )}
                   </div>
@@ -442,7 +442,7 @@ const IssueBookModal = ({
                                 </span>
                                 {displayPhone && (
                                   <span className="shrink-0 text-[11px] text-gray-400">
-                                    {displayPhone}
+                                    {toBanglaDigits(displayPhone)}
                                   </span>
                                 )}
                               </button>

@@ -7,6 +7,7 @@ import branchHooks from "@/hooks/useBranch";
 import authHooks from "@/hooks/useAuth";
 import LoadMoreButton from "@/app/shared/Button/LoadMoreButton";
 import { BRANCH_LIMIT } from "@/constants";
+import { toBanglaDigits } from "@/constants/reportLevels";
 import type { BranchListItem } from "@/types";
 import {
   FaCodeBranch,
@@ -109,7 +110,7 @@ const Branches = () => {
               <FaSearch className="h-4 w-4 text-blue-600" />
               <h2 className="text-base font-bold text-gray-900 sm:text-lg">
                 Search Results{" "}
-                {searchResults ? `(${searchResults.length})` : ""}
+                {searchResults ? `(${toBanglaDigits(searchResults.length)})` : ""}
               </h2>
             </div>
           </div>
@@ -156,8 +157,8 @@ const Branches = () => {
                   <h2 className="text-base font-bold text-gray-900 sm:text-lg">
                     My Branches{" "}
                     {myTotalDocs
-                      ? `(${myTotalDocs})`
-                      : `(${myBranches.length})`}
+                      ? `(${toBanglaDigits(myTotalDocs)})`
+                      : `(${toBanglaDigits(myBranches.length)})`}
                   </h2>
                 </div>
                 <span className="text-xs font-medium text-gray-400">
@@ -196,9 +197,9 @@ const Branches = () => {
                 <h2 className="text-base font-bold text-gray-900 sm:text-lg">
                   All Branches{" "}
                   {allTotalDocs
-                    ? `(${allTotalDocs})`
+                    ? `(${toBanglaDigits(allTotalDocs)})`
                     : allBranches.length
-                      ? `(${allBranches.length})`
+                      ? `(${toBanglaDigits(allBranches.length)})`
                       : ""}
                 </h2>
               </div>

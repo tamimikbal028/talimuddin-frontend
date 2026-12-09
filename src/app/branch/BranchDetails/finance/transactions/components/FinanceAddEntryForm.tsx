@@ -22,6 +22,8 @@ import {
 } from "@/hooks/useBranchFinance";
 import branchHooks from "@/hooks/useBranch";
 import { toast } from "sonner";
+import { toBanglaDigits } from "@/constants/reportLevels";
+import { formatCurrency } from "../../financeUtils";
 import type { FinanceEntry, FinanceScope } from "@/types";
 
 const entrySchema = z
@@ -630,10 +632,12 @@ const FinanceAddEntryForm = ({
                           : "অবশিষ্ট টাকা আমাকে দিতে হবে"}
                       </label>
                       <div className="flex h-8.5 items-center rounded-lg border border-amber-200 bg-amber-100/60 px-3 text-xs font-black text-amber-950">
-                        {Math.max(
-                          0,
-                          (Number(enteredAmount) || 0) -
-                            (Number(enteredPaidAmount) || 0)
+                        {formatCurrency(
+                          Math.max(
+                            0,
+                            (Number(enteredAmount) || 0) -
+                              (Number(enteredPaidAmount) || 0)
+                          )
                         )}
                       </div>
                     </div>
@@ -650,7 +654,7 @@ const FinanceAddEntryForm = ({
                         : "আমাকে দিতে হবে:"}
                     </span>
                     <span className="font-bold">
-                      {Number(enteredAmount) || 0}
+                      {formatCurrency(Number(enteredAmount) || 0)}
                     </span>
                   </div>
                 )}
@@ -706,7 +710,7 @@ const FinanceAddEntryForm = ({
                     <div className="flex items-center gap-2 overflow-hidden">
                       {selectedMember.serial_no != null && (
                         <span className="rounded bg-blue-600 px-1.5 py-0.5 text-[10px] font-bold text-white">
-                          #{selectedMember.serial_no}
+                          #{toBanglaDigits(selectedMember.serial_no)}
                         </span>
                       )}
                       <span className="truncate font-bold text-gray-900">
@@ -714,7 +718,7 @@ const FinanceAddEntryForm = ({
                       </span>
                       {selectedMember.phone && (
                         <span className="text-[11px] text-gray-500">
-                          ({selectedMember.phone})
+                          ({toBanglaDigits(selectedMember.phone)})
                         </span>
                       )}
                     </div>
@@ -784,7 +788,7 @@ const FinanceAddEntryForm = ({
                                 <div className="flex items-center gap-2">
                                   {member.serial_no != null && (
                                     <span className="rounded bg-gray-100 px-1.5 py-0.5 text-[10px] font-bold text-gray-700">
-                                      #{member.serial_no}
+                                      #{toBanglaDigits(member.serial_no)}
                                     </span>
                                   )}
                                   <span className="font-semibold text-gray-800">
@@ -793,7 +797,7 @@ const FinanceAddEntryForm = ({
                                 </div>
                                 {member.phone && (
                                   <span className="text-[11px] text-gray-500">
-                                    {member.phone}
+                                    {toBanglaDigits(member.phone)}
                                   </span>
                                 )}
                               </button>
@@ -943,12 +947,12 @@ const FinanceAddEntryForm = ({
                   <div className="flex items-center justify-between border-t border-gray-100 bg-gray-50/50 px-3.5 py-2 text-xs font-semibold">
                     <span className="text-gray-600">Breakdown Total:</span>
                     <span className="font-bold text-gray-900">
-                      {(watch("details") || [])
-                        .reduce(
+                      {formatCurrency(
+                        (watch("details") || []).reduce(
                           (acc, item) => acc + (Number(item?.amount) || 0),
                           0
                         )
-                        .toLocaleString()}
+                      )}
                     </span>
                   </div>
                 </div>

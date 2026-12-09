@@ -7,6 +7,7 @@ import {
   FaMoneyBillWave,
 } from "react-icons/fa";
 import { formatCurrency, formatDateTime } from "../../financeUtils";
+import { toBanglaDigits } from "@/constants/reportLevels";
 import type { FinanceEntry, FinanceDetailItem, FinanceScope } from "@/types";
 import authHooks from "@/hooks/useAuth";
 
@@ -153,7 +154,7 @@ const TransactionExpandedRow = ({
 
               {entry.member.serial_no != null && (
                 <span className="rounded bg-blue-600 px-1.5 py-0.5 text-[10px] font-bold text-white">
-                  #{entry.member.serial_no}
+                  #{toBanglaDigits(entry.member.serial_no)}
                 </span>
               )}
 
@@ -171,7 +172,7 @@ const TransactionExpandedRow = ({
                     title={`Call ${entry.member.name}`}
                   >
                     <FaPhoneAlt className="h-2 w-2 text-blue-600" />
-                    <span>{entry.member.phone}</span>
+                    <span>{toBanglaDigits(entry.member.phone)}</span>
                   </a>
                 </>
               )}
@@ -199,7 +200,7 @@ const TransactionExpandedRow = ({
                   title={`Call ${entry.person_name || entry.person_phone}`}
                 >
                   <FaPhoneAlt className="h-2.5 w-2.5 text-emerald-600" />
-                  <span>{entry.person_phone}</span>
+                  <span>{toBanglaDigits(entry.person_phone)}</span>
                 </a>
               )}
             </div>

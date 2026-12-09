@@ -13,6 +13,21 @@ export const BANGLA_MONTHS = [
   "ডিসেম্বর",
 ] as const;
 
+export const BANGLA_MONTHS_SHORT = [
+  "জানু",
+  "ফেব",
+  "মার্চ",
+  "এপ্রি",
+  "মে",
+  "জুন",
+  "জুলা",
+  "আগ",
+  "সেপ্টে",
+  "অক্টো",
+  "নভে",
+  "ডিসে",
+] as const;
+
 export const toBanglaDigits = (value: string | number): string => {
   const banglaDigits = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
   return String(value).replace(/\d/g, (digit) => banglaDigits[Number(digit)]);

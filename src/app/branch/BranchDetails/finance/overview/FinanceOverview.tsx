@@ -9,6 +9,7 @@ import {
   FaFileInvoiceDollar,
 } from "react-icons/fa";
 import { formatCurrency, getMonthName } from "../financeUtils";
+import { toBanglaDigits } from "@/constants/reportLevels";
 import {
   OverviewSkeleton,
   FetchingIndicator,
@@ -150,7 +151,7 @@ const FinanceOverview = ({ scope = "MAIN" }: FinanceOverviewProps) => {
                   {/* Month Header */}
                   <div className="flex items-center justify-between border-b border-gray-50 bg-gray-50/50 px-4 py-3 sm:px-5">
                     <span className="text-xs font-bold text-gray-800 sm:text-sm">
-                      {getMonthName(stat.month)} {stat.year}
+                      {getMonthName(stat.month)} {toBanglaDigits(stat.year)}
                     </span>
                     <span
                       className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
@@ -248,7 +249,7 @@ const FinanceOverview = ({ scope = "MAIN" }: FinanceOverviewProps) => {
                             </div>
                             <div className="flex items-center gap-2">
                               <span className="text-[9px] font-semibold text-gray-400">
-                                ({item.count})
+                                ({toBanglaDigits(item.count)})
                               </span>
                               <span
                                 className={`font-semibold ${

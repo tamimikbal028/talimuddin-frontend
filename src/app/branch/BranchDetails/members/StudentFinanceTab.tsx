@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { FaReceipt } from "react-icons/fa";
 import { useMemberFinanceEntries } from "@/hooks/useBranchFinance";
 import { formatDateShort } from "@/utils/dateUtils";
+import { BANGLA_MONTHS, toBanglaDigits } from "@/constants/reportLevels";
 import { formatCurrency } from "../finance/financeUtils";
 import type { FinanceEntry } from "@/types";
 
@@ -65,18 +66,18 @@ const StudentFinanceTab = ({ branchId, memberId }: StudentFinanceTabProps) => {
             আর্থিক লেনদেনের বিবরণী
           </span>
           <span className="rounded-full bg-blue-100 px-2 py-0.5 text-[11px] font-bold text-blue-800">
-            {transactions.length} টি
+            {toBanglaDigits(transactions.length)} টি
           </span>
         </div>
 
         {transactions.length > 0 && (
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <span className="rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 font-bold text-emerald-700">
-              মোট আদায়: ৳{formatCurrency(totalPaid)}
+              মোট আদায়: {formatCurrency(totalPaid)}
             </span>
             {totalDue > 0 && (
               <span className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 font-bold text-rose-700">
-                মোট বকেয়া: ৳{formatCurrency(totalDue)}
+                মোট বকেয়া: {formatCurrency(totalDue)}
               </span>
             )}
           </div>
@@ -140,16 +141,10 @@ const StudentFinanceTab = ({ branchId, memberId }: StudentFinanceTabProps) => {
                   <span>{formatDateShort(t.date)}</span>
                   {t.salary_month && (
                     <span className="inline-flex items-center rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-700">
-                      {new Intl.DateTimeFormat("bn-BD", {
-                        month: "long",
-                        year: "numeric",
-                      }).format(
-                        new Date(
-                          Number(t.salary_month.split("-")[0]),
-                          Number(t.salary_month.split("-")[1]) - 1,
-                          1
-                        )
-                      )}
+                      {(() => {
+                        const [yr, mo] = t.salary_month.split("-").map(Number);
+                        return `${BANGLA_MONTHS[mo - 1] || ""} ${toBanglaDigits(yr)}`;
+                      })()}
                     </span>
                   )}
                   {t.note && (
@@ -166,12 +161,12 @@ const StudentFinanceTab = ({ branchId, memberId }: StudentFinanceTabProps) => {
                     t.type === "INCOME" ? "text-green-600" : "text-red-600"
                   }`}
                 >
-                  {t.type === "INCOME" ? "+" : "-"}৳
+                  {t.type === "INCOME" ? "+" : "-"}
                   {formatCurrency(t.total_amount ?? t.amount)}
                 </span>
                 {(t.due_amount ?? 0) > 0 && (
                   <p className="text-[11px] font-bold text-rose-600">
-                    বকেয়া: ৳{formatCurrency(t.due_amount ?? 0)}
+                    বকেয়া: {formatCurrency(t.due_amount ?? 0)}
                   </p>
                 )}
               </div>

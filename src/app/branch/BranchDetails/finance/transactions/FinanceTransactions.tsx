@@ -14,6 +14,7 @@ import TransactionFilters from "./components/TransactionFilters";
 import TransactionExpandedRow from "./components/TransactionExpandedRow";
 import { confirmDelete, promptFinanceActionCode } from "@/utils/sweetAlert";
 import { formatCurrency, formatDate, formatDateTime } from "../financeUtils";
+import { toBanglaDigits } from "@/constants/reportLevels";
 import {
   TransactionsTableSkeleton,
   FetchingIndicator,
@@ -500,7 +501,7 @@ const FinanceTransactions = ({ scope = "MAIN" }: FinanceTransactionsProps) => {
                   Previous
                 </button>
                 <span className="flex items-center text-xs font-medium text-gray-600">
-                  Page {page} / {pagination.totalPages}
+                  পৃষ্ঠা {toBanglaDigits(page)} / {toBanglaDigits(pagination.totalPages)}
                 </span>
                 <button
                   onClick={() =>
@@ -515,16 +516,19 @@ const FinanceTransactions = ({ scope = "MAIN" }: FinanceTransactionsProps) => {
               <div className="hidden sm:flex sm:flex-1 sm:items-center sm:justify-between">
                 <div>
                   <p className="text-xs font-medium text-gray-500">
-                    Showing page{" "}
-                    <span className="font-bold text-gray-800">{page}</span> of{" "}
+                    পৃষ্ঠা{" "}
                     <span className="font-bold text-gray-800">
-                      {pagination.totalPages}
+                      {toBanglaDigits(page)}
                     </span>{" "}
-                    (Total{" "}
+                    /{" "}
                     <span className="font-bold text-gray-800">
-                      {pagination.totalDocs}
+                      {toBanglaDigits(pagination.totalPages)}
                     </span>{" "}
-                    entries)
+                    (মোট{" "}
+                    <span className="font-bold text-gray-800">
+                      {toBanglaDigits(pagination.totalDocs)}
+                    </span>{" "}
+                    টি এন্ট্রি)
                   </p>
                 </div>
                 <div>
@@ -561,7 +565,7 @@ const FinanceTransactions = ({ scope = "MAIN" }: FinanceTransactionsProps) => {
                               : "border border-gray-300 text-gray-900 hover:bg-gray-50"
                           }`}
                         >
-                          {pNum}
+                          {toBanglaDigits(pNum)}
                         </button>
                       );
                     })}

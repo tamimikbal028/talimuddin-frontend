@@ -19,6 +19,7 @@ import type { Branch, BranchMeta } from "@/types";
 import branchHooks from "@/hooks/useBranch";
 import confirm from "@/utils/sweetAlert";
 import dropdownHooks from "@/hooks/useDropdown";
+import { toBanglaDigits } from "@/constants/reportLevels";
 import ManageBranchAdminsModal from "./members/ManageBranchAdminsModal";
 import ManageBranchModeratorsModal from "./members/ManageBranchModeratorsModal";
 
@@ -380,7 +381,7 @@ const BranchHeader = ({ branch, meta }: BranchHeaderProps) => {
                       title={`Call ${admin.name}`}
                     >
                       <FaPhoneAlt className="h-2 w-2 text-emerald-600" />
-                      <span>{admin.number}</span>
+                      <span>{toBanglaDigits(admin.number)}</span>
                     </a>
                   </>
                 )}

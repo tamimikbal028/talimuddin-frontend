@@ -20,11 +20,8 @@ import {
 import NoticeModal from "./NoticeModal";
 import NoticeDetailModal from "./NoticeDetailModal";
 import { confirmDelete } from "@/utils/sweetAlert";
-import dayjs from "dayjs";
-import relativeTime from "dayjs/plugin/relativeTime";
+import { formatRelativeTime } from "@/utils/dateUtils";
 import type { Notice, CreateNoticePayload } from "@/types";
-
-dayjs.extend(relativeTime);
 
 const NoticePage = () => {
   const { is_app_admin, can_access_notices, isCheckingAuth } =
@@ -187,7 +184,7 @@ const NoticePage = () => {
       <div className="mt-4 flex items-center justify-between border-t border-gray-100/80 pt-3 text-[11px] text-gray-500">
         <span className="flex items-center gap-1.5">
           <FaCalendarAlt className="h-3 w-3 text-gray-400" />
-          {dayjs(notice.created_at).fromNow()}
+          {formatRelativeTime(notice.created_at)}
         </span>
 
         <span className="font-semibold text-blue-600 transition-transform group-hover:translate-x-0.5">

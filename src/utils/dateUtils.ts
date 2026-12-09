@@ -1,70 +1,85 @@
 import dayjs from "dayjs";
+import {
+  BANGLA_MONTHS,
+  BANGLA_MONTHS_SHORT,
+  toBanglaDigits,
+} from "@/constants/reportLevels";
 
-/**
- * Formats a date string to the format: "11-jan-2025 2:56 AM"
- * @param dateString - ISO date string or any valid date format
- * @returns Formatted date string
- */
-export const formatPostTime = (dateString: string): string => {
-  return dayjs(dateString).format("DD-MMM-YYYY h:mm A");
+const parseDateInput = (dateInput?: string | Date | null) => {
+  if (!dateInput) return null;
+  const normalized =
+    typeof dateInput === "string" && /^\d{4}-\d{2}-\d{2}$/.test(dateInput.trim())
+      ? `${dateInput.trim()}T00:00:00`
+      : dateInput;
+  const d = dayjs(normalized);
+  return d.isValid() ? d : null;
 };
 
-export const formatPostDate = (dateString: string): string => {
-  return dayjs(dateString).format("DD-MMM-YYYY");
+/**
+ * Formats date to short Bangla format: "৯ ডিসে, ২০২৬"
+ */
+export const formatDateShort = (dateString?: string | Date | null): string => {
+  const d = parseDateInput(dateString);
+  if (!d) return "-";
+  const day = toBanglaDigits(d.date());
+  const month = BANGLA_MONTHS_SHORT[d.month()] || "";
+  const year = toBanglaDigits(d.year());
+  return `${day} ${month}, ${year}`;
+};
+
+/**
+ * Formats date to full Bangla format: "৯ ডিসেম্বর, ২০২৬"
+ */
+export const formatDateFull = (dateString?: string | Date | null): string => {
+  const d = parseDateInput(dateString);
+  if (!d) return "-";
+  const day = toBanglaDigits(d.date());
+  const month = BANGLA_MONTHS[d.month()] || "";
+  const year = toBanglaDigits(d.year());
+  return `${day} ${month}, ${year}`;
 };
 
 export const formatPostClock = (dateString: string): string => {
-  return dayjs(dateString).format("h:mm A");
+  const d = parseDateInput(dateString);
+  if (!d) return "-";
+  return toBanglaDigits(d.format("h:mm A"));
+};
+
+export const formatPostDate = (dateString: string): string => {
+  return formatDateShort(dateString);
+};
+
+export const formatPostTime = (dateString: string): string => {
+  const d = parseDateInput(dateString);
+  if (!d) return "-";
+  return `${formatDateShort(d.toDate())} • ${toBanglaDigits(d.format("h:mm A"))}`;
 };
 
 /**
- * Formats a date string with date and time separated by a dot
- * @param dateString - ISO date string or any valid date format
- * @returns Formatted string: "07-Nov-2025 • 2:56 PM"
+ * Formats a date string with date and time separated by a dot in Bangla
  */
 export const formatPostDateTime = (dateString: string): string => {
-  const date = dayjs(dateString).format("DD-MMM-YYYY");
-  const time = dayjs(dateString).format("h:mm A");
-  return `${date} • ${time}`;
+  const d = parseDateInput(dateString);
+  if (!d) return "-";
+  return `${formatDateShort(d.toDate())} • ${toBanglaDigits(d.format("hh:mm A"))}`;
 };
 
 /**
- * Formats a date string for relative time (e.g., "5m ago", "2h ago", "Yesterday", "3d ago")
- * Falls back to formatted date if older than 7 days
- * @param dateString - ISO date string or any valid date format
- * @returns Formatted time string
+ * Formats a date string for relative time in Bangla
  */
 export const formatRelativeTime = (dateString: string): string => {
+  const d = parseDateInput(dateString);
+  if (!d) return "-";
   const now = dayjs();
-  const postTime = dayjs(dateString);
-  const diffInMinutes = now.diff(postTime, "minute");
-  const diffInHours = now.diff(postTime, "hour");
-  const diffInDays = now.diff(postTime, "day");
+  const diffInMinutes = now.diff(d, "minute");
+  const diffInHours = now.diff(d, "hour");
+  const diffInDays = now.diff(d, "day");
 
-  if (diffInMinutes < 1) return "Just now";
-  if (diffInMinutes < 60) return `${diffInMinutes}m ago`;
-  if (diffInHours < 24) return `${diffInHours}h ago`;
-  if (diffInHours < 48) return "Yesterday";
-  if (diffInDays < 7) return `${diffInDays}d ago`;
+  if (diffInMinutes < 1) return "এইমাত্র";
+  if (diffInMinutes < 60) return `${toBanglaDigits(diffInMinutes)} মিনিট আগে`;
+  if (diffInHours < 24) return `${toBanglaDigits(diffInHours)} ঘণ্টা আগে`;
+  if (diffInHours < 48) return "গতকাল";
+  if (diffInDays < 7) return `${toBanglaDigits(diffInDays)} দিন আগে`;
 
-  // For older posts, use the formatted date
-  return formatPostDate(dateString);
-};
-
-/**
- * Formats date to short format with 3-letter month: "23 Sep 2026"
- */
-export const formatDateShort = (dateString?: string | Date | null): string => {
-  if (!dateString) return "-";
-  const d = dayjs(dateString);
-  return d.isValid() ? d.format("DD MMM YYYY") : "-";
-};
-
-/**
- * Formats date to full format with full month name: "23 September 2026"
- */
-export const formatDateFull = (dateString?: string | Date | null): string => {
-  if (!dateString) return "-";
-  const d = dayjs(dateString);
-  return d.isValid() ? d.format("DD MMMM YYYY") : "-";
+  return formatDateShort(d.toDate());
 };

@@ -102,7 +102,7 @@ const BranchMemberCard = ({
                   className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200/70 bg-gray-50/80 px-2.5 py-1 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-100"
                 >
                   <HiPhone className="h-3.5 w-3.5 shrink-0 text-gray-400" />
-                  <span>{member.phone}</span>
+                  <span>{toBanglaDigits(member.phone)}</span>
                 </a>
               )}
               {member.email && (
