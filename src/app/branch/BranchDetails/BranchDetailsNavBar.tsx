@@ -4,13 +4,9 @@ import type { BranchMeta } from "@/types/branch.types";
 
 interface BranchDetailsNavBarProps {
   meta?: BranchMeta;
-  membersCount?: number;
 }
 
-const BranchDetailsNavBar = ({
-  meta,
-  membersCount,
-}: BranchDetailsNavBarProps) => {
+const BranchDetailsNavBar = ({ meta }: BranchDetailsNavBarProps) => {
   const { branchId } = useParams<{ branchId: string }>();
   const baseUrl = `/branch/branches/${branchId}`;
 
@@ -41,7 +37,6 @@ const BranchDetailsNavBar = ({
             path: `${baseUrl}/members`,
             label: "Students",
             icon: FaUsers,
-            count: membersCount,
             end: false,
             display: true,
           },
@@ -86,11 +81,7 @@ const BranchDetailsNavBar = ({
               {() => (
                 <>
                   <Icon className="h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-hover:scale-105 sm:h-4 sm:w-4" />
-                  <span>
-                    {tab.label}
-                    {typeof tab.count === "number" &&
-                      ` (${tab.count.toLocaleString()})`}
-                  </span>
+                  <span>{tab.label}</span>
                 </>
               )}
             </NavLink>

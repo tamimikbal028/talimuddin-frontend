@@ -101,10 +101,7 @@ const BranchDetails = () => {
         <>
           {/* Navigation Tabs (Separated from Branch Header) */}
 
-          <BranchDetailsNavBar
-            meta={meta}
-            membersCount={branch.members_count}
-          />
+          <BranchDetailsNavBar meta={meta} />
 
           <div className="mx-auto max-w-5xl">
             <div className="space-y-3">
