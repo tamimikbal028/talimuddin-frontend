@@ -10,7 +10,7 @@ import branchReportHooks from "@/hooks/useBranchReport";
 import { BANGLA_MONTHS, toBanglaDigits } from "@/constants/reportLevels";
 import confirm from "@/utils/sweetAlert";
 import StudentReportModal from "./StudentReportModal";
-import type { StudentReportHistoryItem } from "@/types";
+import type { StudentMonthlyReport } from "@/types";
 
 interface StudentReportTabProps {
   branchId: string;
@@ -37,11 +37,11 @@ const StudentReportTab = ({ branchId, student }: StudentReportTabProps) => {
   const { mutate: deleteStudentReport } =
     branchReportHooks.useDeleteStudentMonthlyReport(branchId);
 
-  const reports: StudentReportHistoryItem[] = historyData?.data?.reports ?? [];
+  const reports: StudentMonthlyReport[] = historyData?.data?.reports ?? [];
 
-  const handleDelete = async (item: StudentReportHistoryItem) => {
-    const year = item.report?.report_year;
-    const month = item.report?.report_month;
+  const handleDelete = async (item: StudentMonthlyReport) => {
+    const year = item.report_year;
+    const month = item.report_month;
     if (!year || !month) return;
 
     const ok = await confirm({
@@ -113,8 +113,8 @@ const StudentReportTab = ({ branchId, student }: StudentReportTabProps) => {
         ) : (
           <div className="space-y-3">
             {reports.map((item) => {
-              const reportYear = item.report?.report_year;
-              const reportMonth = item.report?.report_month;
+              const reportYear = item.report_year;
+              const reportMonth = item.report_month;
               const periodLabel =
                 reportYear && reportMonth
                   ? `${BANGLA_MONTHS[reportMonth - 1]} ${toBanglaDigits(reportYear)}`
@@ -189,28 +189,19 @@ const StudentReportTab = ({ branchId, student }: StudentReportTabProps) => {
 
                     <div className="rounded-lg border border-gray-200/70 bg-white p-2.5">
                       <p className="text-[11px] font-bold text-gray-400">
-                        অন্যান্য পড়া
+                        বই পাঠ
                       </p>
                       <p className="mt-0.5 font-semibold text-gray-800">
-                        {item.other_lessons || "-"}
+                        {item.book?.title || item.book_reading || "-"}
                       </p>
                     </div>
 
-                    <div className="rounded-lg border border-gray-200/70 bg-white p-2.5 sm:col-span-2">
+                    <div className="rounded-lg border border-gray-200/70 bg-white p-2.5 sm:col-span-2 lg:col-span-3">
                       <p className="text-[11px] font-bold text-gray-400">
                         সূরা মুখস্থ
                       </p>
                       <p className="mt-0.5 font-semibold text-gray-800">
                         {item.surah_memorized || "-"}
-                      </p>
-                    </div>
-
-                    <div className="rounded-lg border border-gray-200/70 bg-white p-2.5">
-                      <p className="text-[11px] font-bold text-gray-400">
-                        বই পাঠ
-                      </p>
-                      <p className="mt-0.5 font-semibold text-gray-800">
-                        {item.book?.title || item.book_reading || "-"}
                       </p>
                     </div>
 

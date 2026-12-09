@@ -5,7 +5,6 @@ import { ALL_SURAHS, QUICK_PARA30_SURAHS } from "@/constants/surahs";
 import {
   BANGLA_MONTHS,
   DUA_LEVELS,
-  OTHER_LESSON_LEVELS,
   QAIDA_QURAN_LEVELS,
   toBanglaDigits,
 } from "@/constants/reportLevels";
@@ -50,7 +49,6 @@ const StudentReportModal = ({
   const [isSurahDropdownOpen, setIsSurahDropdownOpen] = useState<boolean>(false);
   const [qaidaQuran, setQaidaQuran] = useState<string>("");
   const [dua, setDua] = useState<string>("");
-  const [otherLessons, setOtherLessons] = useState<string>("");
   const [bookId, setBookId] = useState<string>("");
   const [bookReading, setBookReading] = useState<string>("");
   const [remarks, setRemarks] = useState<string>("");
@@ -70,12 +68,11 @@ const StudentReportModal = ({
     }
   }, [isOpen, initialYear, initialMonth, currentYear, currentMonth]);
 
-  // Fetch existing report for selected (year, month) to pre-fill if student already has an entry
-  const { data: monthlyReportData, isFetching: isFetchingMonth } =
-    branchReportHooks.useMonthlyReport(
+  // Fetch this student's saved report history to pre-fill if selected (year, month) already exists
+  const { data: studentHistoryData, isFetching: isFetchingMonth } =
+    branchReportHooks.useStudentReportHistory(
       isOpen ? branchId : "",
-      year,
-      month
+      isOpen && student?.memberId ? student.memberId : ""
     );
 
   // Fetch branch library books for "বই পাঠ" dropdown
@@ -85,10 +82,13 @@ const StudentReportModal = ({
   const books = useMemo(() => booksData?.data?.books ?? [], [booksData]);
 
   const existingEntry = useMemo(() => {
-    if (!student?.memberId) return null;
-    const entries = monthlyReportData?.data?.entries ?? [];
-    return entries.find((e) => e.member_id === student.memberId) ?? null;
-  }, [monthlyReportData, student?.memberId]);
+    const reports = studentHistoryData?.data?.reports ?? [];
+    return (
+      reports.find(
+        (r) => r.report_year === year && r.report_month === month
+      ) ?? null
+    );
+  }, [studentHistoryData, year, month]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -97,7 +97,6 @@ const StudentReportModal = ({
       setSelectedSurahs(parseSurahList(existingEntry.surah_memorized || ""));
       setQaidaQuran(existingEntry.qaida_quran || "");
       setDua(existingEntry.dua || "");
-      setOtherLessons(existingEntry.other_lessons || "");
       setBookId(existingEntry.book_id || "");
       setBookReading(existingEntry.book_reading || "");
       setRemarks(existingEntry.remarks || "");
@@ -106,7 +105,6 @@ const StudentReportModal = ({
       setSelectedSurahs([]);
       setQaidaQuran("");
       setDua("");
-      setOtherLessons("");
       setBookId("");
       setBookReading("");
       setRemarks("");
@@ -155,7 +153,6 @@ const StudentReportModal = ({
         qaida_quran: qaidaQuran.trim(),
         surah_memorized: selectedSurahs.join(", "),
         dua: dua.trim(),
-        other_lessons: otherLessons.trim(),
         book_id: bookId || null,
         book_reading: bookReading.trim(),
         remarks: remarks.trim(),
@@ -393,7 +390,7 @@ const StudentReportModal = ({
           </div>
 
           {/* Predefined Level 1-7 Selectors */}
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label className="mb-1 block text-xs font-bold text-gray-700">
                 কায়দা / কুরআন
@@ -431,28 +428,6 @@ const StudentReportModal = ({
                     <option value={dua}>{dua}</option>
                   )}
                 {DUA_LEVELS.map((lvl) => (
-                  <option key={lvl} value={lvl}>
-                    {lvl}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="mb-1 block text-xs font-bold text-gray-700">
-                অন্যান্য পড়া
-              </label>
-              <select
-                value={otherLessons}
-                onChange={(e) => setOtherLessons(e.target.value)}
-                className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs text-gray-800 focus:border-blue-500 focus:outline-none"
-              >
-                <option value="">নির্বাচন করুন</option>
-                {otherLessons &&
-                  !(OTHER_LESSON_LEVELS as readonly string[]).includes(
-                    otherLessons
-                  ) && <option value={otherLessons}>{otherLessons}</option>}
-                {OTHER_LESSON_LEVELS.map((lvl) => (
                   <option key={lvl} value={lvl}>
                     {lvl}
                   </option>
