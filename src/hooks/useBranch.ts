@@ -6,7 +6,6 @@ import {
 } from "@tanstack/react-query";
 import { branchServices } from "@/services/branch.service";
 import { uploadSingleImage } from "@/services/common/fileUpload.service";
-import { toast } from "sonner";
 import { useNavigate, useParams } from "react-router-dom";
 import type {
   CreateBranchData,
@@ -25,8 +24,7 @@ const useCreateBranch = () => {
   return useMutation({
     mutationFn: (branchData: CreateBranchData) =>
       branchServices.createBranch(branchData),
-    onSuccess: (data) => {
-      toast.success(data.message);
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["myBranches"] });
       queryClient.invalidateQueries({ queryKey: ["allBranches"] });
       queryClient.invalidateQueries({ queryKey: ["mainBranches"] });
@@ -90,7 +88,6 @@ const useJoinBranch = () => {
   return useMutation({
     mutationFn: (joinCode: string) => branchServices.joinBranch(joinCode),
     onSuccess: (data) => {
-      toast.success(data.message);
       queryClient.invalidateQueries({ queryKey: ["myBranches"] });
       queryClient.invalidateQueries({ queryKey: [BRANCH_KEYS.DETAILS] });
 
@@ -110,8 +107,7 @@ const useDeleteBranch = () => {
 
   return useMutation({
     mutationFn: (branchId: string) => branchServices.deleteBranch(branchId),
-    onSuccess: (data) => {
-      toast.success(data.message);
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["myBranches"] });
       navigate("/branch");
     },
@@ -133,8 +129,7 @@ const useUpdateBranchDetails = () => {
         branchId as string,
         updated_data as UpdateBranchData
       ),
-    onSuccess: (data) => {
-      toast.success(data.message);
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [BRANCH_KEYS.DETAILS] });
       queryClient.invalidateQueries({ queryKey: ["myBranches"] });
     },
@@ -149,8 +144,7 @@ const useUpdateBranchCoverImage = () => {
   return useMutation({
     mutationFn: (cover_image: File) =>
       uploadSingleImage(cover_image, "branch_cover", branchId as string),
-    onSuccess: (data) => {
-      toast.success(data.message);
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [BRANCH_KEYS.DETAILS] });
       queryClient.invalidateQueries({ queryKey: ["myBranches"] });
     },
@@ -203,8 +197,7 @@ const useAddBranchMember = () => {
   return useMutation({
     mutationFn: (data: AddBranchMemberData) =>
       branchServices.addBranchMember(branchId as string, data),
-    onSuccess: (response) => {
-      toast.success(response.message || "Student added successfully");
+    onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: [BRANCH_KEYS.MEMBERS, branchId],
       });
@@ -231,8 +224,7 @@ const useUpdateBranchMember = () => {
       memberId: string;
       data: UpdateBranchMemberData;
     }) => branchServices.updateBranchMember(branchId as string, memberId, data),
-    onSuccess: (response) => {
-      toast.success(response.message || "Student updated successfully");
+    onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: [BRANCH_KEYS.MEMBERS, branchId],
       });
@@ -251,8 +243,7 @@ const useRemoveBranchMember = () => {
   return useMutation({
     mutationFn: (options: { userId?: string; memberId?: string }) =>
       branchServices.removeMember(branchId as string, options),
-    onSuccess: (response) => {
-      toast.success(response.message);
+    onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: [BRANCH_KEYS.MEMBERS, branchId],
       });
@@ -312,8 +303,7 @@ const useAddBranchAdmin = () => {
   return useMutation({
     mutationFn: (data: { user_id: string }) =>
       branchServices.addBranchAdmin(branchId as string, data),
-    onSuccess: (response) => {
-      toast.success(response.message || "Branch admin added successfully");
+    onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: [BRANCH_KEYS.DETAILS, branchId],
       });
@@ -338,8 +328,7 @@ const useAddBranchModerator = () => {
   return useMutation({
     mutationFn: (data: AddBranchModeratorData) =>
       branchServices.addBranchModerator(branchId as string, data),
-    onSuccess: (response) => {
-      toast.success(response.message || "Branch moderator added successfully");
+    onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: [BRANCH_KEYS.DETAILS, branchId],
       });
@@ -370,10 +359,7 @@ const useUpdateBranchModerator = () => {
       data: UpdateBranchModeratorData;
     }) =>
       branchServices.updateBranchModerator(branchId as string, memberId, data),
-    onSuccess: (response) => {
-      toast.success(
-        response.message || "Moderator category permissions updated"
-      );
+    onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: ["BRANCH_MODERATORS", branchId],
       });
@@ -400,8 +386,7 @@ const useRemoveBranchAdmin = () => {
   return useMutation({
     mutationFn: (memberId: string) =>
       branchServices.removeBranchAdmin(branchId as string, memberId),
-    onSuccess: (response) => {
-      toast.success(response.message || "Branch admin removed successfully");
+    onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: ["BRANCH_ADMINS", branchId],
       });
@@ -431,10 +416,7 @@ const useRemoveBranchModerator = () => {
   return useMutation({
     mutationFn: (memberId: string) =>
       branchServices.removeBranchModerator(branchId as string, memberId),
-    onSuccess: (response) => {
-      toast.success(
-        response.message || "Branch moderator removed successfully"
-      );
+    onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: ["BRANCH_MODERATORS", branchId],
       });

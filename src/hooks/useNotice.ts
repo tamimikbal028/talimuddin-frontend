@@ -2,7 +2,6 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import noticeServices from "@/services/notice.service";
 import { NOTICE_KEYS } from "@/constants/queryKeys";
 import { handleMutationError } from "@/utils/errorHandler";
-import { toast } from "sonner";
 import type {
   NoticeQueryParams,
   CreateNoticePayload,
@@ -31,8 +30,7 @@ export const useCreateNotice = () => {
 
   return useMutation({
     mutationFn: (data: CreateNoticePayload) => noticeServices.createNotice(data),
-    onSuccess: (response) => {
-      toast.success(response.message || "Notice published successfully");
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [NOTICE_KEYS.ALL] });
     },
     onError: handleMutationError("Failed to create notice"),
@@ -50,8 +48,7 @@ export const useUpdateNotice = () => {
       noticeId: string;
       data: UpdateNoticePayload;
     }) => noticeServices.updateNotice(noticeId, data),
-    onSuccess: (response) => {
-      toast.success(response.message || "Notice updated successfully");
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [NOTICE_KEYS.ALL] });
     },
     onError: handleMutationError("Failed to update notice"),
@@ -63,8 +60,7 @@ export const useDeleteNotice = () => {
 
   return useMutation({
     mutationFn: (noticeId: string) => noticeServices.deleteNotice(noticeId),
-    onSuccess: (response) => {
-      toast.success(response.message || "Notice deleted successfully");
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [NOTICE_KEYS.ALL] });
     },
     onError: handleMutationError("Failed to delete notice"),

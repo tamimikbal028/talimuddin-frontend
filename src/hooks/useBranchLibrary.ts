@@ -4,7 +4,6 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import { toast } from "sonner";
 import branchLibraryServices from "@/services/branchLibrary.service";
 import {
   FINANCE_KEYS,
@@ -68,8 +67,7 @@ const useCreateBranchLibraryCategory = (branchId: string) => {
 
   return useMutation<CreateBranchLibraryCategoryResponse, unknown, string>({
     mutationFn: (name) => branchLibraryServices.createCategory(branchId, name),
-    onSuccess: (response) => {
-      toast.success(response.message || "ক্যাটাগরি তৈরি করা হয়েছে");
+    onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: [LIBRARY_KEYS.CATEGORIES, branchId],
       });
@@ -84,8 +82,7 @@ const useDeleteBranchLibraryCategory = (branchId: string) => {
   return useMutation<DeleteBranchBookResponse, unknown, string>({
     mutationFn: (categoryId) =>
       branchLibraryServices.deleteCategory(branchId, categoryId),
-    onSuccess: (response) => {
-      toast.success(response.message || "ক্যাটাগরি ডিলিট করা হয়েছে");
+    onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: [LIBRARY_KEYS.CATEGORIES, branchId],
       });
@@ -111,8 +108,7 @@ const useCreateBranchLibraryAuthor = (branchId: string) => {
 
   return useMutation<CreateBranchLibraryAuthorResponse, unknown, string>({
     mutationFn: (name) => branchLibraryServices.createAuthor(branchId, name),
-    onSuccess: (response) => {
-      toast.success(response.message || "লেখক তৈরি করা হয়েছে");
+    onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: [LIBRARY_KEYS.AUTHORS, branchId],
       });
@@ -127,8 +123,7 @@ const useDeleteBranchLibraryAuthor = (branchId: string) => {
   return useMutation<DeleteBranchBookResponse, unknown, string>({
     mutationFn: (authorId) =>
       branchLibraryServices.deleteAuthor(branchId, authorId),
-    onSuccess: (response) => {
-      toast.success(response.message || "লেখক ডিলিট করা হয়েছে");
+    onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: [LIBRARY_KEYS.AUTHORS, branchId],
       });
@@ -204,8 +199,7 @@ const useCreateBranchBook = (branchId: string) => {
     CreateBranchBookPayload
   >({
     mutationFn: (payload) => branchLibraryServices.createBook(branchId, payload),
-    onSuccess: (response) => {
-      toast.success(response.message || "বই সফলভাবে যোগ করা হয়েছে");
+    onSuccess: () => {
       invalidateLibraryStockAndIssues(queryClient, branchId);
     },
     onError: handleMutationError("বই যোগ করতে সমস্যা হয়েছে"),
@@ -222,8 +216,7 @@ const useUpdateBranchBook = (branchId: string) => {
   >({
     mutationFn: ({ bookId, data }) =>
       branchLibraryServices.updateBook(branchId, bookId, data),
-    onSuccess: (response) => {
-      toast.success(response.message || "বইয়ের তথ্য আপডেট করা হয়েছে");
+    onSuccess: () => {
       invalidateLibraryStockAndIssues(queryClient, branchId);
     },
     onError: handleMutationError("বই আপডেট করতে সমস্যা হয়েছে"),
@@ -235,8 +228,7 @@ const useDeleteBranchBook = (branchId: string) => {
 
   return useMutation<DeleteBranchBookResponse, unknown, string>({
     mutationFn: (bookId) => branchLibraryServices.deleteBook(branchId, bookId),
-    onSuccess: (response) => {
-      toast.success(response.message || "বই ডিলিট করা হয়েছে");
+    onSuccess: () => {
       invalidateLibraryStockAndIssues(queryClient, branchId);
     },
     onError: handleMutationError("বই ডিলিট করতে সমস্যা হয়েছে"),
@@ -299,8 +291,7 @@ const useCreateBookIssue = (branchId: string) => {
   >({
     mutationFn: (payload) =>
       branchLibraryServices.createIssue(branchId, payload),
-    onSuccess: (response) => {
-      toast.success(response.message || "বই সফলভাবে ইস্যু করা হয়েছে");
+    onSuccess: () => {
       invalidateLibraryStockAndIssues(queryClient, branchId);
     },
     onError: handleMutationError("বই ইস্যু করতে সমস্যা হয়েছে"),
@@ -317,8 +308,7 @@ const useReturnBookIssue = (branchId: string) => {
   >({
     mutationFn: ({ issueId, data }) =>
       branchLibraryServices.returnIssue(branchId, issueId, data),
-    onSuccess: (response) => {
-      toast.success(response.message || "বই ফেরত নেওয়া সম্পন্ন হয়েছে");
+    onSuccess: () => {
       invalidateLibraryStockAndIssues(queryClient, branchId);
     },
     onError: handleMutationError("বই ফেরত নিতে সমস্যা হয়েছে"),
@@ -335,8 +325,7 @@ const useMarkBookIssueLost = (branchId: string) => {
   >({
     mutationFn: ({ issueId, data }) =>
       branchLibraryServices.markIssueLost(branchId, issueId, data),
-    onSuccess: (response) => {
-      toast.success(response.message || "বইটি হারানো হিসেবে চিহ্নিত করা হয়েছে");
+    onSuccess: () => {
       invalidateLibraryStockAndIssues(queryClient, branchId);
     },
     onError: handleMutationError("হারানো মার্ক করতে সমস্যা হয়েছে"),
@@ -353,8 +342,7 @@ const useCollectLibraryFine = (branchId: string) => {
   >({
     mutationFn: ({ issueId, data }) =>
       branchLibraryServices.collectIssueFine(branchId, issueId, data),
-    onSuccess: (response) => {
-      toast.success(response.message || "জরিমানা আদায় সম্পন্ন হয়েছে");
+    onSuccess: () => {
       invalidateLibraryStockAndIssues(queryClient, branchId);
     },
     onError: handleMutationError("জরিমানা আদায় করতে সমস্যা হয়েছে"),
@@ -367,8 +355,7 @@ const useDeleteBookIssue = (branchId: string) => {
   return useMutation<DeleteBranchLibraryIssueResponse, unknown, string>({
     mutationFn: (issueId) =>
       branchLibraryServices.deleteIssue(branchId, issueId),
-    onSuccess: (response) => {
-      toast.success(response.message || "বই ইস্যু রেকর্ড ডিলিট করা হয়েছে");
+    onSuccess: () => {
       invalidateLibraryStockAndIssues(queryClient, branchId);
     },
     onError: handleMutationError("ইস্যু রেকর্ড ডিলিট করতে সমস্যা হয়েছে"),

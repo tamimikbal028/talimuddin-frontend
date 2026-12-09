@@ -1,6 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { branchFinanceServices } from "@/services/branchFinance.service";
-import { toast } from "sonner";
 import { handleMutationError } from "@/utils/errorHandler";
 import { FINANCE_KEYS } from "@/constants/queryKeys";
 import type { CreateFinanceEntryRequest, FinanceScope } from "@/types";
@@ -39,8 +38,7 @@ const useCreateCategory = (branchId: string, scope: FinanceScope = "MAIN") => {
   return useMutation({
     mutationFn: (data: { name: string; type: "INCOME" | "EXPENSE" }) =>
       branchFinanceServices.createCategory(branchId, { ...data, scope }),
-    onSuccess: (response) => {
-      toast.success(response.message);
+    onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: [FINANCE_KEYS.CATEGORIES_LIST, branchId, scope],
       });
@@ -58,8 +56,7 @@ const useCreateFinanceEntry = (
   return useMutation({
     mutationFn: (data: CreateFinanceEntryRequest) =>
       branchFinanceServices.createFinanceEntry(branchId, { ...data, scope }),
-    onSuccess: (response) => {
-      toast.success(response.message);
+    onSuccess: () => {
       invalidateScopedFinanceQueries(queryClient, branchId, scope);
     },
     onError: handleMutationError("Failed to save transaction"),
@@ -162,8 +159,7 @@ const useUpdateFinanceEntry = (
         ...data,
         scope,
       }),
-    onSuccess: (response) => {
-      toast.success(response.message);
+    onSuccess: () => {
       invalidateScopedFinanceQueries(queryClient, branchId, scope);
     },
     onError: handleMutationError("Failed to update transaction"),
@@ -187,8 +183,7 @@ const useDeleteFinanceEntry = (
         scope
       );
     },
-    onSuccess: (response) => {
-      toast.success(response.message);
+    onSuccess: () => {
       invalidateScopedFinanceQueries(queryClient, branchId, scope);
     },
     onError: handleMutationError("Failed to delete transaction"),
@@ -208,8 +203,7 @@ const useRecordFinancePayment = (
         ...data,
         scope,
       }),
-    onSuccess: (response) => {
-      toast.success(response.message);
+    onSuccess: () => {
       invalidateScopedFinanceQueries(queryClient, branchId, scope);
       queryClient.invalidateQueries({
         queryKey: [FINANCE_KEYS.PAYMENTS, branchId, entryId],
@@ -247,10 +241,7 @@ const useUpdateBranchActionCode = (branchId: string) => {
   return useMutation({
     mutationFn: (actionCode: string) =>
       branchFinanceServices.updateBranchActionCode(branchId, actionCode),
-    onSuccess: (response) => {
-      toast.success(
-        response.message || "মডারেটর সিকিউরিটি কোড সফলভাবে আপডেট হয়েছে"
-      );
+    onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: [FINANCE_KEYS.ACTION_CODE, branchId],
       });

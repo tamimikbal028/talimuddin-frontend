@@ -1,5 +1,4 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
 import branchReportServices from "@/services/branchReport.service";
 import { REPORT_KEYS } from "@/constants/queryKeys";
 import { handleMutationError } from "@/utils/errorHandler";
@@ -28,8 +27,7 @@ const useCreateQaidaQuranLevel = (branchId: string) => {
   return useMutation<CreateBranchReportLevelResponse, unknown, string>({
     mutationFn: (name) =>
       branchReportServices.createQaidaQuranLevel(branchId, name),
-    onSuccess: (response) => {
-      toast.success(response.message || "কায়দা/কুরআন লেভেল তৈরি করা হয়েছে");
+    onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: [REPORT_KEYS.QAIDA_QURAN_LEVELS, branchId],
       });
@@ -44,8 +42,7 @@ const useDeleteQaidaQuranLevel = (branchId: string) => {
   return useMutation<DeleteBranchReportLevelResponse, unknown, string>({
     mutationFn: (levelId) =>
       branchReportServices.deleteQaidaQuranLevel(branchId, levelId),
-    onSuccess: (response) => {
-      toast.success(response.message || "কায়দা/কুরআন লেভেল মুছে ফেলা হয়েছে");
+    onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: [REPORT_KEYS.QAIDA_QURAN_LEVELS, branchId],
       });
@@ -68,8 +65,7 @@ const useCreateDuaLevel = (branchId: string) => {
 
   return useMutation<CreateBranchReportLevelResponse, unknown, string>({
     mutationFn: (name) => branchReportServices.createDuaLevel(branchId, name),
-    onSuccess: (response) => {
-      toast.success(response.message || "দুআ লেভেল তৈরি করা হয়েছে");
+    onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: [REPORT_KEYS.DUA_LEVELS, branchId],
       });
@@ -84,8 +80,7 @@ const useDeleteDuaLevel = (branchId: string) => {
   return useMutation<DeleteBranchReportLevelResponse, unknown, string>({
     mutationFn: (levelId) =>
       branchReportServices.deleteDuaLevel(branchId, levelId),
-    onSuccess: (response) => {
-      toast.success(response.message || "দুআ লেভেল মুছে ফেলা হয়েছে");
+    onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: [REPORT_KEYS.DUA_LEVELS, branchId],
       });
@@ -113,10 +108,7 @@ const useUpsertStudentMonthlyReport = (branchId: string) => {
   >({
     mutationFn: (payload) =>
       branchReportServices.upsertStudentMonthlyReport(branchId, payload),
-    onSuccess: (response, variables) => {
-      toast.success(
-        response.message || "শিক্ষার্থীর মাসিক রিপোর্ট সংরক্ষণ করা হয়েছে"
-      );
+    onSuccess: (_response, variables) => {
       queryClient.invalidateQueries({
         queryKey: [
           REPORT_KEYS.STUDENT_HISTORY,
@@ -144,8 +136,7 @@ const useDeleteStudentMonthlyReport = (branchId: string) => {
         year,
         month
       ),
-    onSuccess: (response, variables) => {
-      toast.success(response.message || "রিপোর্ট মুছে ফেলা হয়েছে");
+    onSuccess: (_response, variables) => {
       queryClient.invalidateQueries({
         queryKey: [REPORT_KEYS.STUDENT_HISTORY, branchId, variables.memberId],
       });
