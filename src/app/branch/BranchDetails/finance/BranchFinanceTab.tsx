@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useParams } from "react-router-dom";
+import { NavLink, Navigate, Route, Routes, useParams } from "react-router-dom";
 import { FaWallet, FaShieldAlt } from "react-icons/fa";
 import branchHooks from "@/hooks/useBranch";
 import FinanceExport from "./statements/FinanceExport";
@@ -9,18 +9,18 @@ import FinanceOverview from "./overview/FinanceOverview";
 import ModeratorCodeModal from "./components/ModeratorCodeModal";
 import type { FinanceScope } from "@/types";
 
-type SubTab = "TRANSACTIONS" | "OVERVIEW" | "CATEGORIES" | "DOWNLOADS";
-
 interface BranchFinanceTabProps {
   scope?: FinanceScope;
 }
 
 const BranchFinanceTab = ({ scope = "MAIN" }: BranchFinanceTabProps) => {
   const { branchId } = useParams<{ branchId: string }>();
-  const [activeSubTab, setActiveSubTab] = useState<SubTab>("TRANSACTIONS");
   const [isCodeModalOpen, setIsCodeModalOpen] = useState(false);
 
   const isLibraryScope = scope === "LIBRARY";
+  const baseFinanceUrl = isLibraryScope
+    ? `/branch/branches/${branchId}/library/finances`
+    : `/branch/branches/${branchId}/finance`;
 
   // Check if current user is Branch Admin
   const { data: branchDetailsData } = branchHooks.useBranchDetails();
@@ -70,32 +70,50 @@ const BranchFinanceTab = ({ scope = "MAIN" }: BranchFinanceTabProps) => {
           >
             {(
               [
-                { id: "TRANSACTIONS", label: "Transactions" },
-                { id: "OVERVIEW", label: "Overview & Reports" },
-                { id: "CATEGORIES", label: "Categories" },
-                { id: "DOWNLOADS", label: "Monthly Statement" },
+                { path: "transactions", label: "Transactions" },
+                { path: "overview", label: "Overview & Reports" },
+                { path: "categories", label: "Categories" },
+                { path: "statement", label: "Monthly Statement" },
               ] as const
             ).map((tab) => (
-              <button
-                key={tab.id}
-                onClick={() => setActiveSubTab(tab.id)}
-                className={`shrink-0 border-b-2 px-3 py-2.5 text-xs font-semibold whitespace-nowrap transition-colors sm:px-5 sm:text-sm ${
-                  activeSubTab === tab.id
-                    ? "border-blue-600 text-blue-600"
-                    : "border-transparent text-gray-500 hover:border-gray-200 hover:text-gray-700"
-                }`}
+              <NavLink
+                key={tab.path}
+                to={`${baseFinanceUrl}/${tab.path}`}
+                className={({ isActive }) =>
+                  `shrink-0 border-b-2 px-3 py-2.5 text-xs font-semibold whitespace-nowrap transition-colors sm:px-5 sm:text-sm ${
+                    isActive
+                      ? "border-blue-600 text-blue-600"
+                      : "border-transparent text-gray-500 hover:border-gray-200 hover:text-gray-700"
+                  }`
+                }
               >
                 {tab.label}
-              </button>
+              </NavLink>
             ))}
           </nav>
         </div>
       </div>
 
-      {activeSubTab === "TRANSACTIONS" && <FinanceTransactions scope={scope} />}
-      {activeSubTab === "OVERVIEW" && <FinanceOverview scope={scope} />}
-      {activeSubTab === "CATEGORIES" && <FinanceCategories scope={scope} />}
-      {activeSubTab === "DOWNLOADS" && <FinanceExport scope={scope} />}
+      <Routes>
+        <Route
+          index
+          element={<Navigate to={`${baseFinanceUrl}/transactions`} replace />}
+        />
+        <Route
+          path="transactions"
+          element={<FinanceTransactions scope={scope} />}
+        />
+        <Route path="overview" element={<FinanceOverview scope={scope} />} />
+        <Route
+          path="categories"
+          element={<FinanceCategories scope={scope} />}
+        />
+        <Route path="statement" element={<FinanceExport scope={scope} />} />
+        <Route
+          path="*"
+          element={<Navigate to={`${baseFinanceUrl}/transactions`} replace />}
+        />
+      </Routes>
 
       {/* Moderator Action Code Modal */}
       {!isLibraryScope && isBranchAdmin && (

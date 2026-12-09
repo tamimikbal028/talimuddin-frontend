@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useParams } from "react-router-dom";
+import { NavLink, Navigate, Route, Routes, useParams } from "react-router-dom";
 import {
   FaBook,
   FaBookOpen,
@@ -25,8 +25,6 @@ import IssueBookModal from "./IssueBookModal";
 import LibraryIssuesView from "./LibraryIssuesView";
 import BranchFinanceTab from "../finance/BranchFinanceTab";
 import type { BranchLibraryBook } from "@/types";
-
-type LibrarySubTab = "books" | "issues" | "finances";
 
 interface BookCardProps {
   book: BranchLibraryBook;
@@ -180,7 +178,7 @@ const BookCard = ({ book, onIssue, onEdit, onDelete }: BookCardProps) => {
 
 const BranchLibraryTab = () => {
   const { branchId } = useParams<{ branchId: string }>();
-  const [subTab, setSubTab] = useState<LibrarySubTab>("books");
+  const baseLibraryUrl = `/branch/branches/${branchId}/library`;
 
   const [search, setSearch] = useState("");
   const [selectedCategoryId, setSelectedCategoryId] = useState("");
@@ -482,55 +480,59 @@ const BranchLibraryTab = () => {
 
         {/* Sub-tabs */}
         <div className="mt-4 flex items-center gap-1.5 border-t border-gray-100 pt-3">
-          <button
-            type="button"
-            onClick={() => setSubTab("books")}
-            className={`flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-bold transition-all sm:px-4 sm:text-sm ${
-              subTab === "books"
-                ? "bg-blue-50 text-blue-700 ring-1 ring-blue-200"
-                : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
-            }`}
+          <NavLink
+            to={`${baseLibraryUrl}/books`}
+            className={({ isActive }) =>
+              `flex flex-1 items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-bold transition-all sm:px-4 sm:text-sm ${
+                isActive
+                  ? "bg-blue-50 text-blue-700 ring-1 ring-blue-200"
+                  : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+              }`
+            }
           >
             <FaBook className="h-3.5 w-3.5" />
             <span>বইয়ের তালিকা</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setSubTab("issues")}
-            className={`flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-bold transition-all sm:px-4 sm:text-sm ${
-              subTab === "issues"
-                ? "bg-blue-50 text-blue-700 ring-1 ring-blue-200"
-                : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
-            }`}
+          </NavLink>
+          <NavLink
+            to={`${baseLibraryUrl}/issues`}
+            className={({ isActive }) =>
+              `flex flex-1 items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-bold transition-all sm:px-4 sm:text-sm ${
+                isActive
+                  ? "bg-blue-50 text-blue-700 ring-1 ring-blue-200"
+                  : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+              }`
+            }
           >
             <FaClipboardList className="h-3.5 w-3.5" />
             <span>ইস্যু ও ফেরত</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setSubTab("finances")}
-            className={`flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-bold transition-all sm:px-4 sm:text-sm ${
-              subTab === "finances"
-                ? "bg-blue-50 text-blue-700 ring-1 ring-blue-200"
-                : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
-            }`}
+          </NavLink>
+          <NavLink
+            to={`${baseLibraryUrl}/finances`}
+            end={false}
+            className={({ isActive }) =>
+              `flex flex-1 items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-bold transition-all sm:px-4 sm:text-sm ${
+                isActive
+                  ? "bg-blue-50 text-blue-700 ring-1 ring-blue-200"
+                  : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+              }`
+            }
           >
             <FaWallet className="h-3.5 w-3.5" />
             <span>ফিন্যান্স</span>
-          </button>
+          </NavLink>
         </div>
       </div>
 
-      {/* Sub-tab Content */}
-      {subTab === "issues" ? (
-        <LibraryIssuesView
-          branchId={branchId as string}
-          onOpenIssueModal={() => setIssueModalBook(null)}
+      {/* Sub-tab Routes */}
+      <Routes>
+        <Route
+          index
+          element={<Navigate to={`${baseLibraryUrl}/books`} replace />}
         />
-      ) : subTab === "finances" ? (
-        <BranchFinanceTab scope="LIBRARY" />
-      ) : (
-        <>
+        <Route
+          path="books"
+          element={
+            <>
           {/* Books Search & Filters Card */}
           <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-2xs">
             <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
@@ -675,7 +677,7 @@ const BranchLibraryTab = () => {
                 ))}
               </div>
 
-              {hasNextPage && (
+                {hasNextPage && (
                 <LoadMoreButton
                   onClick={() => fetchNextPage()}
                   isLoading={isFetchingNextPage}
@@ -685,8 +687,24 @@ const BranchLibraryTab = () => {
               )}
             </div>
           )}
-        </>
-      )}
+            </>
+          }
+        />
+        <Route
+          path="issues"
+          element={
+            <LibraryIssuesView
+              branchId={branchId as string}
+              onOpenIssueModal={() => setIssueModalBook(null)}
+            />
+          }
+        />
+        <Route path="finances/*" element={<BranchFinanceTab scope="LIBRARY" />} />
+        <Route
+          path="*"
+          element={<Navigate to={`${baseLibraryUrl}/books`} replace />}
+        />
+      </Routes>
 
       {/* Add / Edit Book Modal */}
       {isModalOpen && (

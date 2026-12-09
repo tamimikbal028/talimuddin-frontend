@@ -112,7 +112,7 @@ const BranchDetails = () => {
                 )}
                 <Route path="finance/*" element={<BranchFinanceTab />} />
                 {isStrictAdmin && (
-                  <Route path="library" element={<BranchLibraryTab />} />
+                  <Route path="library/*" element={<BranchLibraryTab />} />
                 )}
                 <Route
                   path="*"
