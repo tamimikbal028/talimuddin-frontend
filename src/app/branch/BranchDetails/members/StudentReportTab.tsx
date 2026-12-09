@@ -44,9 +44,9 @@ const StudentReportTab = ({ branchId, student }: StudentReportTabProps) => {
     if (!year || !month) return;
 
     const ok = await confirm({
-      title: "রিপোর্ট মুছে ফেলবেন?",
-      text: `${BANGLA_MONTHS[month - 1]} ${toBanglaDigits(year)} মাসের রিপোর্টটি মুছে ফেলা হবে।`,
-      confirmButtonText: "হ্যাঁ, মুছে ফেলুন",
+      title: "রিপোর্ট ডিলিট করবেন?",
+      text: `${BANGLA_MONTHS[month - 1]} ${toBanglaDigits(year)} মাসের রিপোর্টটি ডিলিট করা হবে।`,
+      confirmButtonText: "হ্যাঁ, ডিলিট করুন",
       icon: "warning",
     });
 
@@ -145,7 +145,7 @@ const StudentReportTab = ({ branchId, student }: StudentReportTabProps) => {
                             className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-red-200 bg-white px-2.5 py-1 text-xs font-semibold text-red-600 hover:bg-red-50"
                           >
                             <FaTrash className="h-3 w-3" />
-                            <span>মুছুন</span>
+                            <span>ডিলিট</span>
                           </button>
                         </>
                       )}

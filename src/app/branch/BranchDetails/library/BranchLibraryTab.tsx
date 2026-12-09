@@ -9,12 +9,107 @@ import {
   FaExclamationTriangle,
 } from "react-icons/fa";
 import { IoClose } from "react-icons/io5";
+import { BsThreeDotsVertical } from "react-icons/bs";
 import branchLibraryHooks from "@/hooks/useBranchLibrary";
 import useDebouncedValue from "@/hooks/common/useDebouncedValue";
+import dropdownHooks from "@/hooks/useDropdown";
 import LoadMoreButton from "@/app/shared/Button/LoadMoreButton";
 import { toBanglaDigits } from "@/constants/reportLevels";
 import confirm from "@/utils/sweetAlert";
 import type { BranchLibraryBook } from "@/types";
+
+interface BookCardProps {
+  book: BranchLibraryBook;
+  onEdit: (book: BranchLibraryBook) => void;
+  onDelete: (book: BranchLibraryBook) => void;
+}
+
+const BookCard = ({ book, onEdit, onDelete }: BookCardProps) => {
+  const {
+    isOpen: showMenu,
+    openUpward,
+    menuRef,
+    triggerRef,
+    toggle: toggleMenu,
+    close: closeMenu,
+  } = dropdownHooks.useDropdown();
+
+  return (
+    <div className="flex flex-col justify-between rounded-2xl border border-gray-200 bg-white p-4 shadow-2xs transition-all hover:border-blue-200 hover:shadow-sm">
+      <div>
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0 flex-1">
+            <h3 className="text-sm font-bold text-gray-900 sm:text-base">
+              {book.title}
+            </h3>
+            {book.author && (
+              <p className="mt-0.5 text-xs font-medium text-gray-500">
+                লেখক: {book.author}
+              </p>
+            )}
+          </div>
+
+          <div className="flex shrink-0 items-center gap-1.5">
+            {book.category && (
+              <span className="rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700">
+                {book.category}
+              </span>
+            )}
+
+            <div className="relative" ref={menuRef}>
+              <button
+                ref={triggerRef}
+                type="button"
+                onClick={toggleMenu}
+                aria-label="অপশন"
+                className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700"
+              >
+                <BsThreeDotsVertical className="h-3.5 w-3.5" />
+              </button>
+
+              {showMenu && (
+                <div
+                  className={`absolute right-0 z-30 w-36 rounded-xl border border-gray-200 bg-white p-1 shadow-lg ${
+                    openUpward ? "bottom-full mb-1" : "top-full mt-1"
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      closeMenu();
+                      onEdit(book);
+                    }}
+                    className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-semibold text-gray-700 transition-colors hover:bg-gray-100"
+                  >
+                    <FaEdit className="h-3 w-3 text-blue-600" />
+                    <span>এডিট</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      closeMenu();
+                      onDelete(book);
+                    }}
+                    className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-semibold text-red-600 transition-colors hover:bg-red-50"
+                  >
+                    <FaTrash className="h-3 w-3" />
+                    <span>ডিলিট</span>
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {book.description && (
+          <p className="mt-2 line-clamp-2 text-xs text-gray-600">
+            {book.description}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+};
 
 const BranchLibraryTab = () => {
   const { branchId } = useParams<{ branchId: string }>();
@@ -185,9 +280,9 @@ const BranchLibraryTab = () => {
 
   const handleDelete = async (book: BranchLibraryBook) => {
     const ok = await confirm({
-      title: "বই মুছে ফেলবেন?",
-      text: `"${book.title}" বইটি লাইব্রেরি থেকে মুছে ফেলা হবে।`,
-      confirmButtonText: "হ্যাঁ, মুছে ফেলুন",
+      title: "বই ডিলিট করবেন?",
+      text: `"${book.title}" বইটি লাইব্রেরি থেকে ডিলিট করা হবে।`,
+      confirmButtonText: "হ্যাঁ, ডিলিট করুন",
       icon: "warning",
     });
 
@@ -248,7 +343,7 @@ const BranchLibraryTab = () => {
                 onClick={() => setSearch("")}
                 className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer text-xs font-semibold text-gray-400 hover:text-gray-600"
               >
-                মুছুন
+                ক্লিয়ার
               </button>
             )}
           </div>
@@ -344,7 +439,7 @@ const BranchLibraryTab = () => {
               onClick={clearFilters}
               className="mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-gray-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50"
             >
-              ফিল্টার মুছুন
+              ফিল্টার ক্লিয়ার
             </button>
           ) : (
             <button
@@ -361,55 +456,12 @@ const BranchLibraryTab = () => {
         <div className="space-y-4">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {books.map((book) => (
-              <div
+              <BookCard
                 key={book.id}
-                className="flex flex-col justify-between rounded-2xl border border-gray-200 bg-white p-4 shadow-2xs transition-all hover:border-blue-200 hover:shadow-sm"
-              >
-                <div>
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <h3 className="text-sm font-bold text-gray-900 sm:text-base">
-                        {book.title}
-                      </h3>
-                      {book.author && (
-                        <p className="mt-0.5 text-xs font-medium text-gray-500">
-                          লেখক: {book.author}
-                        </p>
-                      )}
-                    </div>
-                    {book.category && (
-                      <span className="shrink-0 rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700">
-                        {book.category}
-                      </span>
-                    )}
-                  </div>
-
-                  {book.description && (
-                    <p className="mt-2 line-clamp-2 text-xs text-gray-600">
-                      {book.description}
-                    </p>
-                  )}
-                </div>
-
-                <div className="mt-3 flex items-center justify-end gap-2 border-t border-gray-100 pt-2.5">
-                  <button
-                    type="button"
-                    onClick={() => openEditModal(book)}
-                    className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-gray-200 bg-white px-2.5 py-1 text-xs font-semibold text-gray-700 hover:bg-gray-50"
-                  >
-                    <FaEdit className="h-3 w-3 text-blue-600" />
-                    <span>এডিট</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleDelete(book)}
-                    className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-red-200 bg-white px-2.5 py-1 text-xs font-semibold text-red-600 hover:bg-red-50"
-                  >
-                    <FaTrash className="h-3 w-3" />
-                    <span>মুছুন</span>
-                  </button>
-                </div>
-              </div>
+                book={book}
+                onEdit={openEditModal}
+                onDelete={handleDelete}
+              />
             ))}
           </div>
 
@@ -471,12 +523,23 @@ const BranchLibraryTab = () => {
                   <button
                     type="button"
                     onClick={() => setIsAddingAuthor((prev) => !prev)}
-                    className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-semibold text-blue-600 hover:text-blue-700"
+                    className={`inline-flex cursor-pointer items-center gap-1 text-[11px] font-semibold ${
+                      isAddingAuthor
+                        ? "text-red-600 hover:text-red-700"
+                        : "text-blue-600 hover:text-blue-700"
+                    }`}
                   >
-                    <FaPlus className="h-2.5 w-2.5" />
-                    <span>
-                      {isAddingAuthor ? "বাতিল" : "নতুন লেখক তৈরি করুন"}
-                    </span>
+                    {isAddingAuthor ? (
+                      <>
+                        <IoClose className="h-3.5 w-3.5" />
+                        <span>বাতিল</span>
+                      </>
+                    ) : (
+                      <>
+                        <FaPlus className="h-2.5 w-2.5" />
+                        <span>নতুন লেখক তৈরি করুন</span>
+                      </>
+                    )}
                   </button>
                 </div>
 
@@ -523,14 +586,23 @@ const BranchLibraryTab = () => {
                   <button
                     type="button"
                     onClick={() => setIsAddingCategory((prev) => !prev)}
-                    className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-semibold text-blue-600 hover:text-blue-700"
+                    className={`inline-flex cursor-pointer items-center gap-1 text-[11px] font-semibold ${
+                      isAddingCategory
+                        ? "text-red-600 hover:text-red-700"
+                        : "text-blue-600 hover:text-blue-700"
+                    }`}
                   >
-                    <FaPlus className="h-2.5 w-2.5" />
-                    <span>
-                      {isAddingCategory
-                        ? "বাতিল"
-                        : "নতুন ক্যাটাগরি তৈরি করুন"}
-                    </span>
+                    {isAddingCategory ? (
+                      <>
+                        <IoClose className="h-3.5 w-3.5" />
+                        <span>বাতিল</span>
+                      </>
+                    ) : (
+                      <>
+                        <FaPlus className="h-2.5 w-2.5" />
+                        <span>নতুন ক্যাটাগরি তৈরি করুন</span>
+                      </>
+                    )}
                   </button>
                 </div>
 

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { IoClose } from "react-icons/io5";
-import { FaBookOpen, FaCheck, FaPlus, FaSearch, FaTrash } from "react-icons/fa";
+import { FaCheck, FaPlus, FaSearch, FaTrash } from "react-icons/fa";
 import { ALL_SURAHS, QUICK_PARA30_SURAHS } from "@/constants/surahs";
 import {
   BANGLA_MONTHS,
@@ -46,7 +46,10 @@ interface BranchLevelSelectorProps {
   fallbackText: string;
   isCreating: boolean;
   onSelect: (id: string, name: string) => void;
-  onCreate: (name: string, onCreated: (level: BranchReportLevel) => void) => void;
+  onCreate: (
+    name: string,
+    onCreated: (level: BranchReportLevel) => void
+  ) => void;
   onDelete: (level: BranchReportLevel) => void;
 }
 
@@ -87,10 +90,23 @@ const BranchLevelSelector = ({
             setIsAdding((prev) => !prev);
             setNewName("");
           }}
-          className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-semibold text-blue-600 hover:text-blue-700"
+          className={`inline-flex cursor-pointer items-center gap-1 text-[11px] font-semibold ${
+            isAdding
+              ? "text-red-600 hover:text-red-700"
+              : "text-blue-600 hover:text-blue-700"
+          }`}
         >
-          <FaPlus className="h-2.5 w-2.5" />
-          <span>{isAdding ? "বাতিল" : "নতুন লেভেল"}</span>
+          {isAdding ? (
+            <>
+              <IoClose className="h-3.5 w-3.5" />
+              <span>বাতিল</span>
+            </>
+          ) : (
+            <>
+              <FaPlus className="h-2.5 w-2.5" />
+              <span>নতুন লেভেল</span>
+            </>
+          )}
         </button>
       </div>
 
@@ -153,7 +169,7 @@ const BranchLevelSelector = ({
             <button
               type="button"
               onClick={() => onDelete(selectedLevel)}
-              title="নির্বাচিত লেভেল মুছুন"
+              title="নির্বাচিত লেভেল ডিলিট করুন"
               className="shrink-0 cursor-pointer rounded-xl border border-red-200 bg-white p-2 text-red-500 transition-colors hover:bg-red-50 hover:text-red-600"
             >
               <FaTrash className="h-3 w-3" />
@@ -181,7 +197,8 @@ const StudentReportModal = ({
   const [attendance, setAttendance] = useState<string>("");
   const [selectedSurahs, setSelectedSurahs] = useState<string[]>([]);
   const [surahSearch, setSurahSearch] = useState<string>("");
-  const [isSurahDropdownOpen, setIsSurahDropdownOpen] = useState<boolean>(false);
+  const [isSurahDropdownOpen, setIsSurahDropdownOpen] =
+    useState<boolean>(false);
   const [qaidaQuranLevelId, setQaidaQuranLevelId] = useState<string>("");
   const [qaidaQuran, setQaidaQuran] = useState<string>("");
   const [duaLevelId, setDuaLevelId] = useState<string>("");
@@ -263,9 +280,8 @@ const StudentReportModal = ({
   const existingEntry = useMemo(() => {
     const reports = studentHistoryData?.data?.reports ?? [];
     return (
-      reports.find(
-        (r) => r.report_year === year && r.report_month === month
-      ) ?? null
+      reports.find((r) => r.report_year === year && r.report_month === month) ??
+      null
     );
   }, [studentHistoryData, year, month]);
 
@@ -283,7 +299,9 @@ const StudentReportModal = ({
       );
       setSelectedSurahs(parseSurahList(existingEntry.surah_memorized || ""));
       const qaidaText =
-        existingEntry.qaida_quran_level?.name || existingEntry.qaida_quran || "";
+        existingEntry.qaida_quran_level?.name ||
+        existingEntry.qaida_quran ||
+        "";
       const matchedQaidaId =
         existingEntry.qaida_quran_level_id ||
         qaidaLevels.find((l) => l.name === qaidaText)?.id ||
@@ -328,7 +346,15 @@ const StudentReportModal = ({
       setSelectedBooks([]);
       setRemarks("");
     }
-  }, [isOpen, existingEntry, year, month, student?.memberId, qaidaLevels, duaLevels]);
+  }, [
+    isOpen,
+    existingEntry,
+    year,
+    month,
+    student?.memberId,
+    qaidaLevels,
+    duaLevels,
+  ]);
 
   const { mutate: upsertReport, isPending: isSaving } =
     branchReportHooks.useUpsertStudentMonthlyReport(branchId);
@@ -380,9 +406,9 @@ const StudentReportModal = ({
     type: "qaida" | "dua"
   ) => {
     const ok = await confirm({
-      title: "লেভেল মুছে ফেলবেন?",
-      text: `"${level.name}" লেভেলটি এই শাখা থেকে মুছে ফেলা হবে।`,
-      confirmButtonText: "হ্যাঁ, মুছে ফেলুন",
+      title: "লেভেল ডিলিট করবেন?",
+      text: `"${level.name}" লেভেলটি এই শাখা থেকে ডিলিট করা হবে।`,
+      confirmButtonText: "হ্যাঁ, ডিলিট করুন",
       icon: "warning",
     });
     if (!ok) return;
@@ -465,7 +491,9 @@ const StudentReportModal = ({
               )}
             </div>
             <p className="mt-0.5 truncate text-xs font-medium text-gray-500">
-              {student.serialNo != null ? `#${toBanglaDigits(student.serialNo)} • ` : ""}
+              {student.serialNo != null
+                ? `#${toBanglaDigits(student.serialNo)} • `
+                : ""}
               {student.name}
             </p>
           </div>
@@ -486,7 +514,7 @@ const StudentReportModal = ({
           className="flex-1 space-y-4 overflow-y-auto px-5 py-4"
         >
           {/* Month & Year */}
-          <div className="grid grid-cols-2 gap-3 rounded-xl border border-gray-100 bg-gray-50/70 p-3">
+          <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="mb-1 block text-xs font-bold text-gray-700">
                 মাস
@@ -494,7 +522,7 @@ const StudentReportModal = ({
               <select
                 value={month}
                 onChange={(e) => setMonth(Number(e.target.value))}
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-medium text-gray-800 focus:border-blue-500 focus:outline-none sm:text-sm"
+                className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs font-medium text-gray-800 focus:border-blue-500 focus:outline-none sm:text-sm"
               >
                 {BANGLA_MONTHS.map((label, idx) => (
                   <option key={label} value={idx + 1}>
@@ -510,7 +538,7 @@ const StudentReportModal = ({
               <select
                 value={year}
                 onChange={(e) => setYear(Number(e.target.value))}
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-medium text-gray-800 focus:border-blue-500 focus:outline-none sm:text-sm"
+                className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs font-medium text-gray-800 focus:border-blue-500 focus:outline-none sm:text-sm"
               >
                 {years.map((y) => (
                   <option key={y} value={y}>
@@ -730,7 +758,6 @@ const StudentReportModal = ({
           <div className="space-y-2 rounded-xl border border-gray-200 p-3.5">
             <div className="flex items-center justify-between gap-2">
               <label className="flex items-center gap-1.5 text-xs font-bold text-gray-700">
-                <FaBookOpen className="h-3.5 w-3.5 text-blue-600" />
                 <span>বই পাঠ (লাইব্রেরি থেকে)</span>
               </label>
               <span className="text-[11px] font-semibold text-blue-600">
