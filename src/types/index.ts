@@ -5,4 +5,5 @@ export * from "@/types/box.types";
 export * from "@/types/finance.types";
 export * from "@/types/notice.types";
 export * from "@/types/report.types";
+export * from "@/types/library.types";
 

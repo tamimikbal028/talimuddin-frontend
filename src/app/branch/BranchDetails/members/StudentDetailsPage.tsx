@@ -1,0 +1,230 @@
+import { useState } from "react";
+import { Link, useParams, useSearchParams } from "react-router-dom";
+import {
+  FaArrowLeft,
+  FaClipboardList,
+  FaPlus,
+  FaReceipt,
+} from "react-icons/fa";
+import {
+  HiEnvelope,
+  HiMapPin,
+  HiPencilSquare,
+  HiPhone,
+  HiDocumentText,
+} from "react-icons/hi2";
+import branchHooks from "@/hooks/useBranch";
+import { toBanglaDigits } from "@/constants/reportLevels";
+import AddEditMemberModal from "./AddEditMemberModal";
+import StudentFinanceTab from "./StudentFinanceTab";
+import StudentReportTab from "./StudentReportTab";
+import StudentReportModal from "./StudentReportModal";
+
+type StudentTabType = "finance" | "report";
+
+const StudentDetailsPage = () => {
+  const { branchId, memberId } = useParams<{
+    branchId: string;
+    memberId: string;
+  }>();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialTab =
+    searchParams.get("tab") === "report" ? "report" : "finance";
+  const [activeTab, setActiveTab] = useState<StudentTabType>(initialTab);
+  const [isEditOpen, setIsEditOpen] = useState(false);
+  const [isAddReportOpen, setIsAddReportOpen] = useState(false);
+
+  const {
+    data: memberResponse,
+    isLoading,
+    isError,
+  } = branchHooks.useBranchMemberDetails(memberId);
+
+  const member = memberResponse?.data?.member;
+
+  const handleTabChange = (tab: StudentTabType) => {
+    setActiveTab(tab);
+    setSearchParams({ tab }, { replace: true });
+  };
+
+  if (isLoading) {
+    return (
+      <div className="space-y-4">
+        <div className="h-32 animate-pulse rounded-2xl bg-white p-5 shadow-xs" />
+        <div className="h-64 animate-pulse rounded-2xl bg-white p-5 shadow-xs" />
+      </div>
+    );
+  }
+
+  if (isError || !member || !branchId || !memberId) {
+    return (
+      <div className="rounded-2xl border border-red-200 bg-red-50 p-8 text-center">
+        <p className="font-bold text-red-900">শিক্ষার্থীর তথ্য পাওয়া যায়নি</p>
+        <Link
+          to={`/branch/branches/${branchId}/members`}
+          className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700"
+        >
+          <FaArrowLeft className="h-3 w-3" />
+          <span>শিক্ষার্থীদের তালিকায় ফিরুন</span>
+        </Link>
+      </div>
+    );
+  }
+
+  const memberName = member.name || member.user?.full_name || "Student";
+
+  return (
+    <div className="space-y-4 pb-8">
+      {/* Top Back Bar */}
+      <div>
+        <Link
+          to={`/branch/branches/${branchId}/members`}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 shadow-2xs transition-colors hover:bg-gray-50"
+        >
+          <FaArrowLeft className="h-3 w-3" />
+          <span>শিক্ষার্থীদের তালিকা</span>
+        </Link>
+      </div>
+
+      {/* Student Profile Header */}
+      <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-xs sm:p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0 flex-1 space-y-2">
+            <div className="flex flex-wrap items-center gap-2">
+              {member.serial_no != null && (
+                <span className="rounded-md border border-slate-200 bg-slate-100 px-2 py-0.5 font-mono text-xs font-bold text-slate-700">
+                  #{toBanglaDigits(member.serial_no)}
+                </span>
+              )}
+              <h1 className="text-lg font-bold text-gray-950 sm:text-xl">
+                {memberName}
+              </h1>
+              {member.blood_group && (
+                <span className="rounded-md border border-rose-200 bg-rose-50 px-2 py-0.5 text-xs font-bold text-rose-600">
+                  {member.blood_group}
+                </span>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 text-xs text-gray-600">
+              {member.phone && (
+                <a
+                  href={`tel:${member.phone}`}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-gray-50 px-2.5 py-1 font-medium text-gray-700 hover:bg-gray-100"
+                >
+                  <HiPhone className="h-3.5 w-3.5 text-gray-400" />
+                  <span>{member.phone}</span>
+                </a>
+              )}
+              {member.email && (
+                <a
+                  href={`mailto:${member.email}`}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-gray-50 px-2.5 py-1 hover:bg-gray-100"
+                >
+                  <HiEnvelope className="h-3.5 w-3.5 text-gray-400" />
+                  <span>{member.email}</span>
+                </a>
+              )}
+              {member.address && (
+                <span className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-gray-50 px-2.5 py-1">
+                  <HiMapPin className="h-3.5 w-3.5 text-gray-400" />
+                  <span>{member.address}</span>
+                </span>
+              )}
+            </div>
+
+            {member.note && (
+              <div className="inline-flex items-start gap-1.5 rounded-lg border border-amber-200 bg-amber-50/70 px-3 py-1.5 text-xs text-amber-800">
+                <HiDocumentText className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" />
+                <span className="whitespace-pre-line">{member.note}</span>
+              </div>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setIsEditOpen(true)}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50"
+            >
+              <HiPencilSquare className="h-4 w-4 text-blue-600" />
+              <span>তথ্য এডিট</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsAddReportOpen(true)}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white shadow-xs hover:bg-blue-700"
+            >
+              <FaPlus className="h-3 w-3" />
+              <span>রিপোর্ট যোগ করুন</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Two Tabs: লেনদেন & রিপোর্ট */}
+      <div className="flex items-center gap-1.5 rounded-2xl border border-gray-200 bg-white p-1.5 shadow-2xs">
+        <button
+          type="button"
+          onClick={() => handleTabChange("finance")}
+          className={`flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition-all sm:text-sm ${
+            activeTab === "finance"
+              ? "bg-blue-50 text-blue-700 shadow-2xs ring-1 ring-blue-200"
+              : "text-gray-500 hover:bg-gray-50 hover:text-gray-800"
+          }`}
+        >
+          <FaReceipt className="h-3.5 w-3.5" />
+          <span>লেনদেন</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => handleTabChange("report")}
+          className={`flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition-all sm:text-sm ${
+            activeTab === "report"
+              ? "bg-blue-50 text-blue-700 shadow-2xs ring-1 ring-blue-200"
+              : "text-gray-500 hover:bg-gray-50 hover:text-gray-800"
+          }`}
+        >
+          <FaClipboardList className="h-3.5 w-3.5" />
+          <span>রিপোর্ট</span>
+        </button>
+      </div>
+
+      {/* Tab Content */}
+      {activeTab === "finance" ? (
+        <StudentFinanceTab branchId={branchId} memberId={memberId} />
+      ) : (
+        <StudentReportTab
+          branchId={branchId}
+          student={{
+            memberId,
+            name: memberName,
+            serialNo: member.serial_no,
+          }}
+        />
+      )}
+
+      {/* Edit Student Info Modal */}
+      <AddEditMemberModal
+        isOpen={isEditOpen}
+        onClose={() => setIsEditOpen(false)}
+        memberToEdit={member}
+      />
+
+      {/* Quick Add Report Modal */}
+      <StudentReportModal
+        isOpen={isAddReportOpen}
+        onClose={() => setIsAddReportOpen(false)}
+        branchId={branchId}
+        student={{
+          memberId,
+          name: memberName,
+          serialNo: member.serial_no,
+        }}
+      />
+    </div>
+  );
+};
+
+export default StudentDetailsPage;

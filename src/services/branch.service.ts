@@ -10,6 +10,7 @@ import type {
   UpdateBranchResponse,
   UpdateBranchData,
   BranchMembersResponse,
+  BranchMemberDetailsResponse,
   BaseBranchActionResponse,
   BranchSearchResponse,
   MainBranchesResponse,
@@ -246,6 +247,16 @@ const updateBranchModerator = async (
   return response.data;
 };
 
+const getBranchMemberDetails = async (
+  branchId: string,
+  memberId: string
+): Promise<BranchMemberDetailsResponse> => {
+  const response = await api.get<BranchMemberDetailsResponse>(
+    `/branches/${branchId}/members/${memberId}`
+  );
+  return response.data;
+};
+
 export const branchServices = {
   createBranch,
   getMainBranches,
@@ -257,6 +268,7 @@ export const branchServices = {
   deleteBranch,
   updateBranch,
   getBranchMembers,
+  getBranchMemberDetails,
   addBranchMember,
   updateBranchMember,
   removeMember,

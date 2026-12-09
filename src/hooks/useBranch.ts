@@ -182,6 +182,20 @@ const useBranchMembers = (search?: string) => {
   });
 };
 
+const useBranchMemberDetails = (memberId?: string) => {
+  const { branchId } = useParams();
+  return useQuery({
+    queryKey: [BRANCH_KEYS.MEMBER_DETAILS, branchId, memberId],
+    queryFn: () =>
+      branchServices.getBranchMemberDetails(
+        branchId as string,
+        memberId as string
+      ),
+    enabled: !!branchId && !!memberId,
+    staleTime: 1000 * 60,
+  });
+};
+
 const useAddBranchMember = () => {
   const { branchId } = useParams();
   const queryClient = useQueryClient();
@@ -193,6 +207,9 @@ const useAddBranchMember = () => {
       toast.success(response.message || "Student added successfully");
       queryClient.invalidateQueries({
         queryKey: [BRANCH_KEYS.MEMBERS, branchId],
+      });
+      queryClient.invalidateQueries({
+        queryKey: [BRANCH_KEYS.MEMBER_DETAILS, branchId],
       });
       queryClient.invalidateQueries({
         queryKey: [BRANCH_KEYS.DETAILS, branchId],
@@ -219,6 +236,9 @@ const useUpdateBranchMember = () => {
       queryClient.invalidateQueries({
         queryKey: [BRANCH_KEYS.MEMBERS, branchId],
       });
+      queryClient.invalidateQueries({
+        queryKey: [BRANCH_KEYS.MEMBER_DETAILS, branchId],
+      });
     },
     onError: handleMutationError("Failed to update student"),
   });
@@ -235,6 +255,9 @@ const useRemoveBranchMember = () => {
       toast.success(response.message);
       queryClient.invalidateQueries({
         queryKey: [BRANCH_KEYS.MEMBERS, branchId],
+      });
+      queryClient.invalidateQueries({
+        queryKey: [BRANCH_KEYS.MEMBER_DETAILS, branchId],
       });
       queryClient.invalidateQueries({
         queryKey: [BRANCH_KEYS.DETAILS, branchId],
@@ -300,6 +323,9 @@ const useAddBranchAdmin = () => {
       queryClient.invalidateQueries({
         queryKey: [BRANCH_KEYS.MEMBERS, branchId],
       });
+      queryClient.invalidateQueries({
+        queryKey: [BRANCH_KEYS.MEMBER_DETAILS, branchId],
+      });
     },
     onError: handleMutationError("Failed to add branch admin"),
   });
@@ -322,6 +348,9 @@ const useAddBranchModerator = () => {
       });
       queryClient.invalidateQueries({
         queryKey: [BRANCH_KEYS.MEMBERS, branchId],
+      });
+      queryClient.invalidateQueries({
+        queryKey: [BRANCH_KEYS.MEMBER_DETAILS, branchId],
       });
     },
     onError: handleMutationError("Failed to add branch moderator"),
@@ -430,6 +459,7 @@ const branchHooks = {
 
   // Members
   useBranchMembers,
+  useBranchMemberDetails,
   useAddBranchMember,
   useUpdateBranchMember,
   useRemoveBranchMember,

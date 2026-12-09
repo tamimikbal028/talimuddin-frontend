@@ -3,8 +3,9 @@ import branchHooks from "@/hooks/useBranch";
 import BranchHeader from "./BranchHeader";
 import BranchDetailsNavBar from "./BranchDetailsNavBar";
 import BranchMembersTab from "./members/BranchMembersTab";
+import StudentDetailsPage from "./members/StudentDetailsPage";
 import BranchFinanceTab from "./finance/BranchFinanceTab";
-import BranchReportTab from "./report/BranchReportTab";
+import BranchLibraryTab from "./library/BranchLibraryTab";
 import BranchDetailsSkeleton from "@/app/shared/LoadingSkeleton/BranchDetailsSkeleton";
 import { FaCodeBranch, FaBan } from "react-icons/fa";
 
@@ -94,6 +95,7 @@ const BranchDetails = () => {
     meta?.is_moderator;
   const isManagement =
     meta?.is_admin || meta?.is_admin_user || meta?.is_moderator;
+  const isStrictAdmin = Boolean(meta?.is_admin || meta?.is_admin_user);
 
   // Show full branch details
   return (
@@ -124,11 +126,17 @@ const BranchDetails = () => {
                   }
                 />
                 <Route path="members" element={<BranchMembersTab />} />
+                {isStrictAdmin && (
+                  <Route
+                    path="members/:memberId"
+                    element={<StudentDetailsPage />}
+                  />
+                )}
                 {isManagement && (
                   <Route path="finance/*" element={<BranchFinanceTab />} />
                 )}
-                {isManagement && (
-                  <Route path="report" element={<BranchReportTab />} />
+                {isStrictAdmin && (
+                  <Route path="library" element={<BranchLibraryTab />} />
                 )}
                 <Route
                   path="*"

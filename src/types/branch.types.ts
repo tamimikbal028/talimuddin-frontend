@@ -337,3 +337,12 @@ export interface BranchModeratorsResponse {
     moderators: BranchModeratorItem[];
   };
 }
+
+export interface BranchMemberDetailsResponse {
+  statusCode: number;
+  success: boolean;
+  message: string;
+  data: {
+    member: BranchMember;
+  };
+}

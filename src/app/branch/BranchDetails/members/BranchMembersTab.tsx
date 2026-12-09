@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useParams } from "react-router-dom";
 import {
   HiExclamationTriangle,
   HiUsers,
@@ -7,6 +8,7 @@ import {
 import { FaUserPlus } from "react-icons/fa";
 import BranchMemberCard from "./BranchMemberCard";
 import AddEditMemberModal from "./AddEditMemberModal";
+import StudentReportModal from "./StudentReportModal";
 import FriendCardSkeleton from "@/app/shared/LoadingSkeleton/FriendCardSkeleton";
 import branchHooks from "@/hooks/useBranch";
 import LoadMoreButton from "@/app/shared/Button/LoadMoreButton";
@@ -14,10 +16,22 @@ import { BLOOD_GROUPS } from "@/constants";
 import type { BranchMember } from "@/types";
 
 const BranchMembersTab = () => {
+  const { branchId } = useParams<{ branchId: string }>();
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedBloodGroup, setSelectedBloodGroup] = useState<string>("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [memberToEdit, setMemberToEdit] = useState<BranchMember | null>(null);
+  const [reportTarget, setReportTarget] = useState<{
+    memberId: string;
+    name: string;
+    serialNo?: number | null;
+  } | null>(null);
+
+  const { data: branchDetailsData } = branchHooks.useBranchDetails();
+  const branchMeta = branchDetailsData?.data?.meta;
+  const isStrictAdmin = Boolean(
+    branchMeta?.is_admin || branchMeta?.is_admin_user
+  );
 
   const {
     data,
@@ -191,7 +205,18 @@ const BranchMembersTab = () => {
             <BranchMemberCard
               key={member.meta.member_id}
               member={member}
+              isStrictAdmin={isStrictAdmin}
               onEdit={canAddMember ? handleOpenEditModal : undefined}
+              onAddReport={
+                isStrictAdmin
+                  ? (m) =>
+                      setReportTarget({
+                        memberId: m.id || m.meta.member_id,
+                        name: m.name || m.user?.full_name || "Student",
+                        serialNo: m.serial_no,
+                      })
+                  : undefined
+              }
             />
           ))}
         </div>
@@ -244,6 +269,16 @@ const BranchMembersTab = () => {
         onClose={() => setIsModalOpen(false)}
         memberToEdit={memberToEdit}
       />
+
+      {/* Quick Add Report Modal */}
+      {branchId && (
+        <StudentReportModal
+          isOpen={!!reportTarget}
+          onClose={() => setReportTarget(null)}
+          branchId={branchId}
+          student={reportTarget}
+        />
+      )}
     </div>
   );
 };

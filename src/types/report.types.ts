@@ -29,8 +29,30 @@ export interface BranchMonthlyReportEntry {
   surah_memorized: string;
   dua: string;
   other_lessons: string;
+  book_id?: string | null;
   book_reading: string;
   remarks: string;
+}
+
+export interface StudentReportHistoryItem extends BranchMonthlyReportEntry {
+  id: string;
+  created_at: string;
+  updated_at: string;
+  report: {
+    id: string;
+    report_year: number;
+    report_month: number;
+    group_name: string;
+    total_teaching_days: number;
+    teacher_name: string;
+    report_date: string;
+    supervisor_name: string;
+  } | null;
+  book?: {
+    id: string;
+    title: string;
+    author: string;
+  } | null;
 }
 
 export interface BranchReportStudent {
@@ -59,6 +81,20 @@ export interface SaveBranchMonthlyReportPayload {
   entries: BranchMonthlyReportEntry[];
 }
 
+export interface UpsertStudentMonthlyReportPayload {
+  member_id: string;
+  report_year: number;
+  report_month: number;
+  attendance: string;
+  qaida_quran: string;
+  surah_memorized: string;
+  dua: string;
+  other_lessons: string;
+  book_id?: string | null;
+  book_reading: string;
+  remarks: string;
+}
+
 export type GetBranchMonthlyReportResponse = ApiResponse<{
   report: BranchMonthlyReport | null;
   entries: BranchMonthlyReportEntry[];
@@ -72,6 +108,15 @@ export type GetSavedReportMonthsResponse = ApiResponse<{
 export type SaveBranchMonthlyReportResponse = ApiResponse<{
   report: BranchMonthlyReport;
   entries: BranchMonthlyReportEntry[];
+}>;
+
+export type UpsertStudentMonthlyReportResponse = ApiResponse<{
+  report: BranchMonthlyReport;
+  entry: BranchMonthlyReportEntry;
+}>;
+
+export type GetStudentReportHistoryResponse = ApiResponse<{
+  reports: StudentReportHistoryItem[];
 }>;
 
 export type DeleteBranchMonthlyReportResponse = ApiResponse<{
