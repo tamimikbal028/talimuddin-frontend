@@ -119,7 +119,7 @@ const BranchHeader = ({ branch, meta }: BranchHeaderProps) => {
             </button>
             <div className="min-w-0">
               <h1
-                className="truncate text-xl font-extrabold tracking-tight text-gray-900 sm:text-2xl md:text-3xl"
+                className="truncate text-lg font-extrabold tracking-tight text-gray-900 sm:text-2xl md:text-3xl"
                 title={branch.name}
               >
                 {branch.name}
@@ -364,7 +364,7 @@ const BranchHeader = ({ branch, meta }: BranchHeaderProps) => {
             {branch.admin_info.map((admin, idx) => (
               <div
                 key={idx}
-                className="inline-flex items-center gap-2 rounded-xl border border-gray-200/90 bg-white/90 px-3 py-1.5 text-xs shadow-2xs backdrop-blur-xs transition-all duration-200 hover:border-blue-200 hover:shadow-xs"
+                className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-xl border border-gray-200/90 bg-white/90 px-3 py-1.5 text-xs shadow-2xs backdrop-blur-xs transition-all duration-200 hover:border-blue-200 hover:shadow-xs"
               >
                 <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-50 text-blue-600">
                   <FaUserShield className="h-2.5 w-2.5" />

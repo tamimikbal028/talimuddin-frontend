@@ -64,8 +64,8 @@ const BranchMemberCard = ({
           : "border-gray-300 bg-white hover:border-blue-300 hover:shadow-md"
       }`}
     >
-      <div className="flex w-full items-center justify-between">
-        <div className="flex min-w-0 items-center space-x-3.5 sm:space-x-4">
+      <div className="flex w-full items-center justify-between gap-2">
+        <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
               {member.serial_no != null && (
@@ -109,7 +109,7 @@ const BranchMemberCard = ({
                 <a
                   href={`mailto:${member.email}`}
                   onClick={(e) => e.stopPropagation()}
-                  className="inline-flex max-w-65 items-center gap-1.5 truncate rounded-lg border border-gray-200/70 bg-gray-50/80 px-2.5 py-1 text-xs text-gray-600 transition-colors hover:bg-gray-100"
+                  className="inline-flex max-w-full items-center gap-1.5 truncate rounded-lg border border-gray-200/70 bg-gray-50/80 px-2.5 py-1 text-xs text-gray-600 transition-colors hover:bg-gray-100 sm:max-w-65"
                   title={member.email}
                 >
                   <HiEnvelope className="h-3.5 w-3.5 shrink-0 text-gray-400" />
@@ -118,7 +118,7 @@ const BranchMemberCard = ({
               )}
               {member.address && (
                 <span
-                  className="inline-flex max-w-75 items-center gap-1.5 truncate rounded-lg border border-gray-200/70 bg-gray-50/80 px-2.5 py-1 text-xs text-gray-600"
+                  className="inline-flex max-w-full items-center gap-1.5 truncate rounded-lg border border-gray-200/70 bg-gray-50/80 px-2.5 py-1 text-xs text-gray-600 sm:max-w-75"
                   title={member.address}
                 >
                   <HiMapPin className="h-3.5 w-3.5 shrink-0 text-gray-400" />
@@ -135,7 +135,7 @@ const BranchMemberCard = ({
                   className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-amber-200/80 bg-amber-50/70 px-2.5 py-1 text-left text-xs font-medium text-amber-800 transition-all hover:bg-amber-100/80 ${
                     isNoteExpanded
                       ? "w-full max-w-full whitespace-pre-line"
-                      : "max-w-80 truncate"
+                      : "max-w-full truncate sm:max-w-80"
                   }`}
                   title={
                     isNoteExpanded

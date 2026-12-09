@@ -60,7 +60,7 @@ const BranchDetailsNavBar = ({ meta }: BranchDetailsNavBarProps) => {
   return (
     <div>
       <nav
-        className="mx-auto flex w-full items-center gap-1 rounded-full border border-gray-200 bg-white p-1 shadow-xs"
+        className="hide-scrollbar mx-auto flex w-full items-center gap-1 overflow-x-auto rounded-full border border-gray-200 bg-white p-1 shadow-xs"
         aria-label="Branch Navigation"
       >
         {visibleTabs.map((tab) => {
@@ -71,7 +71,7 @@ const BranchDetailsNavBar = ({ meta }: BranchDetailsNavBarProps) => {
               to={tab.path}
               end={tab.end}
               className={({ isActive }) =>
-                `group flex flex-1 items-center justify-center gap-1.5 rounded-full border px-4 py-2 text-xs font-semibold whitespace-nowrap transition-all duration-200 sm:gap-2 sm:px-5 sm:py-2.5 sm:text-sm ${
+                `group flex flex-1 items-center justify-center gap-1.5 rounded-full border px-2.5 py-2 text-xs font-semibold whitespace-nowrap transition-all duration-200 sm:gap-2 sm:px-5 sm:py-2.5 sm:text-sm ${
                   isActive
                     ? "border-blue-200 bg-blue-50 text-blue-700 shadow-xs"
                     : "border-transparent text-gray-500 hover:bg-gray-50 hover:text-gray-900"

@@ -64,7 +64,7 @@ const TransactionExpandedRow = ({
 
   return (
     <tr className="border-b border-gray-200/80 bg-gray-50/40">
-      <td colSpan={5} className="border-b border-gray-200/80 px-4 py-3 sm:px-8">
+      <td colSpan={5} className="border-b border-gray-200/80 px-3 py-3 sm:px-8">
         <div className="space-y-3 text-xs">
           {/* Mobile view Recorded By (styled identically to Breakdown List) */}
           {entry.recorded_by && (
@@ -73,7 +73,7 @@ const TransactionExpandedRow = ({
                 Recorded By:
               </p>
               <div className="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-xs">
-                <div className="flex items-center justify-between px-3 py-2">
+                <div className="flex flex-wrap items-center justify-between gap-1.5 px-3 py-2">
                   <span className="font-semibold text-gray-800">
                     {entry.recorded_by.full_name ||
                       entry.recorded_by.user_name ||
@@ -147,7 +147,7 @@ const TransactionExpandedRow = ({
 
           {/* Linked Student / Member Reference */}
           {entry.member && (
-            <div className="flex w-fit flex-wrap items-center gap-2 rounded-xl border border-blue-200/90 bg-blue-50/60 px-3.5 py-2 text-xs shadow-2xs">
+            <div className="flex w-fit max-w-full flex-wrap items-center gap-2 rounded-xl border border-blue-200/90 bg-blue-50/60 px-3.5 py-2 text-xs shadow-2xs">
               <span className="flex items-center gap-1.5 font-bold text-blue-700">
                 <FaUserGraduate className="h-3.5 w-3.5 text-blue-600" />
               </span>
@@ -181,7 +181,7 @@ const TransactionExpandedRow = ({
 
           {/* Person Name & Number in side-by-side box */}
           {hasPerson && (
-            <div className="flex w-fit flex-wrap items-center gap-2.5 rounded-xl border border-gray-200/90 bg-white px-3.5 py-2 shadow-2xs">
+            <div className="flex w-fit max-w-full flex-wrap items-center gap-2.5 rounded-xl border border-gray-200/90 bg-white px-3.5 py-2 shadow-2xs">
               {entry.person_name && (
                 <span className="font-bold text-gray-900 sm:text-sm">
                   {entry.person_name}
@@ -241,7 +241,7 @@ const TransactionExpandedRow = ({
 
           {/* Management Actions: Edit & Delete (hidden on system-auto entries) */}
           {isSystemLocked ? (
-            <div className="flex items-center justify-end gap-1.5 border-t border-gray-200/80 pt-2.5 text-[11px] font-semibold text-gray-500">
+            <div className="flex flex-wrap items-center justify-start gap-1.5 border-t border-gray-200/80 pt-2.5 text-[11px] font-semibold text-gray-500 sm:justify-end">
               <FaLock className="h-3 w-3 text-gray-400" />
               <span>
                 সিস্টেম কর্তৃক স্বয়ংক্রিয়ভাবে যুক্ত (এডিট বা ডিলিট করা যাবে না)

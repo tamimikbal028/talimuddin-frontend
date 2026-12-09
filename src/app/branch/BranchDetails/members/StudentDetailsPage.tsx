@@ -197,16 +197,16 @@ const StudentDetailsPage = () => {
               {member.email && (
                 <a
                   href={`mailto:${member.email}`}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-gray-50 px-2.5 py-1 hover:bg-gray-100"
+                  className="inline-flex max-w-full items-center gap-1.5 truncate rounded-lg border border-gray-200 bg-gray-50 px-2.5 py-1 hover:bg-gray-100"
                 >
-                  <HiEnvelope className="h-3.5 w-3.5 text-gray-400" />
-                  <span>{member.email}</span>
+                  <HiEnvelope className="h-3.5 w-3.5 shrink-0 text-gray-400" />
+                  <span className="truncate">{member.email}</span>
                 </a>
               )}
               {member.address && (
-                <span className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-gray-50 px-2.5 py-1">
-                  <HiMapPin className="h-3.5 w-3.5 text-gray-400" />
-                  <span>{member.address}</span>
+                <span className="inline-flex max-w-full items-center gap-1.5 truncate rounded-lg border border-gray-200 bg-gray-50 px-2.5 py-1">
+                  <HiMapPin className="h-3.5 w-3.5 shrink-0 text-gray-400" />
+                  <span className="truncate">{member.address}</span>
                 </span>
               )}
             </div>
@@ -275,43 +275,43 @@ const StudentDetailsPage = () => {
       </div>
 
       {/* Three Tabs: লেনদেন, রিপোর্ট & লাইব্রেরি */}
-      <div className="flex items-center gap-1.5 rounded-2xl border border-gray-200 bg-white p-1.5 shadow-2xs">
+      <div className="hide-scrollbar flex items-center gap-1.5 overflow-x-auto rounded-2xl border border-gray-200 bg-white p-1.5 shadow-2xs">
         <button
           type="button"
           onClick={() => handleTabChange("finance")}
-          className={`flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs font-bold transition-all sm:px-4 sm:text-sm ${
+          className={`flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-bold whitespace-nowrap transition-all sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm ${
             activeTab === "finance"
               ? "bg-blue-50 text-blue-700 shadow-2xs ring-1 ring-blue-200"
               : "text-gray-500 hover:bg-gray-50 hover:text-gray-800"
           }`}
         >
-          <FaReceipt className="h-3.5 w-3.5" />
+          <FaReceipt className="h-3.5 w-3.5 shrink-0" />
           <span>লেনদেন</span>
         </button>
 
         <button
           type="button"
           onClick={() => handleTabChange("report")}
-          className={`flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs font-bold transition-all sm:px-4 sm:text-sm ${
+          className={`flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-bold whitespace-nowrap transition-all sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm ${
             activeTab === "report"
               ? "bg-blue-50 text-blue-700 shadow-2xs ring-1 ring-blue-200"
               : "text-gray-500 hover:bg-gray-50 hover:text-gray-800"
           }`}
         >
-          <FaClipboardList className="h-3.5 w-3.5" />
+          <FaClipboardList className="h-3.5 w-3.5 shrink-0" />
           <span>রিপোর্ট</span>
         </button>
 
         <button
           type="button"
           onClick={() => handleTabChange("library")}
-          className={`flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs font-bold transition-all sm:px-4 sm:text-sm ${
+          className={`flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-bold whitespace-nowrap transition-all sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm ${
             activeTab === "library"
               ? "bg-blue-50 text-blue-700 shadow-2xs ring-1 ring-blue-200"
               : "text-gray-500 hover:bg-gray-50 hover:text-gray-800"
           }`}
         >
-          <FaBookOpen className="h-3.5 w-3.5" />
+          <FaBookOpen className="h-3.5 w-3.5 shrink-0" />
           <span>লাইব্রেরি</span>
         </button>
       </div>

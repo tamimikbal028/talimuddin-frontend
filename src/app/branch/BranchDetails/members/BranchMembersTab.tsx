@@ -71,7 +71,7 @@ const BranchMembersTab = () => {
 
   if (isLoading && !searchTerm) {
     return (
-      <div className="space-y-3 rounded-2xl bg-white p-5 shadow-xs">
+      <div className="space-y-3 rounded-2xl bg-white p-4 shadow-xs sm:p-5">
         <div className="mb-4 flex items-center justify-between">
           <div className="h-6 w-32 animate-pulse rounded-lg bg-gray-200"></div>
           <div className="h-9 w-28 animate-pulse rounded-lg bg-gray-200"></div>
@@ -100,7 +100,7 @@ const BranchMembersTab = () => {
   return (
     <div className="space-y-4">
       {/* Header bar */}
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2 sm:gap-2.5">
             <h2 className="text-lg font-bold tracking-tight text-gray-900 sm:text-xl">

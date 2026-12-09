@@ -116,7 +116,7 @@ const Branches = () => {
           </div>
 
           {isSearchLoading ? (
-            <div className="xs:grid-cols-2 grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4 md:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
               {[...Array(BRANCH_LIMIT)].map((_, i) => (
                 <BranchCardSkeleton key={i} />
               ))}
@@ -136,7 +136,7 @@ const Branches = () => {
               description={`We couldn't find any active branches matching "${debouncedTerm}".`}
             />
           ) : (
-            <div className="xs:grid-cols-2 grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4 md:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
               {searchResults.map((b) => (
                 <BranchCard key={b.id} branch={b} />
               ))}
@@ -149,9 +149,9 @@ const Branches = () => {
           {/* SECTION 1: MY BRANCHES (Only shown if user has joined at least one branch) */}
           {myBranches.length > 0 && (
             <div className="space-y-4">
-              <div className="flex items-center justify-between border-b border-gray-200 pb-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-gray-200 pb-2.5">
                 <div className="flex items-center gap-2.5">
-                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
                     <FaUserCheck className="h-3.5 w-3.5" />
                   </div>
                   <h2 className="text-base font-bold text-gray-900 sm:text-lg">
@@ -166,7 +166,7 @@ const Branches = () => {
                 </span>
               </div>
 
-              <div className="xs:grid-cols-2 grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4 md:grid-cols-3">
+              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
                 {myBranches.map((b) => (
                   <BranchCard key={b.id} branch={b} />
                 ))}
@@ -189,9 +189,9 @@ const Branches = () => {
 
           {/* SECTION 2: ALL BRANCHES */}
           <div className="space-y-4">
-            <div className="flex items-center justify-between border-b border-gray-200 pb-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-gray-200 pb-2.5">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
                   <FaBuilding className="h-3.5 w-3.5" />
                 </div>
                 <h2 className="text-base font-bold text-gray-900 sm:text-lg">
@@ -209,7 +209,7 @@ const Branches = () => {
             </div>
 
             {isAllBranchesLoading ? (
-              <div className="xs:grid-cols-2 grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4 md:grid-cols-3">
+              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
                 {[...Array(BRANCH_LIMIT)].map((_, i) => (
                   <BranchCardSkeleton key={i} />
                 ))}
@@ -230,7 +230,7 @@ const Branches = () => {
               />
             ) : (
               <>
-                <div className="xs:grid-cols-2 grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4 md:grid-cols-3">
+                <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
                   {allBranches.map((b) => (
                     <BranchCard key={b.id} branch={b} />
                   ))}

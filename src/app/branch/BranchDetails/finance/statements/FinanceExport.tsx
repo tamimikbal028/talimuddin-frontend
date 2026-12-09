@@ -127,10 +127,10 @@ const FinanceExport = ({ scope = "MAIN" }: FinanceExportProps) => {
       `}</style>
 
       {/* Selectors Bar */}
-      <div className="no-print rounded-xl border border-gray-100 bg-white p-4 shadow-xs">
-        <div className="flex flex-wrap items-end gap-4">
+      <div className="no-print rounded-xl border border-gray-100 bg-white p-3.5 shadow-xs sm:p-4">
+        <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-end sm:gap-4">
           {/* Year selector */}
-          <div className="min-w-30 flex-1">
+          <div className="sm:min-w-30 sm:flex-1">
             <label className="mb-1 block text-[10px] font-bold tracking-wider text-gray-400 uppercase">
               Year
             </label>
@@ -151,7 +151,7 @@ const FinanceExport = ({ scope = "MAIN" }: FinanceExportProps) => {
           </div>
 
           {/* Month selector */}
-          <div className="min-w-36 flex-1">
+          <div className="sm:min-w-36 sm:flex-1">
             <label className="mb-1 block text-[10px] font-bold tracking-wider text-gray-400 uppercase">
               Month
             </label>
@@ -172,12 +172,12 @@ const FinanceExport = ({ scope = "MAIN" }: FinanceExportProps) => {
           </div>
 
           {/* Action buttons */}
-          <div className="flex items-center gap-2.5">
+          <div className="col-span-2 flex flex-wrap items-center justify-end gap-2.5 sm:col-span-1">
             <FetchingIndicator isFetching={isFetching} isLoading={isLoading} />
             <button
               onClick={handlePrint}
               disabled={isLoading || entries.length === 0}
-              className="flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-4 py-2 text-xs font-semibold text-gray-700 shadow-xs hover:bg-gray-50 disabled:opacity-50"
+              className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-gray-200 bg-white px-4 py-2 text-xs font-semibold text-gray-700 shadow-xs hover:bg-gray-50 disabled:opacity-50 sm:w-auto"
             >
               <FaPrint className="h-3.5 w-3.5" /> Print Statement
             </button>
@@ -197,15 +197,15 @@ const FinanceExport = ({ scope = "MAIN" }: FinanceExportProps) => {
       ) : (
         <div
           id="print-area"
-          className={`space-y-5 rounded-xl border border-gray-200 bg-white p-6 shadow-sm transition-opacity duration-200 ${
+          className={`space-y-4 rounded-xl border border-gray-200 bg-white p-3.5 shadow-sm transition-opacity duration-200 sm:space-y-5 sm:p-6 ${
             isFetching ? "opacity-75" : "opacity-100"
           }`}
         >
           {/* Header (visible in print too) */}
-          <div className="flex flex-wrap items-start justify-between gap-4 border-b border-gray-100 pb-5">
-            <div>
+          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-gray-100 pb-4 sm:gap-4 sm:pb-5">
+            <div className="min-w-0">
               {branch?.name && (
-                <h1 className="text-2xl font-black tracking-tight text-gray-950">
+                <h1 className="text-xl font-black tracking-tight text-gray-950 sm:text-2xl">
                   {branch.name}
                   {branch.location_name && (
                     <span className="ml-2 text-xs font-medium text-gray-500">
@@ -214,12 +214,12 @@ const FinanceExport = ({ scope = "MAIN" }: FinanceExportProps) => {
                   )}
                 </h1>
               )}
-              <h2 className="mt-1 text-lg font-bold text-blue-600 sm:text-xl">
+              <h2 className="mt-1 text-base font-bold text-blue-600 sm:text-xl">
                 {scope === "LIBRARY" ? "লাইব্রেরি ফিন্যান্স — " : ""}
                 {getMonthName(month)} {toBanglaDigits(year)}
               </h2>
             </div>
-            <div className="text-right">
+            <div className="text-left sm:text-right">
               <p className="text-xs font-bold tracking-wider text-gray-400 uppercase">
                 Report Generated
               </p>
@@ -307,16 +307,16 @@ const FinanceExport = ({ scope = "MAIN" }: FinanceExportProps) => {
           </div>
 
           {/* Printable Table */}
-          <div className="overflow-hidden rounded-lg border border-gray-200 bg-white">
+          <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white print:overflow-visible">
             <table className="w-full border-collapse text-left text-xs">
               <thead className="border-b border-gray-200 bg-gray-50/80 font-bold tracking-wider text-gray-500 uppercase">
                 <tr>
-                  <th className="px-4 py-3">Date</th>
-                  <th className="px-4 py-3">Category</th>
-                  <th className="px-4 py-3">Person Name</th>
-                  <th className="px-4 py-3">Note</th>
-                  <th className="px-4 py-3 text-right">Income</th>
-                  <th className="px-4 py-3 text-right">Expense</th>
+                  <th className="px-2.5 py-2.5 sm:px-4 sm:py-3">Date</th>
+                  <th className="px-2.5 py-2.5 sm:px-4 sm:py-3">Category</th>
+                  <th className="px-2.5 py-2.5 sm:px-4 sm:py-3">Person Name</th>
+                  <th className="px-2.5 py-2.5 sm:px-4 sm:py-3">Note</th>
+                  <th className="px-2.5 py-2.5 text-right sm:px-4 sm:py-3">Income</th>
+                  <th className="px-2.5 py-2.5 text-right sm:px-4 sm:py-3">Expense</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-200/80 font-medium text-gray-700">
@@ -329,19 +329,19 @@ const FinanceExport = ({ scope = "MAIN" }: FinanceExportProps) => {
                       key={entry.id}
                       className="border-b border-gray-200/80 last:border-b-0"
                     >
-                      <td className="px-4 py-3 whitespace-nowrap">
+                      <td className="px-2.5 py-2.5 whitespace-nowrap sm:px-4 sm:py-3">
                         {formatDateShort(entry.date)}
                       </td>
-                      <td className="px-4 py-3 font-bold whitespace-nowrap text-gray-900">
+                      <td className="px-2.5 py-2.5 font-bold whitespace-nowrap text-gray-900 sm:px-4 sm:py-3">
                         {entry.category?.name}
                       </td>
-                      <td className="px-4 py-3 whitespace-nowrap text-gray-500">
+                      <td className="px-2.5 py-2.5 whitespace-nowrap text-gray-500 sm:px-4 sm:py-3">
                         {entry.person_name || "-"}
                       </td>
-                      <td className="max-w-50 truncate px-4 py-3 text-gray-600">
+                      <td className="max-w-36 truncate px-2.5 py-2.5 text-gray-600 sm:max-w-50 sm:px-4 sm:py-3">
                         {entry.note || "-"}
                       </td>
-                      <td className="px-4 py-3 text-right font-bold whitespace-nowrap text-emerald-600">
+                      <td className="px-2.5 py-2.5 text-right font-bold whitespace-nowrap text-emerald-600 sm:px-4 sm:py-3">
                         {entry.type === "INCOME" ? (
                           <div>
                             <span>+{formatCurrency(totalAmt)}</span>
@@ -355,7 +355,7 @@ const FinanceExport = ({ scope = "MAIN" }: FinanceExportProps) => {
                           "-"
                         )}
                       </td>
-                      <td className="px-4 py-3 text-right font-bold whitespace-nowrap text-rose-600">
+                      <td className="px-2.5 py-2.5 text-right font-bold whitespace-nowrap text-rose-600 sm:px-4 sm:py-3">
                         {entry.type === "EXPENSE" ? (
                           <div>
                             <span>-{formatCurrency(totalAmt)}</span>

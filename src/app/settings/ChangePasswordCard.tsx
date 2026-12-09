@@ -64,10 +64,12 @@ const ChangePasswordCard = () => {
   };
 
   return (
-    <div className="w-full max-w-md rounded-lg bg-white p-6 shadow-sm">
+    <div className="w-full max-w-md rounded-xl bg-white p-4 shadow-sm sm:p-6">
       <div className="mb-4 flex items-center space-x-3">
         <FaLock className="text-blue-600" />
-        <h2 className="text-lg font-semibold text-gray-900">Change Password</h2>
+        <h2 className="text-base font-semibold text-gray-900 sm:text-lg">
+          Change Password
+        </h2>
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">

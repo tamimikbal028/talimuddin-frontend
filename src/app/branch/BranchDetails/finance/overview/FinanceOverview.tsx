@@ -83,14 +83,14 @@ const FinanceOverview = ({ scope = "MAIN" }: FinanceOverviewProps) => {
         isFetching ? "opacity-75" : "opacity-100"
       }`}
     >
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-xs font-bold tracking-wider text-gray-500 uppercase sm:text-sm">
           Financial Overview (আর্থিক সংক্ষিপ্ত বিবরণী)
         </h3>
         <FetchingIndicator isFetching={isFetching} isLoading={isLoading} />
       </div>
       {/* Metrics Cards */}
-      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-5">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-5">
         {metricCards.map((card, index) => {
           const Icon = card.icon;
           return (
@@ -188,7 +188,7 @@ const FinanceOverview = ({ scope = "MAIN" }: FinanceOverviewProps) => {
 
                     {/* Dues Status in Month */}
                     <div
-                      className={`mb-3 flex min-h-[38px] items-center justify-between rounded-lg px-3 py-2 text-xs ${
+                      className={`mb-3 flex min-h-9.5 flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg px-3 py-2 text-xs ${
                         hasDue
                           ? "border border-amber-100 bg-amber-50/50"
                           : "border border-gray-100 bg-gray-50/50 text-gray-400"
@@ -233,21 +233,21 @@ const FinanceOverview = ({ scope = "MAIN" }: FinanceOverviewProps) => {
                         {stat.breakdown.map((item, idx) => (
                           <div
                             key={`${item.category}-${idx}`}
-                            className="flex items-center justify-between text-xs"
+                            className="flex items-center justify-between gap-2 text-xs"
                           >
-                            <div className="flex items-center gap-2">
+                            <div className="flex min-w-0 flex-1 items-center gap-2">
                               <span
-                                className={`h-1.5 w-1.5 rounded-full ${
+                                className={`h-1.5 w-1.5 shrink-0 rounded-full ${
                                   item.type === "INCOME"
                                     ? "bg-green-500"
                                     : "bg-red-500"
                                 }`}
                               />
-                              <span className="max-w-36 truncate font-medium text-gray-700 sm:max-w-none">
+                              <span className="truncate font-medium text-gray-700">
                                 {item.category}
                               </span>
                             </div>
-                            <div className="flex items-center gap-2">
+                            <div className="flex shrink-0 items-center gap-2">
                               <span className="text-[9px] font-semibold text-gray-400">
                                 ({toBanglaDigits(item.count)})
                               </span>

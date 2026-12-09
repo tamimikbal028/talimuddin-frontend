@@ -78,8 +78,10 @@ const BranchGeneralTab = ({ branch }: BranchGeneralTabProps) => {
       onSubmit={handleSubmit}
       className="animate-in fade-in slide-in-from-bottom-2 duration-500"
     >
-      <div className="space-y-5 rounded-xl bg-white p-5 shadow-sm ring-1 ring-gray-200">
-        <h2 className="text-xl font-bold text-gray-900">General Information</h2>
+      <div className="space-y-5 rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-200 sm:p-5">
+        <h2 className="text-lg font-bold text-gray-900 sm:text-xl">
+          General Information
+        </h2>
 
         <div className="space-y-5">
           <div>
@@ -269,7 +271,7 @@ const BranchGeneralTab = ({ branch }: BranchGeneralTabProps) => {
           <button
             type="submit"
             disabled={isPending || !formData.name.trim()}
-            className="flex min-w-35 items-center justify-center rounded-lg bg-blue-600 px-6 py-3 font-bold text-white shadow-lg shadow-blue-200 transition-all hover:bg-blue-700 hover:shadow-blue-300 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none"
+            className="flex w-full items-center justify-center rounded-lg bg-blue-600 px-6 py-3 font-bold text-white shadow-lg shadow-blue-200 transition-all hover:bg-blue-700 hover:shadow-blue-300 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none sm:w-auto sm:min-w-35"
           >
             {isPending ? (
               <>

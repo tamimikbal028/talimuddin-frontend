@@ -124,10 +124,10 @@ const CollectDueModal = ({
       {/* Modal Card */}
       <div className="relative z-10 flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl bg-white shadow-2xl animate-in fade-in zoom-in-95 duration-200">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-gray-100 bg-gray-50/80 px-5 py-4">
-          <div className="flex items-center gap-2.5">
+        <div className="flex items-center justify-between gap-2 border-b border-gray-100 bg-gray-50/80 px-4 py-3 sm:px-5 sm:py-4">
+          <div className="flex min-w-0 items-center gap-2.5">
             <div
-              className={`flex h-9 w-9 items-center justify-center rounded-xl ${
+              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
                 isIncome
                   ? "bg-green-100 text-green-700"
                   : "bg-red-100 text-red-700"
@@ -135,18 +135,18 @@ const CollectDueModal = ({
             >
               <FaMoneyBillWave className="h-4 w-4" />
             </div>
-            <div>
-              <h2 className="text-sm font-bold text-gray-900 sm:text-base">
+            <div className="min-w-0">
+              <h2 className="truncate text-sm font-bold text-gray-900 sm:text-base">
                 {isIncome ? "বকেয়া আদায় (আমি পাবো)" : "দেনা পরিশোধ (আমাকে দিতে হবে)"}
               </h2>
-              <p className="text-[11px] text-gray-500">
+              <p className="truncate text-[11px] text-gray-500">
                 {entry.category?.name} • {entry.person_name || "N/A"}
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+            className="shrink-0 rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
             title="Close"
           >
             <IoClose className="h-5 w-5" />
@@ -155,10 +155,10 @@ const CollectDueModal = ({
 
         {/* Body */}
         <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col overflow-hidden">
-          <div className="flex-1 space-y-4 overflow-y-auto p-5">
+          <div className="flex-1 space-y-4 overflow-y-auto p-4 sm:p-5">
             {/* Due Balance Card */}
-            <div className="rounded-xl border border-amber-200 bg-linear-to-br from-amber-50 to-orange-50/40 p-4">
-              <div className="flex items-center justify-between">
+            <div className="rounded-xl border border-amber-200 bg-linear-to-br from-amber-50 to-orange-50/40 p-3.5 sm:p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-semibold text-amber-900">
                   {isIncome
                     ? "অবশিষ্ট টাকা আমি পাবো"
@@ -168,11 +168,11 @@ const CollectDueModal = ({
                   {entry.payment_status === "DUE" ? "সম্পূর্ণ বাকি" : "আংশিক বাকি"}
                 </span>
               </div>
-              <div className="mt-1 flex items-baseline justify-between">
-                <span className="text-2xl font-black text-amber-950">
+              <div className="mt-1.5 flex flex-wrap items-baseline justify-between gap-2">
+                <span className="text-xl font-black text-amber-950 sm:text-2xl">
                   {formatCurrency(dueAmount)}
                 </span>
-                <div className="text-right text-[11px] text-gray-600">
+                <div className="text-left text-[11px] text-gray-600 sm:text-right">
                   <span>মোট: {formatCurrency(totalAmount)}</span>
                   <span className="mx-1">•</span>
                   <span className="text-green-700">
@@ -198,7 +198,7 @@ const CollectDueModal = ({
             {/* Payment Input Section */}
             <div className="space-y-3">
               <div>
-                <div className="mb-1.5 flex items-center justify-between">
+                <div className="mb-1.5 flex flex-wrap items-center justify-between gap-1">
                   <label className="text-xs font-bold text-gray-700">
                     {isIncome
                       ? "আদায়ের পরিমাণ (আমি পাবো) *"
@@ -282,7 +282,7 @@ const CollectDueModal = ({
                   {payments.map((p) => (
                     <div
                       key={p.id}
-                      className="flex items-center justify-between py-1.5 text-xs"
+                      className="flex flex-wrap items-center justify-between gap-1.5 py-1.5 text-xs"
                     >
                       <div>
                         <span className="font-semibold text-gray-800">

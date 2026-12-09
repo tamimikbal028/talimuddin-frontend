@@ -148,7 +148,7 @@ const StudentFinanceTab = ({ branchId, memberId }: StudentFinanceTabProps) => {
                     </span>
                   )}
                   {t.note && (
-                    <span className="max-w-72 truncate text-gray-600">
+                    <span className="max-w-full truncate text-gray-600 sm:max-w-72">
                       • {t.note}
                     </span>
                   )}

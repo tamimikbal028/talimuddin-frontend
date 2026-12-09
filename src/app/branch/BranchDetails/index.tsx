@@ -23,8 +23,8 @@ const BranchDetails = () => {
   // Error State or Not Found
   if (error || !branch || !meta) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center">
-        <div className="max-w-md rounded-xl border-2 border-gray-200 bg-gray-50 p-8 text-center">
+      <div className="flex min-h-[60vh] items-center justify-center p-4">
+        <div className="w-full max-w-md rounded-xl border-2 border-gray-200 bg-gray-50 p-6 text-center sm:p-8">
           <div className="mb-4 flex justify-center">
             <div className="flex h-16 w-16 items-center justify-center rounded-full bg-gray-100">
               <FaCodeBranch className="h-8 w-8 text-gray-600" />
@@ -57,8 +57,8 @@ const BranchDetails = () => {
   // Branch Deleted
   if (branch.is_deleted) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center">
-        <div className="max-w-md rounded-xl border-2 border-red-200 bg-red-50 p-8 text-center">
+      <div className="flex min-h-[60vh] items-center justify-center p-4">
+        <div className="w-full max-w-md rounded-xl border-2 border-red-200 bg-red-50 p-6 text-center sm:p-8">
           <div className="mb-4 flex justify-center">
             <div className="flex h-16 w-16 items-center justify-center rounded-full bg-red-100">
               <FaBan className="h-8 w-8 text-red-600" />

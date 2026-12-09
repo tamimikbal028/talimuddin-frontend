@@ -166,7 +166,7 @@ const FinanceCategories = ({ scope = "MAIN" }: FinanceCategoriesProps) => {
           )}
 
           {/* Filter Type Pills */}
-          <div className="flex rounded-lg border border-gray-200 bg-white p-1 shadow-2xs">
+          <div className="flex flex-wrap rounded-lg border border-gray-200 bg-white p-1 shadow-2xs">
             {(
               [
                 { id: "", label: "সবগুলো" },
@@ -177,7 +177,7 @@ const FinanceCategories = ({ scope = "MAIN" }: FinanceCategoriesProps) => {
               <button
                 key={t.id}
                 onClick={() => setFilterType(t.id)}
-                className={`rounded-md px-3 py-1 text-xs font-semibold transition-colors ${
+                className={`rounded-md px-2.5 py-1 text-xs font-semibold transition-colors sm:px-3 ${
                   filterType === t.id
                     ? "bg-blue-50 font-bold text-blue-600"
                     : "text-gray-500 hover:text-gray-700"
@@ -242,7 +242,7 @@ const FinanceCategories = ({ scope = "MAIN" }: FinanceCategoriesProps) => {
                 value={newCatName}
                 onChange={(e) => setNewCatName(e.target.value)}
                 placeholder="নতুন ক্যাটাগরির নাম লিখুন..."
-                className="flex-1 rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs focus:border-blue-500 focus:outline-none"
+                className="min-w-0 flex-1 rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs focus:border-blue-500 focus:outline-none"
               />
               <button
                 type="button"
@@ -297,7 +297,7 @@ const FinanceCategories = ({ scope = "MAIN" }: FinanceCategoriesProps) => {
 
       {/* Summary Metrics Strip */}
       {!isLoading && categories.length > 0 && (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+        <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:grid-cols-4 sm:gap-4">
           <div className="rounded-xl border border-gray-100 bg-white p-3.5 shadow-2xs">
             <span className="text-[11px] font-semibold text-gray-500">
               মোট ক্যাটাগরি
@@ -497,9 +497,9 @@ const FinanceCategories = ({ scope = "MAIN" }: FinanceCategoriesProps) => {
                 {/* Expanded Month-wise Breakdown Content */}
                 {isExpanded && (
                   <div className="border-t border-gray-100 bg-slate-50/50 p-3.5 sm:p-5">
-                    <div className="mb-3 flex items-center justify-between">
+                    <div className="mb-3 flex flex-wrap items-center justify-between gap-1.5">
                       <div className="flex items-center gap-2 text-xs font-bold tracking-wider text-gray-700 uppercase">
-                        <FaCalendarAlt className="h-3.5 w-3.5 text-blue-600" />
+                        <FaCalendarAlt className="h-3.5 w-3.5 shrink-0 text-blue-600" />
                         <span>
                           মাসভিত্তিক লেনদেন বিভাজন ({toBanglaDigits(monthsList.length)} টি মাস)
                         </span>
@@ -516,7 +516,7 @@ const FinanceCategories = ({ scope = "MAIN" }: FinanceCategoriesProps) => {
                     ) : (
                       <>
                         {/* Desktop Table View */}
-                        <div className="hidden overflow-hidden rounded-lg border border-gray-200 bg-white shadow-2xs sm:block">
+                        <div className="hidden overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-2xs md:block">
                           <table className="w-full text-left text-xs">
                             <thead className="border-b border-gray-200 bg-gray-50 text-[11px] font-bold tracking-wider text-gray-500 uppercase">
                               <tr>
@@ -606,7 +606,7 @@ const FinanceCategories = ({ scope = "MAIN" }: FinanceCategoriesProps) => {
                                             }}
                                           />
                                         </div>
-                                        <span className="min-w-[34px] text-[11px] font-bold text-gray-500">
+                                        <span className="min-w-8.5 text-[11px] font-bold text-gray-500">
                                           {toBanglaDigits(percentage)}%
                                         </span>
                                       </div>
@@ -619,7 +619,7 @@ const FinanceCategories = ({ scope = "MAIN" }: FinanceCategoriesProps) => {
                         </div>
 
                         {/* Mobile Cards View */}
-                        <div className="space-y-2.5 sm:hidden">
+                        <div className="space-y-2.5 md:hidden">
                           {monthsList.map((m) => {
                             const mTotal = isIncome ? m.income : m.expense;
                             const percentage =

@@ -26,11 +26,11 @@ const CreateBranchPage = () => {
 
   if (user.user_type !== USER_TYPES.ADMIN) {
     return (
-      <div className="rounded-2xl border border-amber-200 bg-amber-50 p-8 shadow-sm">
+      <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 shadow-sm sm:p-8">
         <p className="text-sm font-semibold text-amber-700">
           Access restricted
         </p>
-        <h1 className="mt-2 text-2xl font-bold text-gray-900">
+        <h1 className="mt-2 text-xl font-bold text-gray-900 sm:text-2xl">
           Only admins can create branches
         </h1>
         <p className="mt-2 max-w-xl text-sm leading-6 text-gray-600">
@@ -51,15 +51,17 @@ const CreateBranchPage = () => {
   }
 
   return (
-    <>
+    <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-gray-900">Create New Branch</h1>
+        <h1 className="text-xl font-bold text-gray-900 sm:text-2xl">
+          Create New Branch
+        </h1>
       </div>
 
-      <div className="rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
+      <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6">
         <CreateBranchForm />
       </div>
-    </>
+    </div>
   );
 };
 

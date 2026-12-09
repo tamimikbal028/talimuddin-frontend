@@ -3,13 +3,13 @@ import { NavLink } from "react-router";
 
 const NotFound = () => {
   return (
-    <div className="mx-auto max-w-4xl border px-4 py-16 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-4xl rounded-xl border bg-white px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
       <div className="text-center">
-        <FaExclamationTriangle className="mx-auto mb-6 h-16 w-16 text-yellow-500" />
-        <h1 className="mb-4 text-4xl font-bold text-gray-900">
+        <FaExclamationTriangle className="mx-auto mb-5 h-12 w-12 text-yellow-500 sm:mb-6 sm:h-16 sm:w-16" />
+        <h1 className="mb-3 text-2xl font-bold text-gray-900 sm:mb-4 sm:text-4xl">
           404 - Page Not Found
         </h1>
-        <p className="mb-8 text-xl text-gray-600">
+        <p className="mb-6 text-base text-gray-600 sm:mb-8 sm:text-xl">
           Sorry, the page you are looking for doesn't exist.
         </p>
         <NavLink

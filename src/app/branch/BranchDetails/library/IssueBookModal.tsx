@@ -174,7 +174,7 @@ const IssueBookModal = ({
         className="flex max-h-[92vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4">
+        <div className="flex items-center justify-between border-b border-gray-100 px-4 py-3 sm:px-5 sm:py-4">
           <div className="flex items-center gap-2">
             <FaBookOpen className="h-4 w-4 text-blue-600" />
             <h2 className="text-base font-bold text-gray-900">
@@ -192,7 +192,7 @@ const IssueBookModal = ({
 
         <form
           onSubmit={handleSubmit}
-          className="flex-1 space-y-4 overflow-y-auto px-5 py-4"
+          className="flex-1 space-y-4 overflow-y-auto px-4 py-3.5 sm:px-5 sm:py-4"
         >
           {/* Book Selector */}
           <div>
@@ -313,7 +313,7 @@ const IssueBookModal = ({
 
           {/* Borrower Selection */}
           <div>
-            <div className="mb-1.5 flex items-center justify-between gap-2">
+            <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
               <label className="flex items-center gap-1.5 text-xs font-bold text-gray-700">
                 <FaUserGraduate className="h-3.5 w-3.5 text-blue-600" />
                 <span>গ্রহীতা নির্বাচন <span className="text-red-500">*</span></span>

@@ -450,14 +450,14 @@ const LibraryIssuesView = ({
       {/* Collect Fine Modal */}
       {actionModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 backdrop-blur-xs sm:p-4"
           onClick={() => setActionModal(null)}
         >
           <div
             className="w-full max-w-md rounded-2xl border border-gray-200 bg-white shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-gray-100 px-5 py-3.5">
+            <div className="flex items-center justify-between border-b border-gray-100 px-4 py-3 sm:px-5 sm:py-3.5">
               <h3 className="text-sm font-bold text-gray-900 sm:text-base">
                 জরিমানা আদায়
               </h3>
@@ -470,7 +470,7 @@ const LibraryIssuesView = ({
               </button>
             </div>
 
-            <form onSubmit={handleActionModalSubmit} className="space-y-3.5 p-5">
+            <form onSubmit={handleActionModalSubmit} className="space-y-3.5 p-4 sm:p-5">
               <p className="rounded-xl bg-gray-50 px-3 py-2 text-xs font-medium text-gray-700">
                 বই:{" "}
                 <span className="font-bold text-gray-900">

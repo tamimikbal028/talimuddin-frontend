@@ -213,16 +213,16 @@ const ManageBranchModeratorsModal = ({
       {/* Modal Dialog */}
       <div className="relative z-10 flex max-h-[90vh] w-full max-w-xl flex-col rounded-2xl bg-white shadow-2xl">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-gray-200/80 px-5 py-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-50 text-purple-600 shadow-2xs">
+        <div className="flex items-center justify-between gap-2 border-b border-gray-200/80 px-4 py-3 sm:px-5 sm:py-4">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-purple-50 text-purple-600 shadow-2xs">
               <FaUserCheck className="h-5 w-5" />
             </div>
-            <div>
-              <h2 className="text-base font-bold text-gray-900 sm:text-lg">
+            <div className="min-w-0">
+              <h2 className="truncate text-base font-bold text-gray-900 sm:text-lg">
                 Manage Branch Moderators
               </h2>
-              <p className="text-xs text-gray-500">
+              <p className="truncate text-xs text-gray-500">
                 {branchName} • {moderators.length} Assigned
               </p>
             </div>
@@ -231,7 +231,7 @@ const ManageBranchModeratorsModal = ({
             type="button"
             onClick={onClose}
             disabled={isAdding || isRemoving || isUpdating}
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 disabled:opacity-50"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 disabled:opacity-50"
             aria-label="Close"
           >
             <FaTimes className="h-4 w-4" />
@@ -243,26 +243,26 @@ const ManageBranchModeratorsModal = ({
           <button
             type="button"
             onClick={() => setActiveTab("list")}
-            className={`flex flex-1 items-center justify-center gap-2 rounded-xl py-2 text-xs font-bold transition-all ${
+            className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-[11px] font-bold transition-all sm:gap-2 sm:text-xs ${
               activeTab === "list"
                 ? "bg-white text-purple-600 shadow-xs"
                 : "text-gray-600 hover:text-gray-900"
             }`}
           >
-            <FaListUl className="h-3.5 w-3.5" />
-            <span>Current Moderators ({moderators.length})</span>
+            <FaListUl className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">Current Moderators ({moderators.length})</span>
           </button>
           <button
             type="button"
             onClick={() => setActiveTab("add")}
-            className={`flex flex-1 items-center justify-center gap-2 rounded-xl py-2 text-xs font-bold transition-all ${
+            className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-[11px] font-bold transition-all sm:gap-2 sm:text-xs ${
               activeTab === "add"
                 ? "bg-white text-purple-600 shadow-xs"
                 : "text-gray-600 hover:text-gray-900"
             }`}
           >
-            <FaUserPlus className="h-3.5 w-3.5" />
-            <span>Add Moderator</span>
+            <FaUserPlus className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">Add Moderator</span>
           </button>
         </div>
 
@@ -562,7 +562,7 @@ const ManageBranchModeratorsModal = ({
 
               {/* Category Permissions Section */}
               <div className="space-y-3 rounded-xl border border-gray-200 bg-gray-50/70 p-3.5">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <label className="text-xs font-bold text-gray-800">
                       ক্যাটাগরি অনুমতি (Category Access)
@@ -579,7 +579,7 @@ const ManageBranchModeratorsModal = ({
                   )}
                 </div>
 
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   <button
                     type="button"
                     onClick={() => {
@@ -621,7 +621,7 @@ const ManageBranchModeratorsModal = ({
 
                 {categoryMode === "SPECIFIC" && (
                   <div className="space-y-3 border-t border-gray-200/80 pt-2">
-                    <div className="flex items-center justify-between gap-2 text-[11px]">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
                       <span className="font-medium text-gray-500">
                         ক্যাটাগরি বাছাই করুন:
                       </span>
@@ -816,16 +816,16 @@ const ManageBranchModeratorsModal = ({
           />
           <div className="relative z-10 flex max-h-[85vh] w-full max-w-lg flex-col rounded-2xl bg-white shadow-2xl">
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-gray-200/80 px-5 py-4">
-              <div className="flex items-center gap-2.5">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-purple-50 text-purple-600 shadow-2xs">
+            <div className="flex items-center justify-between gap-2 border-b border-gray-200/80 px-4 py-3 sm:px-5 sm:py-4">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-purple-50 text-purple-600 shadow-2xs">
                   <FaEdit className="h-4 w-4" />
                 </div>
-                <div>
-                  <h3 className="text-sm font-bold text-gray-900 sm:text-base">
+                <div className="min-w-0">
+                  <h3 className="truncate text-sm font-bold text-gray-900 sm:text-base">
                     ক্যাটাগরি অনুমতি পরিবর্তন
                   </h3>
-                  <p className="text-xs text-gray-500">
+                  <p className="truncate text-xs text-gray-500">
                     মডারেটর: {editingModerator.user?.full_name || "Moderator"}
                   </p>
                 </div>
@@ -834,7 +834,7 @@ const ManageBranchModeratorsModal = ({
                 type="button"
                 onClick={() => setEditingModerator(null)}
                 disabled={isUpdating}
-                className="flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600 disabled:opacity-50"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600 disabled:opacity-50"
               >
                 <FaTimes className="h-4 w-4" />
               </button>
@@ -846,7 +846,7 @@ const ManageBranchModeratorsModal = ({
               className="flex flex-1 flex-col overflow-hidden"
             >
               <div className="flex-1 space-y-3.5 overflow-y-auto p-4 sm:p-5">
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   <button
                     type="button"
                     onClick={() => {
@@ -888,7 +888,7 @@ const ManageBranchModeratorsModal = ({
 
                 {editCategoryMode === "SPECIFIC" && (
                   <div className="space-y-3 border-t border-gray-200/80 pt-2">
-                    <div className="flex items-center justify-between gap-2 text-[11px]">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
                       <span className="font-medium text-gray-500">
                         ক্যাটাগরি বাছাই করুন ({editSelectedCategoryIds.length}{" "}
                         সিলেক্টেড):

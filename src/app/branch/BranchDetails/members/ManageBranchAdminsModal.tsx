@@ -124,16 +124,16 @@ const ManageBranchAdminsModal = ({
       {/* Modal Dialog */}
       <div className="relative z-10 flex max-h-[90vh] w-full max-w-lg flex-col rounded-2xl bg-white shadow-2xl">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-gray-200/80 px-5 py-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600 shadow-2xs">
+        <div className="flex items-center justify-between gap-2 border-b border-gray-200/80 px-4 py-3 sm:px-5 sm:py-4">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 shadow-2xs">
               <FaUserShield className="h-5 w-5" />
             </div>
-            <div>
-              <h2 className="text-base font-bold text-gray-900 sm:text-lg">
+            <div className="min-w-0">
+              <h2 className="truncate text-base font-bold text-gray-900 sm:text-lg">
                 Manage Branch Admins
               </h2>
-              <p className="text-xs text-gray-500">
+              <p className="truncate text-xs text-gray-500">
                 {branchName} • {admins.length} Assigned
               </p>
             </div>
@@ -142,7 +142,7 @@ const ManageBranchAdminsModal = ({
             type="button"
             onClick={onClose}
             disabled={isAdding || isRemoving}
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 disabled:opacity-50"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 disabled:opacity-50"
             aria-label="Close"
           >
             <FaTimes className="h-4 w-4" />
@@ -154,26 +154,26 @@ const ManageBranchAdminsModal = ({
           <button
             type="button"
             onClick={() => setActiveTab("list")}
-            className={`flex flex-1 items-center justify-center gap-2 rounded-xl py-2 text-xs font-bold transition-all ${
+            className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-[11px] font-bold transition-all sm:gap-2 sm:text-xs ${
               activeTab === "list"
                 ? "bg-white text-blue-600 shadow-xs"
                 : "text-gray-600 hover:text-gray-900"
             }`}
           >
-            <FaListUl className="h-3.5 w-3.5" />
-            <span>Current Admins ({admins.length})</span>
+            <FaListUl className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">Current Admins ({admins.length})</span>
           </button>
           <button
             type="button"
             onClick={() => setActiveTab("add")}
-            className={`flex flex-1 items-center justify-center gap-2 rounded-xl py-2 text-xs font-bold transition-all ${
+            className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-[11px] font-bold transition-all sm:gap-2 sm:text-xs ${
               activeTab === "add"
                 ? "bg-white text-blue-600 shadow-xs"
                 : "text-gray-600 hover:text-gray-900"
             }`}
           >
-            <FaUserPlus className="h-3.5 w-3.5" />
-            <span>Add Admin</span>
+            <FaUserPlus className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">Add Admin</span>
           </button>
         </div>
 

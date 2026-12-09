@@ -21,9 +21,9 @@ const BranchCard = ({ branch }: Props) => {
         />
       </Link>
 
-      <div className="absolute top-0 right-0 left-0 bg-black/80 p-3 text-white">
+      <div className="absolute top-0 right-0 left-0 bg-black/80 p-2.5 text-white sm:p-3">
         <Link to={`/branch/branches/${branch.id}`} className="block">
-          <p className="truncate text-2xl font-bold text-white">
+          <p className="truncate text-lg font-bold text-white sm:text-xl">
             {branch.name}
           </p>
         </Link>

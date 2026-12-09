@@ -257,14 +257,14 @@ const FinanceTransactions = ({ scope = "MAIN" }: FinanceTransactionsProps) => {
             <table className="w-full border-collapse text-left text-xs sm:text-sm">
               <thead className="border-b border-gray-300 bg-gray-50/80 text-[11px] font-bold tracking-wider text-gray-500 uppercase sm:text-xs">
                 <tr>
-                  <th className="px-3 py-3 whitespace-nowrap sm:px-5">Date</th>
-                  <th className="max-w-[145px] px-2.5 py-3 whitespace-nowrap sm:max-w-xs sm:px-5 md:max-w-none">
+                  <th className="px-2.5 py-3 whitespace-nowrap sm:px-5">Date</th>
+                  <th className="max-w-36 px-2.5 py-3 whitespace-nowrap sm:max-w-xs sm:px-5 md:max-w-none">
                     Category
                   </th>
                   <th className="hidden px-3 py-3 whitespace-nowrap sm:table-cell sm:px-5">
                     Recorded By
                   </th>
-                  <th className="px-3 py-3 text-right whitespace-nowrap sm:px-5">
+                  <th className="px-2.5 py-3 text-right whitespace-nowrap sm:px-5">
                     Amount
                   </th>
                   <th className="hidden w-px px-1.5 py-3 text-center whitespace-nowrap sm:table-cell sm:px-5">
@@ -306,7 +306,7 @@ const FinanceTransactions = ({ scope = "MAIN" }: FinanceTransactionsProps) => {
                         } ${isExpanded && canExpand ? "bg-blue-50/30" : ""}`}
                       >
                         {/* Date */}
-                        <td className="border-b border-gray-200/80 px-3 py-3.5 whitespace-nowrap sm:px-5">
+                        <td className="border-b border-gray-200/80 px-2.5 py-3.5 whitespace-nowrap sm:px-5">
                           <span className="block font-medium text-gray-700">
                             {formatDate(entry.date)}
                           </span>
@@ -324,10 +324,10 @@ const FinanceTransactions = ({ scope = "MAIN" }: FinanceTransactionsProps) => {
                         </td>
 
                         {/* Category & Status */}
-                        <td className="max-w-[145px] border-b border-gray-200/80 px-2.5 py-3.5 sm:max-w-xs sm:px-5 md:max-w-sm lg:max-w-none">
+                        <td className="max-w-36 border-b border-gray-200/80 px-2.5 py-3.5 sm:max-w-xs sm:px-5 md:max-w-sm lg:max-w-none">
                           <div className="flex flex-wrap items-center gap-1.5">
                             <span
-                              className="block max-w-[138px] truncate font-semibold text-gray-900 sm:max-w-xs md:max-w-sm lg:max-w-none"
+                              className="block max-w-34 truncate font-semibold text-gray-900 sm:max-w-xs md:max-w-sm lg:max-w-none"
                               title={entry.category?.name}
                             >
                               {entry.category?.name}
@@ -374,7 +374,7 @@ const FinanceTransactions = ({ scope = "MAIN" }: FinanceTransactionsProps) => {
 
                         {/* Amount */}
                         <td
-                          className={`border-b border-gray-200/80 px-3 py-3.5 text-right font-bold whitespace-nowrap sm:px-5 ${
+                          className={`border-b border-gray-200/80 px-2.5 py-3.5 text-right font-bold whitespace-nowrap sm:px-5 ${
                             entry.type === "INCOME"
                               ? "text-green-600"
                               : "text-red-600"
@@ -531,7 +531,7 @@ const FinanceTransactions = ({ scope = "MAIN" }: FinanceTransactionsProps) => {
                     টি এন্ট্রি)
                   </p>
                 </div>
-                <div>
+                <div className="max-w-full overflow-x-auto">
                   <nav className="isolate inline-flex -space-x-px rounded-md shadow-xs">
                     <button
                       onClick={() => setPage((p) => Math.max(1, p - 1))}

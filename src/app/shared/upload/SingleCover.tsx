@@ -67,15 +67,15 @@ const SingleCover = ({
   };
 
   return (
-    <div className="space-y-5 rounded-lg bg-white p-5 shadow-md">
-      <h2 className="text-lg font-semibold text-gray-900">
+    <div className="space-y-4 rounded-xl bg-white p-4 shadow-md sm:space-y-5 sm:p-5">
+      <h2 className="text-base font-semibold text-gray-900 sm:text-lg">
         <FaImage className="mr-2 inline text-purple-600" />
         {title}
       </h2>
 
       <div className="flex flex-col gap-4">
         <div className="relative">
-          <div className="h-48 w-full overflow-hidden rounded-lg bg-gray-100">
+          <div className="h-36 w-full overflow-hidden rounded-lg bg-gray-100 sm:h-48">
             <CoverImage
               src={preview || src}
               name={name}
@@ -118,7 +118,7 @@ const SingleCover = ({
             </p>
           </>
         ) : (
-          <div className="flex gap-3">
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:gap-3">
             <button
               type="button"
               onClick={handleSubmit}

@@ -32,12 +32,12 @@ const BranchFinanceTab = ({ scope = "MAIN" }: BranchFinanceTabProps) => {
       {/* Header & Sub-tabs */}
       <div className="rounded-xl border border-gray-100 bg-white shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 p-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-50">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-50">
               <FaWallet className="h-5 w-5 text-blue-600" />
             </div>
-            <div>
-              <h1 className="text-lg font-bold text-gray-950">
+            <div className="min-w-0">
+              <h1 className="truncate text-base font-bold text-gray-950 sm:text-lg">
                 {isLibraryScope ? "লাইব্রেরি ফিন্যান্স" : "Branch Finance"}
               </h1>
               <p className="text-xs font-medium text-gray-500">
@@ -65,7 +65,7 @@ const BranchFinanceTab = ({ scope = "MAIN" }: BranchFinanceTabProps) => {
         {/* Sub-navigation */}
         <div className="hide-scrollbar overflow-x-auto px-2 pt-2 sm:px-4">
           <nav
-            className="flex w-fit min-w-full items-center justify-center gap-2 sm:gap-6 md:gap-8"
+            className="flex w-fit min-w-full items-center justify-start gap-1.5 sm:justify-center sm:gap-6 md:gap-8"
             aria-label="Finance Sub-tabs"
           >
             {(
@@ -80,7 +80,7 @@ const BranchFinanceTab = ({ scope = "MAIN" }: BranchFinanceTabProps) => {
                 key={tab.path}
                 to={`${baseFinanceUrl}/${tab.path}`}
                 className={({ isActive }) =>
-                  `shrink-0 border-b-2 px-3 py-2.5 text-xs font-semibold whitespace-nowrap transition-colors sm:px-5 sm:text-sm ${
+                  `shrink-0 border-b-2 px-2.5 py-2.5 text-xs font-semibold whitespace-nowrap transition-colors sm:px-5 sm:text-sm ${
                     isActive
                       ? "border-blue-600 text-blue-600"
                       : "border-transparent text-gray-500 hover:border-gray-200 hover:text-gray-700"

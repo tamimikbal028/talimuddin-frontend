@@ -40,27 +40,27 @@ const MobileTopNavbar = () => {
 
   return (
     <div className="sticky top-0 z-40 md:hidden">
-      <header className="flex h-14 w-full items-center justify-between border-b border-gray-200/80 bg-white/95 px-3 shadow-xs backdrop-blur-md">
+      <header className="flex h-14 w-full items-center justify-between gap-2 border-b border-gray-200/80 bg-white/95 px-2.5 shadow-xs backdrop-blur-md sm:px-3">
         {/* Left: Brand */}
         <NavLink
           to="/"
-          className="flex items-center gap-2 transition-transform active:scale-95"
+          className="flex min-w-0 items-center gap-2 transition-transform active:scale-95"
         >
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-linear-to-br from-blue-600 to-indigo-700 text-xs font-black text-white shadow-xs">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-linear-to-br from-blue-600 to-indigo-700 text-xs font-black text-white shadow-xs">
             TR
           </div>
-          <div className="flex flex-col">
-            <span className="text-sm leading-tight font-bold tracking-tight text-gray-900">
+          <div className="flex min-w-0 flex-col">
+            <span className="truncate text-sm leading-tight font-bold tracking-tight text-gray-900">
               Talimuddin
             </span>
-            <span className="text-[10px] leading-none font-medium text-gray-500">
+            <span className="truncate text-[10px] leading-none font-medium text-gray-500">
               Management
             </span>
           </div>
         </NavLink>
 
         {/* Right: Quick Navigation Options & Logout / Sign In */}
-        <div className="flex items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-1.5">
           <nav className="flex items-center gap-1">
             {displayNavItems.map(({ to, icon: Icon, label }) => {
               const isActive =

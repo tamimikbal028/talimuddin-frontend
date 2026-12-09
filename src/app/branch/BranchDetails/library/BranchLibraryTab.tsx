@@ -69,7 +69,7 @@ const BookCard = ({ book, onIssue, onEdit, onDelete }: BookCardProps) => {
 
           <div className="flex shrink-0 items-center gap-1.5">
             {book.category && (
-              <span className="rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700">
+              <span className="max-w-28 truncate rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 sm:max-w-44">
                 {book.category}
               </span>
             )}
@@ -414,11 +414,11 @@ const BranchLibraryTab = () => {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
             <button
               type="button"
               onClick={() => setIssueModalBook(null)}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-700 transition-colors hover:bg-emerald-100"
+              className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-700 transition-colors hover:bg-emerald-100 sm:flex-initial"
             >
               <FaBookOpen className="h-3.5 w-3.5" />
               <span>বই ইস্যু করুন</span>
@@ -426,7 +426,7 @@ const BranchLibraryTab = () => {
             <button
               type="button"
               onClick={openAddModal}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-blue-700"
+              className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-blue-700 sm:flex-initial"
             >
               <FaPlus className="h-3.5 w-3.5" />
               <span>নতুন বই যোগ করুন</span>
@@ -436,7 +436,7 @@ const BranchLibraryTab = () => {
 
         {/* Summary Strip */}
         {summary && (
-          <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
+          <div className="mt-4 grid grid-cols-1 gap-2.5 min-[360px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
             <div className="rounded-xl border border-gray-200/80 bg-gray-50/70 px-3 py-2">
               <p className="text-[11px] font-semibold text-gray-500">মোট কপি</p>
               <p className="mt-0.5 text-sm font-bold text-gray-900">
@@ -467,7 +467,7 @@ const BranchLibraryTab = () => {
                 {toBanglaDigits(summary.overdueIssuesCount)} টি
               </p>
             </div>
-            <div className="col-span-2 rounded-xl border border-amber-200/80 bg-amber-50/50 px-3 py-2 sm:col-span-1">
+            <div className="col-span-1 rounded-xl border border-amber-200/80 bg-amber-50/50 px-3 py-2 min-[360px]:col-span-2 sm:col-span-1">
               <p className="text-[11px] font-semibold text-amber-800">
                 হারানো কপি
               </p>
@@ -479,45 +479,45 @@ const BranchLibraryTab = () => {
         )}
 
         {/* Sub-tabs */}
-        <div className="mt-4 flex items-center gap-1.5 border-t border-gray-100 pt-3">
+        <div className="hide-scrollbar mt-4 flex items-center gap-1.5 overflow-x-auto border-t border-gray-100 pt-3">
           <NavLink
             to={`${baseLibraryUrl}/books`}
             className={({ isActive }) =>
-              `flex flex-1 items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-bold transition-all sm:px-4 sm:text-sm ${
+              `flex flex-1 items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-bold whitespace-nowrap transition-all sm:gap-2 sm:px-4 sm:text-sm ${
                 isActive
                   ? "bg-blue-50 text-blue-700 ring-1 ring-blue-200"
                   : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
               }`
             }
           >
-            <FaBook className="h-3.5 w-3.5" />
+            <FaBook className="h-3.5 w-3.5 shrink-0" />
             <span>বইয়ের তালিকা</span>
           </NavLink>
           <NavLink
             to={`${baseLibraryUrl}/issues`}
             className={({ isActive }) =>
-              `flex flex-1 items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-bold transition-all sm:px-4 sm:text-sm ${
+              `flex flex-1 items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-bold whitespace-nowrap transition-all sm:gap-2 sm:px-4 sm:text-sm ${
                 isActive
                   ? "bg-blue-50 text-blue-700 ring-1 ring-blue-200"
                   : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
               }`
             }
           >
-            <FaClipboardList className="h-3.5 w-3.5" />
+            <FaClipboardList className="h-3.5 w-3.5 shrink-0" />
             <span>ইস্যু ও ফেরত</span>
           </NavLink>
           <NavLink
             to={`${baseLibraryUrl}/finances`}
             end={false}
             className={({ isActive }) =>
-              `flex flex-1 items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-bold transition-all sm:px-4 sm:text-sm ${
+              `flex flex-1 items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-bold whitespace-nowrap transition-all sm:gap-2 sm:px-4 sm:text-sm ${
                 isActive
                   ? "bg-blue-50 text-blue-700 ring-1 ring-blue-200"
                   : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
               }`
             }
           >
-            <FaWallet className="h-3.5 w-3.5" />
+            <FaWallet className="h-3.5 w-3.5 shrink-0" />
             <span>ফিন্যান্স</span>
           </NavLink>
         </div>
@@ -709,14 +709,14 @@ const BranchLibraryTab = () => {
       {/* Add / Edit Book Modal */}
       {isModalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 backdrop-blur-xs sm:p-4"
           onClick={closeModal}
         >
           <div
             className="flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4">
+            <div className="flex items-center justify-between border-b border-gray-100 px-4 py-3 sm:px-5 sm:py-4">
               <h2 className="text-base font-bold text-gray-900">
                 {editingBook ? "বইয়ের তথ্য এডিট করুন" : "নতুন বই যোগ করুন"}
               </h2>
@@ -731,7 +731,7 @@ const BranchLibraryTab = () => {
 
             <form
               onSubmit={handleSubmit}
-              className="flex-1 space-y-3.5 overflow-y-auto p-5"
+              className="flex-1 space-y-3.5 overflow-y-auto p-4 sm:p-5"
             >
               <div>
                 <label className="mb-1 block text-xs font-bold text-gray-700">
@@ -842,13 +842,13 @@ const BranchLibraryTab = () => {
                       value={newAuthorName}
                       onChange={(e) => setNewAuthorName(e.target.value)}
                       placeholder="নতুন লেখকের নাম লিখুন..."
-                      className="flex-1 rounded-xl border border-blue-300 px-3.5 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none"
+                      className="min-w-0 flex-1 rounded-xl border border-blue-300 px-3.5 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none"
                     />
                     <button
                       type="button"
                       onClick={handleCreateAuthor}
                       disabled={isCreatingAuthor || !newAuthorName.trim()}
-                      className="cursor-pointer rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+                      className="shrink-0 cursor-pointer rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
                     >
                       {isCreatingAuthor ? "তৈরি হচ্ছে..." : "যোগ"}
                     </button>
@@ -905,13 +905,13 @@ const BranchLibraryTab = () => {
                       value={newCategoryName}
                       onChange={(e) => setNewCategoryName(e.target.value)}
                       placeholder="নতুন ক্যাটাগরির নাম লিখুন..."
-                      className="flex-1 rounded-xl border border-blue-300 px-3.5 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none"
+                      className="min-w-0 flex-1 rounded-xl border border-blue-300 px-3.5 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none"
                     />
                     <button
                       type="button"
                       onClick={handleCreateCategory}
                       disabled={isCreatingCategory || !newCategoryName.trim()}
-                      className="cursor-pointer rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+                      className="shrink-0 cursor-pointer rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
                     >
                       {isCreatingCategory ? "তৈরি হচ্ছে..." : "যোগ"}
                     </button>

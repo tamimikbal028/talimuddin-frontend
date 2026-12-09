@@ -115,7 +115,7 @@ const AddEditMemberModal = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
       {/* Backdrop */}
       <div
         className="fixed inset-0 bg-black/50 backdrop-blur-xs transition-opacity"
@@ -125,10 +125,10 @@ const AddEditMemberModal = ({
       {/* Modal Card */}
       <div className="relative z-10 flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl transition-all">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-gray-100 bg-gray-50/75 px-6 py-4">
-          <div className="flex items-center gap-2.5">
+        <div className="flex items-center justify-between gap-2 border-b border-gray-100 bg-gray-50/75 px-4 py-3 sm:px-6 sm:py-4">
+          <div className="flex min-w-0 items-center gap-2.5">
             <div
-              className={`flex h-9 w-9 items-center justify-center rounded-lg ${
+              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
                 isEdit
                   ? "bg-amber-100 text-amber-700"
                   : "bg-blue-100 text-blue-700"
@@ -140,11 +140,11 @@ const AddEditMemberModal = ({
                 <FaUserPlus className="h-4.5 w-4.5" />
               )}
             </div>
-            <div>
-              <h3 className="text-base font-semibold text-gray-800">
+            <div className="min-w-0">
+              <h3 className="truncate text-base font-semibold text-gray-800">
                 {isEdit ? "Edit Student Details" : "Add Branch Student"}
               </h3>
-              <p className="text-xs text-gray-500">
+              <p className="truncate text-xs text-gray-500">
                 {isEdit
                   ? "Update student profile information"
                   : "Manually add a new student to this branch"}
@@ -153,17 +153,17 @@ const AddEditMemberModal = ({
           </div>
           <button
             onClick={onClose}
-            className="rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+            className="shrink-0 rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
           >
             <IoClose className="h-5 w-5" />
           </button>
         </div>
 
         {/* Form Body */}
-        <form onSubmit={handleSubmit} className="space-y-4 overflow-y-auto p-6">
-          <div className="grid grid-cols-3 gap-3">
+        <form onSubmit={handleSubmit} className="space-y-4 overflow-y-auto p-4 sm:p-6">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             {/* Serial No Field (Optional Number) */}
-            <div className="col-span-1">
+            <div className="sm:col-span-1">
               <label className="mb-1 block text-xs font-semibold text-gray-700">
                 Serial No{" "}
                 <span className="text-xs font-normal text-gray-400">(opt)</span>
@@ -186,7 +186,7 @@ const AddEditMemberModal = ({
             </div>
 
             {/* Name Field (Required) */}
-            <div className="col-span-2">
+            <div className="sm:col-span-2">
               <label className="mb-1 block text-xs font-semibold text-gray-700">
                 Full Name <span className="text-red-500">*</span>
               </label>
@@ -236,7 +236,7 @@ const AddEditMemberModal = ({
             )}
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {/* Blood Group Field (Optional) */}
             <div>
               <label className="mb-1 block text-xs font-semibold text-gray-700">

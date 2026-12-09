@@ -35,7 +35,7 @@ const TransactionFilters = ({
 }: TransactionFiltersProps) => {
   return (
     <div className="rounded-xl border border-gray-100 bg-white p-3 shadow-xs sm:p-4">
-      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
+      <div className="grid grid-cols-1 gap-2.5 min-[360px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-6">
         {/* Type Filter */}
         <div>
           <label className="mb-1 block text-[10px] font-bold tracking-wider text-gray-400 uppercase">
@@ -130,7 +130,7 @@ const TransactionFilters = ({
         </div>
 
         {/* Clear Filters */}
-        <div className="col-span-2 flex items-end sm:col-span-1">
+        <div className="flex items-end">
           <button
             onClick={onClearFilters}
             className="w-full cursor-pointer rounded-lg border border-gray-200 bg-gray-50 px-3 py-1.5 text-xs font-semibold text-gray-600 hover:bg-gray-100"

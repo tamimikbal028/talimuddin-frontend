@@ -44,7 +44,7 @@ const App = () => {
   return (
     <div className="flex h-dvh w-full overflow-hidden bg-gray-50/50">
       {/* Desktop Left Sidebar */}
-      <div className="hidden border-r border-gray-200/80 bg-white md:flex md:w-64 md:shrink-0 md:flex-col">
+      <div className="hidden border-r border-gray-200/80 bg-white md:flex md:w-56 md:shrink-0 md:flex-col lg:w-64">
         <Sidebar />
       </div>
 
@@ -54,7 +54,7 @@ const App = () => {
         <MobileTopNavbar />
 
         {/* Scrollable Content Area */}
-        <main className="flex-1 overflow-y-auto px-3 py-3 sm:px-6 sm:py-5">
+        <main className="flex-1 overflow-x-hidden overflow-y-auto px-3 py-3 sm:px-6 sm:py-5">
           <div className="mx-auto w-full max-w-5xl space-y-4 sm:space-y-6">
             <MainContent />
           </div>

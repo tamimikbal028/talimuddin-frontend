@@ -198,12 +198,12 @@ const NoticePage = () => {
     <div className="space-y-5">
       {/* Page Header */}
       <div className="flex flex-col gap-3 rounded-2xl border border-gray-200/80 bg-white p-4 shadow-2xs sm:flex-row sm:items-center sm:justify-between sm:p-6">
-        <div className="flex items-center gap-3.5">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-linear-to-br from-blue-600 to-indigo-700 text-white shadow-md shadow-blue-500/20">
+        <div className="flex min-w-0 items-center gap-3 sm:gap-3.5">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-blue-600 to-indigo-700 text-white shadow-md shadow-blue-500/20 sm:h-12 sm:w-12">
             <FaBullhorn className="h-5 w-5" />
           </div>
-          <div>
-            <h1 className="text-xl font-bold tracking-tight text-gray-900">
+          <div className="min-w-0">
+            <h1 className="truncate text-lg font-bold tracking-tight text-gray-900 sm:text-xl">
               নোটিশ বোর্ড (Notice Board)
             </h1>
             <p className="text-xs text-gray-500">

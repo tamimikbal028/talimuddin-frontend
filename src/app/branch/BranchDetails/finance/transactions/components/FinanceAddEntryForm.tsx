@@ -435,13 +435,13 @@ const FinanceAddEntryForm = ({
                       value={newCatName}
                       onChange={(e) => setNewCatName(e.target.value)}
                       placeholder="New Category Name"
-                      className="flex-1 rounded-lg border border-gray-300 px-3 py-1.5 text-xs focus:ring-1 focus:ring-blue-500 focus:outline-none sm:text-sm"
+                      className="min-w-0 flex-1 rounded-lg border border-gray-300 px-3 py-1.5 text-xs focus:ring-1 focus:ring-blue-500 focus:outline-none sm:text-sm"
                     />
                     <button
                       type="button"
                       onClick={handleCreateCustomCategory}
                       disabled={isCreatingCat}
-                      className="flex h-9 w-9 items-center justify-center rounded-lg border border-green-200 bg-green-50 text-green-700 hover:bg-green-100"
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-green-200 bg-green-50 text-green-700 hover:bg-green-100"
                       title="Save Category"
                     >
                       <FaCheck className="h-3.5 w-3.5" />
@@ -452,7 +452,7 @@ const FinanceAddEntryForm = ({
                         setIsAddingCustomCat(false);
                         setNewCatName("");
                       }}
-                      className="flex h-9 w-9 items-center justify-center rounded-lg border border-red-200 bg-red-50 text-red-700 hover:bg-red-100"
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-red-200 bg-red-50 text-red-700 hover:bg-red-100"
                       title="Cancel"
                     >
                       <FaTimes className="h-3.5 w-3.5" />
@@ -528,7 +528,7 @@ const FinanceAddEntryForm = ({
 
               {/* Payment Status: PAID / PARTIAL / DUE */}
               <div className="rounded-xl border border-gray-200 bg-gray-50/70 p-3.5 sm:col-span-2">
-                <div className="mb-2 flex items-center justify-between">
+                <div className="mb-2 flex flex-wrap items-center justify-between gap-1">
                   <label className="text-xs font-bold text-gray-700">
                     পরিশোধের অবস্থা (Payment Status)
                   </label>
@@ -542,7 +542,7 @@ const FinanceAddEntryForm = ({
                         : "বাকি (আমাকে দিতে হবে)"}
                   </span>
                 </div>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                   {[
                     {
                       value: "PAID",
@@ -610,7 +610,7 @@ const FinanceAddEntryForm = ({
 
                 {/* If PARTIAL, show Paid Amount input & calculated Due */}
                 {selectedPaymentStatus === "PARTIAL" && (
-                  <div className="mt-3 grid grid-cols-2 gap-3 border-t border-gray-200/70 pt-3">
+                  <div className="mt-3 grid grid-cols-1 gap-3 border-t border-gray-200/70 pt-3 sm:grid-cols-2">
                     <div>
                       <label className="mb-1 block text-xs font-semibold text-gray-700">
                         {selectedType === "INCOME"
@@ -890,9 +890,9 @@ const FinanceAddEntryForm = ({
 
               {fields.length > 0 ? (
                 <div className="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-xs">
-                  <div className="flex items-center gap-2 border-b border-gray-100 bg-gray-50/80 px-3 py-2 text-[10px] font-bold tracking-wider text-gray-500 uppercase">
+                  <div className="flex items-center gap-2 border-b border-gray-100 bg-gray-50/80 px-2.5 py-2 text-[10px] font-bold tracking-wider text-gray-500 uppercase sm:px-3">
                     <div className="min-w-0 flex-1">Item Name</div>
-                    <div className="w-24 shrink-0 text-right sm:w-32">
+                    <div className="w-20 shrink-0 text-right sm:w-32">
                       Amount
                     </div>
                     <div className="w-7 shrink-0"></div>
@@ -901,7 +901,7 @@ const FinanceAddEntryForm = ({
                     {fields.map((field, index) => (
                       <div
                         key={field.id}
-                        className="flex items-center gap-2 px-3 py-2 transition-colors hover:bg-gray-50/40"
+                        className="flex items-center gap-2 px-2.5 py-2 transition-colors hover:bg-gray-50/40 sm:px-3"
                       >
                         <div className="min-w-0 flex-1">
                           <input
@@ -916,7 +916,7 @@ const FinanceAddEntryForm = ({
                             </p>
                           )}
                         </div>
-                        <div className="w-24 shrink-0 sm:w-32">
+                        <div className="w-20 shrink-0 sm:w-32">
                           <input
                             type="number"
                             step="any"

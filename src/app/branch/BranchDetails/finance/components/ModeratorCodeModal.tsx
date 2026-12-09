@@ -95,16 +95,16 @@ const ModeratorCodeModal = ({
       {/* Modal Dialog Card */}
       <div className="animate-in fade-in zoom-in-95 relative z-10 flex max-h-[90vh] w-full max-w-md flex-col overflow-hidden rounded-2xl bg-white shadow-2xl transition-all duration-200">
         {/* Header */}
-        <div className="relative flex items-center justify-between border-b border-gray-100 bg-linear-to-r from-blue-50/80 via-white to-indigo-50/80 px-5 py-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white shadow-xs">
+        <div className="relative flex items-center justify-between gap-2 border-b border-gray-100 bg-linear-to-r from-blue-50/80 via-white to-indigo-50/80 px-4 py-3 sm:px-5 sm:py-4">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white shadow-xs">
               <FaShieldAlt className="h-5 w-5" />
             </div>
-            <div>
-              <h2 className="text-base font-bold text-gray-900 sm:text-lg">
+            <div className="min-w-0">
+              <h2 className="truncate text-base font-bold text-gray-900 sm:text-lg">
                 মডারেটর সিকিউরিটি কোড
               </h2>
-              <p className="text-xs font-medium text-gray-500">
+              <p className="truncate text-xs font-medium text-gray-500">
                 এন্ট্রি এডিট ও ডিলিট অ্যাকশন ভেরিফিকেশন
               </p>
             </div>
@@ -112,14 +112,14 @@ const ModeratorCodeModal = ({
           <button
             type="button"
             onClick={onClose}
-            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600"
+            className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600"
           >
             <IoClose className="h-5 w-5" />
           </button>
         </div>
 
         {/* Modal Body */}
-        <div className="space-y-4 overflow-y-auto p-5 text-sm text-gray-700">
+        <div className="space-y-4 overflow-y-auto p-4 text-sm text-gray-700 sm:p-5">
           {/* Info Notice Banner */}
           <div className="flex items-start gap-2.5 rounded-xl border border-blue-100 bg-blue-50/60 p-3 text-xs leading-relaxed text-blue-900">
             <div>
@@ -154,7 +154,7 @@ const ModeratorCodeModal = ({
               </button>
             </div>
 
-            <div className="mt-2.5 flex items-center justify-between gap-3 rounded-lg border border-gray-200 bg-white px-4 py-2.5">
+            <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2.5 sm:px-4">
               <div className="flex items-center gap-2.5">
                 <FaKey className="h-4 w-4 text-amber-500" />
                 {isLoading ? (

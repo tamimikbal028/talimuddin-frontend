@@ -474,7 +474,7 @@ const StudentReportModal = ({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4">
+        <div className="flex items-center justify-between border-b border-gray-100 px-4 py-3 sm:px-5 sm:py-4">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-base font-bold text-gray-900 sm:text-lg">
@@ -511,7 +511,7 @@ const StudentReportModal = ({
         {/* Form */}
         <form
           onSubmit={handleSubmit}
-          className="flex-1 space-y-4 overflow-y-auto px-5 py-4"
+          className="flex-1 space-y-4 overflow-y-auto px-4 py-3.5 sm:px-5 sm:py-4"
         >
           {/* Month & Year */}
           <div className="grid grid-cols-2 gap-3">

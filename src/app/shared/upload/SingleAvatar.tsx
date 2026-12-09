@@ -67,15 +67,15 @@ const SingleAvatar = ({
   };
 
   return (
-    <div className="rounded-lg bg-white p-6 shadow-md">
-      <h2 className="mb-4 text-lg font-semibold text-gray-900">
+    <div className="rounded-xl bg-white p-4 shadow-md sm:p-6">
+      <h2 className="mb-4 text-base font-semibold text-gray-900 sm:text-lg">
         <FaCamera className="mr-2 inline text-blue-600" />
         {title}
       </h2>
 
       <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-start">
         <div className="relative">
-          <div className="h-40 w-40 overflow-hidden rounded-full border-4 border-gray-200 bg-gray-100">
+          <div className="h-32 w-32 overflow-hidden rounded-full border-4 border-gray-200 bg-gray-100 sm:h-40 sm:w-40">
             <AvatarImage
               src={preview || src}
               name={name}
@@ -90,7 +90,7 @@ const SingleAvatar = ({
           )}
         </div>
 
-        <div className="flex flex-1 flex-col gap-3">
+        <div className="flex w-full flex-1 flex-col gap-3">
           <input
             ref={inputRef}
             type="file"
@@ -112,7 +112,7 @@ const SingleAvatar = ({
               </span>
             </button>
           ) : (
-            <div className="flex gap-3">
+            <div className="flex flex-col gap-2.5 sm:flex-row sm:gap-3">
               <button
                 type="button"
                 onClick={handleSubmit}
