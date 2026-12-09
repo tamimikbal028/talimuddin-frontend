@@ -159,14 +159,16 @@ const StudentReportTab = ({ branchId, student }: StudentReportTabProps) => {
                         কায়দা / কুরআন
                       </p>
                       <p className="mt-0.5 font-semibold text-gray-800">
-                        {item.qaida_quran || "-"}
+                        {item.qaida_quran_level?.name ||
+                          item.qaida_quran ||
+                          "-"}
                       </p>
                     </div>
 
                     <div className="rounded-lg border border-gray-200/70 bg-white p-2.5">
                       <p className="text-[11px] font-bold text-gray-400">দুআ</p>
                       <p className="mt-0.5 font-semibold text-gray-800">
-                        {item.dua || "-"}
+                        {item.dua_level?.name || item.dua || "-"}
                       </p>
                     </div>
 

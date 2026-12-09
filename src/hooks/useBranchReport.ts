@@ -4,11 +4,95 @@ import branchReportServices from "@/services/branchReport.service";
 import { REPORT_KEYS } from "@/constants/queryKeys";
 import { handleMutationError } from "@/utils/errorHandler";
 import type {
+  CreateBranchReportLevelResponse,
+  DeleteBranchReportLevelResponse,
   DeleteStudentMonthlyReportResponse,
+  GetBranchReportLevelsResponse,
   GetStudentReportHistoryResponse,
   UpsertStudentMonthlyReportPayload,
   UpsertStudentMonthlyReportResponse,
 } from "@/types";
+
+const useQaidaQuranLevels = (branchId: string, enabled = true) => {
+  return useQuery<GetBranchReportLevelsResponse>({
+    queryKey: [REPORT_KEYS.QAIDA_QURAN_LEVELS, branchId],
+    queryFn: () => branchReportServices.getQaidaQuranLevels(branchId),
+    enabled: enabled && !!branchId,
+    staleTime: 1000 * 60 * 5,
+  });
+};
+
+const useCreateQaidaQuranLevel = (branchId: string) => {
+  const queryClient = useQueryClient();
+
+  return useMutation<CreateBranchReportLevelResponse, unknown, string>({
+    mutationFn: (name) =>
+      branchReportServices.createQaidaQuranLevel(branchId, name),
+    onSuccess: (response) => {
+      toast.success(response.message || "কায়দা/কুরআন লেভেল তৈরি করা হয়েছে");
+      queryClient.invalidateQueries({
+        queryKey: [REPORT_KEYS.QAIDA_QURAN_LEVELS, branchId],
+      });
+    },
+    onError: handleMutationError("কায়দা/কুরআন লেভেল তৈরি করতে সমস্যা হয়েছে"),
+  });
+};
+
+const useDeleteQaidaQuranLevel = (branchId: string) => {
+  const queryClient = useQueryClient();
+
+  return useMutation<DeleteBranchReportLevelResponse, unknown, string>({
+    mutationFn: (levelId) =>
+      branchReportServices.deleteQaidaQuranLevel(branchId, levelId),
+    onSuccess: (response) => {
+      toast.success(response.message || "কায়দা/কুরআন লেভেল মুছে ফেলা হয়েছে");
+      queryClient.invalidateQueries({
+        queryKey: [REPORT_KEYS.QAIDA_QURAN_LEVELS, branchId],
+      });
+    },
+    onError: handleMutationError("কায়দা/কুরআন লেভেল মুছে ফেলতে সমস্যা হয়েছে"),
+  });
+};
+
+const useDuaLevels = (branchId: string, enabled = true) => {
+  return useQuery<GetBranchReportLevelsResponse>({
+    queryKey: [REPORT_KEYS.DUA_LEVELS, branchId],
+    queryFn: () => branchReportServices.getDuaLevels(branchId),
+    enabled: enabled && !!branchId,
+    staleTime: 1000 * 60 * 5,
+  });
+};
+
+const useCreateDuaLevel = (branchId: string) => {
+  const queryClient = useQueryClient();
+
+  return useMutation<CreateBranchReportLevelResponse, unknown, string>({
+    mutationFn: (name) => branchReportServices.createDuaLevel(branchId, name),
+    onSuccess: (response) => {
+      toast.success(response.message || "দুআ লেভেল তৈরি করা হয়েছে");
+      queryClient.invalidateQueries({
+        queryKey: [REPORT_KEYS.DUA_LEVELS, branchId],
+      });
+    },
+    onError: handleMutationError("দুআ লেভেল তৈরি করতে সমস্যা হয়েছে"),
+  });
+};
+
+const useDeleteDuaLevel = (branchId: string) => {
+  const queryClient = useQueryClient();
+
+  return useMutation<DeleteBranchReportLevelResponse, unknown, string>({
+    mutationFn: (levelId) =>
+      branchReportServices.deleteDuaLevel(branchId, levelId),
+    onSuccess: (response) => {
+      toast.success(response.message || "দুআ লেভেল মুছে ফেলা হয়েছে");
+      queryClient.invalidateQueries({
+        queryKey: [REPORT_KEYS.DUA_LEVELS, branchId],
+      });
+    },
+    onError: handleMutationError("দুআ লেভেল মুছে ফেলতে সমস্যা হয়েছে"),
+  });
+};
 
 const useStudentReportHistory = (branchId: string, memberId: string) => {
   return useQuery<GetStudentReportHistoryResponse>({
@@ -71,6 +155,12 @@ const useDeleteStudentMonthlyReport = (branchId: string) => {
 };
 
 const branchReportHooks = {
+  useQaidaQuranLevels,
+  useCreateQaidaQuranLevel,
+  useDeleteQaidaQuranLevel,
+  useDuaLevels,
+  useCreateDuaLevel,
+  useDeleteDuaLevel,
   useStudentReportHistory,
   useUpsertStudentMonthlyReport,
   useDeleteStudentMonthlyReport,

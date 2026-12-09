@@ -1,17 +1,17 @@
 import { useEffect, useMemo, useState } from "react";
 import { IoClose } from "react-icons/io5";
-import { FaBookOpen, FaCheck, FaSearch } from "react-icons/fa";
+import { FaBookOpen, FaCheck, FaPlus, FaSearch, FaTrash } from "react-icons/fa";
 import { ALL_SURAHS, QUICK_PARA30_SURAHS } from "@/constants/surahs";
 import {
   BANGLA_MONTHS,
-  DUA_LEVELS,
-  QAIDA_QURAN_LEVELS,
   parseBanglaNumber,
   toBanglaDigits,
 } from "@/constants/reportLevels";
 import branchLibraryHooks from "@/hooks/useBranchLibrary";
 import branchReportHooks from "@/hooks/useBranchReport";
 import useDebouncedValue from "@/hooks/common/useDebouncedValue";
+import confirm from "@/utils/sweetAlert";
+import type { BranchReportLevel } from "@/types";
 
 interface StudentReportModalProps {
   isOpen: boolean;
@@ -37,6 +37,134 @@ const parseSurahList = (raw: string): string[] =>
     .map((item) => item.trim())
     .filter(Boolean);
 
+interface BranchLevelSelectorProps {
+  label: string;
+  placeholder: string;
+  levels: BranchReportLevel[];
+  isLoading: boolean;
+  selectedId: string;
+  fallbackText: string;
+  isCreating: boolean;
+  onSelect: (id: string, name: string) => void;
+  onCreate: (name: string, onCreated: (level: BranchReportLevel) => void) => void;
+  onDelete: (level: BranchReportLevel) => void;
+}
+
+const BranchLevelSelector = ({
+  label,
+  placeholder,
+  levels,
+  isLoading,
+  selectedId,
+  fallbackText,
+  isCreating,
+  onSelect,
+  onCreate,
+  onDelete,
+}: BranchLevelSelectorProps) => {
+  const [isAdding, setIsAdding] = useState(false);
+  const [newName, setNewName] = useState("");
+
+  const selectedLevel = levels.find((lvl) => lvl.id === selectedId) ?? null;
+
+  const handleAdd = () => {
+    const trimmed = newName.trim();
+    if (!trimmed) return;
+    onCreate(trimmed, (created) => {
+      onSelect(created.id, created.name);
+      setNewName("");
+      setIsAdding(false);
+    });
+  };
+
+  return (
+    <div>
+      <div className="mb-1 flex items-center justify-between gap-2">
+        <label className="block text-xs font-bold text-gray-700">{label}</label>
+        <button
+          type="button"
+          onClick={() => {
+            setIsAdding((prev) => !prev);
+            setNewName("");
+          }}
+          className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-semibold text-blue-600 hover:text-blue-700"
+        >
+          <FaPlus className="h-2.5 w-2.5" />
+          <span>{isAdding ? "বাতিল" : "নতুন লেভেল"}</span>
+        </button>
+      </div>
+
+      {isAdding ? (
+        <div className="flex items-center gap-1.5">
+          <input
+            type="text"
+            value={newName}
+            onChange={(e) => setNewName(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                handleAdd();
+              }
+            }}
+            placeholder={placeholder}
+            className="min-w-0 flex-1 rounded-xl border border-blue-300 px-3 py-2 text-xs text-gray-900 focus:border-blue-500 focus:outline-none"
+          />
+          <button
+            type="button"
+            onClick={handleAdd}
+            disabled={isCreating || !newName.trim()}
+            className="shrink-0 cursor-pointer rounded-xl bg-blue-600 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+          >
+            {isCreating ? "..." : "যোগ"}
+          </button>
+        </div>
+      ) : (
+        <div className="flex items-center gap-1.5">
+          <select
+            value={selectedId}
+            onChange={(e) => {
+              const id = e.target.value;
+              const found = levels.find((lvl) => lvl.id === id);
+              onSelect(id, found?.name ?? "");
+            }}
+            disabled={isLoading}
+            className="min-w-0 flex-1 rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs text-gray-800 focus:border-blue-500 focus:outline-none disabled:bg-gray-50"
+          >
+            <option value="">
+              {isLoading
+                ? "লোড হচ্ছে..."
+                : levels.length === 0
+                  ? "কোনো লেভেল নেই — নতুন যোগ করুন"
+                  : "নির্বাচন করুন"}
+            </option>
+            {!selectedId && fallbackText && (
+              <option value="" disabled>
+                {fallbackText}
+              </option>
+            )}
+            {levels.map((lvl) => (
+              <option key={lvl.id} value={lvl.id}>
+                {lvl.name}
+              </option>
+            ))}
+          </select>
+
+          {selectedLevel && (
+            <button
+              type="button"
+              onClick={() => onDelete(selectedLevel)}
+              title="নির্বাচিত লেভেল মুছুন"
+              className="shrink-0 cursor-pointer rounded-xl border border-red-200 bg-white p-2 text-red-500 transition-colors hover:bg-red-50 hover:text-red-600"
+            >
+              <FaTrash className="h-3 w-3" />
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
+
 const StudentReportModal = ({
   isOpen,
   onClose,
@@ -54,7 +182,9 @@ const StudentReportModal = ({
   const [selectedSurahs, setSelectedSurahs] = useState<string[]>([]);
   const [surahSearch, setSurahSearch] = useState<string>("");
   const [isSurahDropdownOpen, setIsSurahDropdownOpen] = useState<boolean>(false);
+  const [qaidaQuranLevelId, setQaidaQuranLevelId] = useState<string>("");
   const [qaidaQuran, setQaidaQuran] = useState<string>("");
+  const [duaLevelId, setDuaLevelId] = useState<string>("");
   const [dua, setDua] = useState<string>("");
   const [selectedBooks, setSelectedBooks] = useState<SelectedBookItem[]>([]);
   const [bookSearch, setBookSearch] = useState<string>("");
@@ -86,6 +216,31 @@ const StudentReportModal = ({
     );
 
   const debouncedBookSearch = useDebouncedValue(bookSearch, 300);
+
+  // Fetch branch-wise Kaida/Quran levels & Dua levels
+  const { data: qaidaLevelsData, isLoading: isQaidaLevelsLoading } =
+    branchReportHooks.useQaidaQuranLevels(branchId, isOpen);
+  const { data: duaLevelsData, isLoading: isDuaLevelsLoading } =
+    branchReportHooks.useDuaLevels(branchId, isOpen);
+
+  const { mutate: createQaidaLevel, isPending: isCreatingQaidaLevel } =
+    branchReportHooks.useCreateQaidaQuranLevel(branchId);
+  const { mutate: deleteQaidaLevel } =
+    branchReportHooks.useDeleteQaidaQuranLevel(branchId);
+
+  const { mutate: createDuaLevel, isPending: isCreatingDuaLevel } =
+    branchReportHooks.useCreateDuaLevel(branchId);
+  const { mutate: deleteDuaLevel } =
+    branchReportHooks.useDeleteDuaLevel(branchId);
+
+  const qaidaLevels = useMemo(
+    () => qaidaLevelsData?.data?.levels ?? [],
+    [qaidaLevelsData]
+  );
+  const duaLevels = useMemo(
+    () => duaLevelsData?.data?.levels ?? [],
+    [duaLevelsData]
+  );
 
   // Fetch branch library books (paginated + searchable) for "বই পাঠ" dropdown
   const {
@@ -127,8 +282,22 @@ const StudentReportModal = ({
           : ""
       );
       setSelectedSurahs(parseSurahList(existingEntry.surah_memorized || ""));
-      setQaidaQuran(existingEntry.qaida_quran || "");
-      setDua(existingEntry.dua || "");
+      const qaidaText =
+        existingEntry.qaida_quran_level?.name || existingEntry.qaida_quran || "";
+      const matchedQaidaId =
+        existingEntry.qaida_quran_level_id ||
+        qaidaLevels.find((l) => l.name === qaidaText)?.id ||
+        "";
+      setQaidaQuranLevelId(matchedQaidaId);
+      setQaidaQuran(qaidaText);
+
+      const duaText = existingEntry.dua_level?.name || existingEntry.dua || "";
+      const matchedDuaId =
+        existingEntry.dua_level_id ||
+        duaLevels.find((l) => l.name === duaText)?.id ||
+        "";
+      setDuaLevelId(matchedDuaId);
+      setDua(duaText);
       if (existingEntry.books && existingEntry.books.length > 0) {
         setSelectedBooks(
           existingEntry.books.map((b) => ({ id: b.id, title: b.title }))
@@ -152,12 +321,14 @@ const StudentReportModal = ({
     } else {
       setAttendance("");
       setSelectedSurahs([]);
+      setQaidaQuranLevelId("");
       setQaidaQuran("");
+      setDuaLevelId("");
       setDua("");
       setSelectedBooks([]);
       setRemarks("");
     }
-  }, [isOpen, existingEntry, year, month, student?.memberId]);
+  }, [isOpen, existingEntry, year, month, student?.memberId, qaidaLevels, duaLevels]);
 
   const { mutate: upsertReport, isPending: isSaving } =
     branchReportHooks.useUpsertStudentMonthlyReport(branchId);
@@ -204,6 +375,39 @@ const StudentReportModal = ({
     );
   };
 
+  const handleDeleteLevel = async (
+    level: BranchReportLevel,
+    type: "qaida" | "dua"
+  ) => {
+    const ok = await confirm({
+      title: "লেভেল মুছে ফেলবেন?",
+      text: `"${level.name}" লেভেলটি এই শাখা থেকে মুছে ফেলা হবে।`,
+      confirmButtonText: "হ্যাঁ, মুছে ফেলুন",
+      icon: "warning",
+    });
+    if (!ok) return;
+
+    if (type === "qaida") {
+      deleteQaidaLevel(level.id, {
+        onSuccess: () => {
+          if (qaidaQuranLevelId === level.id) {
+            setQaidaQuranLevelId("");
+            setQaidaQuran("");
+          }
+        },
+      });
+    } else {
+      deleteDuaLevel(level.id, {
+        onSuccess: () => {
+          if (duaLevelId === level.id) {
+            setDuaLevelId("");
+            setDua("");
+          }
+        },
+      });
+    }
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const bookIds = selectedBooks
@@ -216,8 +420,10 @@ const StudentReportModal = ({
         report_year: year,
         report_month: month,
         attendance: attendance.trim(),
+        qaida_quran_level_id: qaidaQuranLevelId || null,
         qaida_quran: qaidaQuran.trim(),
         surah_memorized: selectedSurahs.join(", "),
+        dua_level_id: duaLevelId || null,
         dua: dua.trim(),
         book_id: bookIds[0] || null,
         book_ids: bookIds,
@@ -469,51 +675,55 @@ const StudentReportModal = ({
             </div>
           </div>
 
-          {/* Predefined Level 1-7 Selectors */}
+          {/* Branch-wise Kaida/Quran & Dua Level Selectors */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
-              <label className="mb-1 block text-xs font-bold text-gray-700">
-                কায়দা / কুরআন
-              </label>
-              <select
-                value={qaidaQuran}
-                onChange={(e) => setQaidaQuran(e.target.value)}
-                className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs text-gray-800 focus:border-blue-500 focus:outline-none"
-              >
-                <option value="">নির্বাচন করুন</option>
-                {qaidaQuran &&
-                  !(QAIDA_QURAN_LEVELS as readonly string[]).includes(
-                    qaidaQuran
-                  ) && <option value={qaidaQuran}>{qaidaQuran}</option>}
-                {QAIDA_QURAN_LEVELS.map((lvl) => (
-                  <option key={lvl} value={lvl}>
-                    {lvl}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <BranchLevelSelector
+              label="কায়দা / কুরআন"
+              placeholder="নতুন কায়দা/কুরআন লেভেল..."
+              levels={qaidaLevels}
+              isLoading={isQaidaLevelsLoading}
+              selectedId={qaidaQuranLevelId}
+              fallbackText={qaidaQuran}
+              isCreating={isCreatingQaidaLevel}
+              onSelect={(id, name) => {
+                setQaidaQuranLevelId(id);
+                setQaidaQuran(name);
+              }}
+              onCreate={(name, onCreated) => {
+                createQaidaLevel(name, {
+                  onSuccess: (res) => {
+                    if (res.data?.level) {
+                      onCreated(res.data.level);
+                    }
+                  },
+                });
+              }}
+              onDelete={(level) => handleDeleteLevel(level, "qaida")}
+            />
 
-            <div>
-              <label className="mb-1 block text-xs font-bold text-gray-700">
-                দুআ
-              </label>
-              <select
-                value={dua}
-                onChange={(e) => setDua(e.target.value)}
-                className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs text-gray-800 focus:border-blue-500 focus:outline-none"
-              >
-                <option value="">নির্বাচন করুন</option>
-                {dua &&
-                  !(DUA_LEVELS as readonly string[]).includes(dua) && (
-                    <option value={dua}>{dua}</option>
-                  )}
-                {DUA_LEVELS.map((lvl) => (
-                  <option key={lvl} value={lvl}>
-                    {lvl}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <BranchLevelSelector
+              label="দুআ"
+              placeholder="নতুন দুআ লেভেল..."
+              levels={duaLevels}
+              isLoading={isDuaLevelsLoading}
+              selectedId={duaLevelId}
+              fallbackText={dua}
+              isCreating={isCreatingDuaLevel}
+              onSelect={(id, name) => {
+                setDuaLevelId(id);
+                setDua(name);
+              }}
+              onCreate={(name, onCreated) => {
+                createDuaLevel(name, {
+                  onSuccess: (res) => {
+                    if (res.data?.level) {
+                      onCreated(res.data.level);
+                    }
+                  },
+                });
+              }}
+              onDelete={(level) => handleDeleteLevel(level, "dua")}
+            />
           </div>
 
           {/* Book Reading (Multi-Select Searchable & Paginated Dropdown from Library DB) */}
