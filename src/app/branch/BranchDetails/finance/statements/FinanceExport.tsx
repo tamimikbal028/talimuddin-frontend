@@ -23,8 +23,8 @@ const FinanceExport = () => {
   const [month, setMonth] = useState<number>(currentMonth);
   const [shouldFetch, setShouldFetch] = useState(true);
 
-  // Years options (last 5 years)
-  const years = Array.from({ length: 5 }, (_, idx) => currentYear - idx);
+  // Years options (next year + current & last 4 years)
+  const years = Array.from({ length: 6 }, (_, idx) => currentYear + 1 - idx);
 
   // Months options
   const months = Array.from({ length: 12 }, (_, idx) => idx + 1);

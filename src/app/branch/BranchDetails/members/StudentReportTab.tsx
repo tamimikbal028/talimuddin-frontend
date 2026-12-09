@@ -1,7 +1,6 @@
 import { useState } from "react";
 import {
   FaClipboardList,
-  FaPlus,
   FaEdit,
   FaTrash,
   FaCalendarAlt,
@@ -74,15 +73,6 @@ const StudentReportTab = ({ branchId, student }: StudentReportTabProps) => {
               {toBanglaDigits(reports.length)} টি
             </span>
           </div>
-
-          <button
-            type="button"
-            onClick={() => setModalPeriod({ isOpen: true })}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-blue-700"
-          >
-            <FaPlus className="h-3 w-3" />
-            <span>রিপোর্ট যোগ করুন</span>
-          </button>
         </div>
 
         {/* Body */}
@@ -96,19 +86,11 @@ const StudentReportTab = ({ branchId, student }: StudentReportTabProps) => {
             রিপোর্ট লোড করতে সমস্যা হয়েছে।
           </div>
         ) : reports.length === 0 ? (
-          <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-gray-200 bg-gray-50/50 py-10 text-center text-gray-400">
+          <div className="flex flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-gray-200 bg-gray-50/50 py-10 text-center text-gray-400">
             <FaClipboardList className="h-7 w-7 text-gray-300" />
             <p className="text-xs font-medium text-gray-500">
               এই শিক্ষার্থীর এখনো কোনো মাসিক রিপোর্ট যোগ করা হয়নি
             </p>
-            <button
-              type="button"
-              onClick={() => setModalPeriod({ isOpen: true })}
-              className="mt-1 inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-100"
-            >
-              <FaPlus className="h-3 w-3" />
-              <span>প্রথম রিপোর্ট যোগ করুন</span>
-            </button>
           </div>
         ) : (
           <div className="space-y-3">
@@ -134,7 +116,8 @@ const StudentReportTab = ({ branchId, student }: StudentReportTabProps) => {
                       </span>
                       {item.attendance && (
                         <span className="rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
-                          উপস্থিতি: {item.attendance}
+                          উপস্থিতি: {toBanglaDigits(item.attendance)}
+                          {item.attendance.includes("দিন") ? "" : " দিন"}
                         </span>
                       )}
                     </div>

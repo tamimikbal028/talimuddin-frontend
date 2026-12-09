@@ -6,6 +6,7 @@ import {
   BANGLA_MONTHS,
   DUA_LEVELS,
   QAIDA_QURAN_LEVELS,
+  parseBanglaNumber,
   toBanglaDigits,
 } from "@/constants/reportLevels";
 import branchLibraryHooks from "@/hooks/useBranchLibrary";
@@ -54,7 +55,7 @@ const StudentReportModal = ({
   const [remarks, setRemarks] = useState<string>("");
 
   const years = useMemo(
-    () => Array.from({ length: 5 }, (_, idx) => currentYear - idx),
+    () => Array.from({ length: 6 }, (_, idx) => currentYear + 1 - idx),
     [currentYear]
   );
 
@@ -93,7 +94,15 @@ const StudentReportModal = ({
   useEffect(() => {
     if (!isOpen) return;
     if (existingEntry) {
-      setAttendance(existingEntry.attendance || "");
+      const cleanedAttendance = (existingEntry.attendance || "").replace(
+        /[^0-9০-৯]/g,
+        ""
+      );
+      setAttendance(
+        cleanedAttendance
+          ? String(parseBanglaNumber(cleanedAttendance, 31))
+          : ""
+      );
       setSelectedSurahs(parseSurahList(existingEntry.surah_memorized || ""));
       setQaidaQuran(existingEntry.qaida_quran || "");
       setDua(existingEntry.dua || "");
@@ -253,18 +262,31 @@ const StudentReportModal = ({
             )}
           </div>
 
-          {/* Attendance */}
+          {/* Attendance (Numeric Only, 0-31) */}
           <div>
             <label className="mb-1 block text-xs font-bold text-gray-700">
-              উপস্থিতি
+              উপস্থিতি (দিন)
             </label>
-            <input
-              type="text"
-              value={attendance}
-              onChange={(e) => setAttendance(e.target.value)}
-              placeholder="যেমন: ১৮ দিন"
-              className="w-full rounded-xl border border-gray-300 px-3.5 py-2 text-sm text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 focus:outline-none"
-            />
+            <div className="relative flex items-center">
+              <input
+                type="text"
+                inputMode="numeric"
+                value={attendance ? toBanglaDigits(attendance) : ""}
+                onChange={(e) => {
+                  const digitsOnly = e.target.value.replace(/[^0-9০-৯]/g, "");
+                  if (!digitsOnly) {
+                    setAttendance("");
+                    return;
+                  }
+                  setAttendance(String(parseBanglaNumber(digitsOnly, 31)));
+                }}
+                placeholder="যেমন: ১৮"
+                className="w-full rounded-xl border border-gray-300 py-2 pr-12 pl-3.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 focus:outline-none"
+              />
+              <span className="pointer-events-none absolute right-3.5 text-xs font-semibold text-gray-500">
+                দিন
+              </span>
+            </div>
           </div>
 
           {/* Memorized Surahs (30th Para Quick Select + Searchable 114 Surahs) */}
