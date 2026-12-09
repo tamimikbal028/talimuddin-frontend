@@ -296,12 +296,7 @@ const ManageBranchAdminsModal = ({
               {/* Users List Box */}
               <div className="space-y-1.5">
                 <label className="block text-xs font-semibold text-gray-700">
-                  Select User{" "}
-                  {selectedUser && (
-                    <span className="font-medium text-blue-600">
-                      (1 selected: {selectedUser.full_name})
-                    </span>
-                  )}
+                  Select User
                 </label>
 
                 <div className="max-h-56 min-h-36 space-y-1.5 overflow-y-auto rounded-xl border border-gray-200 bg-gray-50/50 p-2">
