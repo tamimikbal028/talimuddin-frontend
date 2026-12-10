@@ -122,6 +122,7 @@ const IssueCard = ({
   } = dropdownHooks.useDropdown();
 
   const statusBadges = getIssueStatusBadges(issue);
+  const canDelete = issue.status === "ISSUED";
   const hasFooterActions = issue.status === "ISSUED" || issue.status === "LOST";
 
   return (
@@ -195,37 +196,39 @@ const IssueCard = ({
             {statusBadges}
           </div>
 
-          <div className="relative" ref={menuRef}>
-            <button
-              ref={triggerRef}
-              type="button"
-              onClick={toggleMenu}
-              aria-label="অপশন"
-              className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700"
-            >
-              <BsThreeDotsVertical className="h-3.5 w-3.5" />
-            </button>
-
-            {showMenu && (
-              <div
-                className={`absolute right-0 z-30 w-36 rounded-xl border border-gray-200 bg-white p-1 shadow-lg ${
-                  openUpward ? "bottom-full mb-1" : "top-full mt-1"
-                }`}
+          {canDelete && (
+            <div className="relative" ref={menuRef}>
+              <button
+                ref={triggerRef}
+                type="button"
+                onClick={toggleMenu}
+                aria-label="অপশন"
+                className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700"
               >
-                <button
-                  type="button"
-                  onClick={() => {
-                    closeMenu();
-                    onDelete(issue);
-                  }}
-                  className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-semibold text-red-600 transition-colors hover:bg-red-50"
+                <BsThreeDotsVertical className="h-3.5 w-3.5" />
+              </button>
+
+              {showMenu && (
+                <div
+                  className={`absolute right-0 z-30 w-36 rounded-xl border border-gray-200 bg-white p-1 shadow-lg ${
+                    openUpward ? "bottom-full mb-1" : "top-full mt-1"
+                  }`}
                 >
-                  <FaTrash className="h-3 w-3" />
-                  <span>ডিলিট</span>
-                </button>
-              </div>
-            )}
-          </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      closeMenu();
+                      onDelete(issue);
+                    }}
+                    className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-semibold text-red-600 transition-colors hover:bg-red-50"
+                  >
+                    <FaTrash className="h-3 w-3" />
+                    <span>ডিলিট</span>
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
 
