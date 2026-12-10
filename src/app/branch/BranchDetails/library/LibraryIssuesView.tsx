@@ -270,56 +270,43 @@ const IssueCard = ({
       {hasFooterActions && (
         <div className="mt-3 flex flex-wrap items-center justify-end gap-2 border-t border-gray-100 pt-2.5">
           {issue.status === "ISSUED" && (
-            <>
-              <button
-                type="button"
-                onClick={() => onQuickReturn(issue)}
-                disabled={isReturning}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white shadow-2xs transition-colors hover:bg-emerald-700 disabled:opacity-50"
-              >
-                <FaUndo className="h-3 w-3" />
-                <span>ফেরত নিন</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => onMarkLost(issue)}
-                disabled={isMarkingLost}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-xs font-semibold text-amber-800 transition-colors hover:bg-amber-50 disabled:opacity-50"
-              >
-                <FaExclamationTriangle className="h-3 w-3 text-amber-600" />
-                <span>বই হারিয়েছে</span>
-              </button>
-            </>
+            <button
+              type="button"
+              onClick={() => onMarkLost(issue)}
+              disabled={isMarkingLost}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-xs font-semibold text-amber-800 transition-colors hover:bg-amber-50 disabled:opacity-50"
+            >
+              <FaExclamationTriangle className="h-3 w-3 text-amber-600" />
+              <span>বই হারিয়েছে</span>
+            </button>
           )}
 
-          {issue.status === "LOST" && (
-            <>
-              {(issue.fine_status === "UNPAID" ||
-                issue.fine_status === "NONE") && (
-                <button
-                  type="button"
-                  onClick={() => onCollectFine(issue)}
-                  className="inline-flex cursor-pointer items-center rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-2xs transition-colors hover:bg-indigo-700"
-                >
-                  <span>
-                    জরিমানা আদায়
-                    {issue.fine_amount > 0
-                      ? ` (${toBanglaDigits(issue.fine_amount)})`
-                      : ""}
-                  </span>
-                </button>
-              )}
+          {issue.status === "LOST" &&
+            (issue.fine_status === "UNPAID" ||
+              issue.fine_status === "NONE") && (
               <button
                 type="button"
-                onClick={() => onQuickReturn(issue)}
-                disabled={isReturning}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white shadow-2xs transition-colors hover:bg-emerald-700 disabled:opacity-50"
+                onClick={() => onCollectFine(issue)}
+                className="inline-flex cursor-pointer items-center rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-2xs transition-colors hover:bg-indigo-700"
               >
-                <FaUndo className="h-3 w-3" />
-                <span>খুঁজে পাওয়া ও ফেরত</span>
+                <span>
+                  জরিমানা আদায়
+                  {issue.fine_amount > 0
+                    ? ` (${toBanglaDigits(issue.fine_amount)})`
+                    : ""}
+                </span>
               </button>
-            </>
-          )}
+            )}
+
+          <button
+            type="button"
+            onClick={() => onQuickReturn(issue)}
+            disabled={isReturning}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white shadow-2xs transition-colors hover:bg-emerald-700 disabled:opacity-50"
+          >
+            <FaUndo className="h-3 w-3" />
+            <span>ফেরত নিন</span>
+          </button>
         </div>
       )}
     </div>
