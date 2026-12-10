@@ -72,7 +72,7 @@ export type LibraryFineStatus =
 export interface BranchLibraryIssue {
   id: string;
   branch_id: string;
-  serial_no?: number | null;
+  serial_no: number;
   book_id: string;
   member_id?: string | null;
   borrower_name: string;

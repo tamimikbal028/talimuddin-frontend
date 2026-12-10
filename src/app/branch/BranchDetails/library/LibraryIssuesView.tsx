@@ -152,11 +152,9 @@ const IssueCard = ({
         {/* Left Info */}
         <div className="min-w-0 flex-1 space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
-            {issue.serial_no != null && (
-              <span className="rounded-md bg-gray-100 px-2 py-0.5 text-xs font-bold text-gray-700">
-                #{toBanglaDigits(issue.serial_no)}
-              </span>
-            )}
+            <span className="rounded-md bg-gray-100 px-2 py-0.5 text-xs font-bold text-gray-700">
+              #{toBanglaDigits(issue.serial_no)}
+            </span>
             <h3
               className={`text-sm font-bold sm:text-base ${
                 issue.is_deleted ? "text-gray-500" : "text-gray-900"
