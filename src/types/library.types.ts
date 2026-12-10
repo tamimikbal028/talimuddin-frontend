@@ -72,6 +72,7 @@ export type LibraryFineStatus =
 export interface BranchLibraryIssue {
   id: string;
   branch_id: string;
+  serial_no?: number | null;
   book_id: string;
   member_id?: string | null;
   borrower_name: string;
@@ -86,6 +87,8 @@ export interface BranchLibraryIssue {
   lost_at?: string | null;
   status: LibraryIssueStatus;
   is_overdue: boolean;
+  is_deleted: boolean;
+  deleted_at?: string | null;
   fine_amount: number;
   fine_status: LibraryFineStatus;
   fine_paid_at?: string | null;

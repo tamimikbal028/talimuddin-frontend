@@ -63,33 +63,43 @@ const getFineStatusBadge = (issue: BranchLibraryIssue) => {
 
 type ActionModalState = { type: "collect_fine"; issue: BranchLibraryIssue } | null;
 
-const getIssueStatusBadges = (issue: BranchLibraryIssue) => (
-  <>
-    {getFineStatusBadge(issue)}
-    {issue.status === "ISSUED" && issue.is_overdue && (
-      <span className="inline-flex items-center gap-1 rounded-full border border-red-200 bg-red-50 px-2.5 py-0.5 text-[11px] font-bold text-red-700">
-        <FaExclamationTriangle className="h-2.5 w-2.5" />
-        <span>সময় পেরোনো</span>
+const getIssueStatusBadges = (issue: BranchLibraryIssue) => {
+  if (issue.is_deleted) {
+    return (
+      <span className="rounded-full border border-red-200 bg-red-50 px-2.5 py-0.5 text-[11px] font-bold text-red-600">
+        ডিলিট করা হয়েছে
       </span>
-    )}
-    {issue.status === "ISSUED" && !issue.is_overdue && (
-      <span className="rounded-full border border-blue-200 bg-blue-50 px-2.5 py-0.5 text-[11px] font-bold text-blue-700">
-        ইস্যুকৃত
-      </span>
-    )}
-    {issue.status === "LOST" && (
-      <span className="rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold text-amber-800">
-        হারিয়ে ফেলেছে
-      </span>
-    )}
-    {issue.status === "RETURNED" && (
-      <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
-        <FaCheckCircle className="h-2.5 w-2.5" />
-        <span>ফেরত দিয়েছে</span>
-      </span>
-    )}
-  </>
-);
+    );
+  }
+
+  return (
+    <>
+      {getFineStatusBadge(issue)}
+      {issue.status === "ISSUED" && issue.is_overdue && (
+        <span className="inline-flex items-center gap-1 rounded-full border border-red-200 bg-red-50 px-2.5 py-0.5 text-[11px] font-bold text-red-700">
+          <FaExclamationTriangle className="h-2.5 w-2.5" />
+          <span>সময় পেরোনো</span>
+        </span>
+      )}
+      {issue.status === "ISSUED" && !issue.is_overdue && (
+        <span className="rounded-full border border-blue-200 bg-blue-50 px-2.5 py-0.5 text-[11px] font-bold text-blue-700">
+          ইস্যুকৃত
+        </span>
+      )}
+      {issue.status === "LOST" && (
+        <span className="rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold text-amber-800">
+          হারিয়ে ফেলেছে
+        </span>
+      )}
+      {issue.status === "RETURNED" && (
+        <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
+          <FaCheckCircle className="h-2.5 w-2.5" />
+          <span>ফেরত দিয়েছে</span>
+        </span>
+      )}
+    </>
+  );
+};
 
 interface IssueCardProps {
   issue: BranchLibraryIssue;
@@ -122,24 +132,36 @@ const IssueCard = ({
   } = dropdownHooks.useDropdown();
 
   const statusBadges = getIssueStatusBadges(issue);
-  const canDelete = issue.status === "ISSUED";
-  const hasFooterActions = issue.status === "ISSUED" || issue.status === "LOST";
+  const canDelete = !issue.is_deleted && issue.status === "ISSUED";
+  const hasFooterActions =
+    !issue.is_deleted && (issue.status === "ISSUED" || issue.status === "LOST");
 
   return (
     <div
-      className={`rounded-2xl border bg-white p-4 shadow-2xs transition-colors ${
-        issue.is_overdue
-          ? "border-red-200 bg-red-50/20"
-          : issue.status === "LOST"
-            ? "border-amber-200 bg-amber-50/20"
-            : "border-gray-200"
+      className={`rounded-2xl border p-4 shadow-2xs transition-colors ${
+        issue.is_deleted
+          ? "border-gray-200 bg-gray-50/70"
+          : issue.is_overdue
+            ? "border-red-200 bg-red-50/20"
+            : issue.status === "LOST"
+              ? "border-amber-200 bg-amber-50/20"
+              : "border-gray-200 bg-white"
       }`}
     >
       <div className="flex items-start justify-between gap-2">
         {/* Left Info */}
         <div className="min-w-0 flex-1 space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-sm font-bold text-gray-900 sm:text-base">
+            {issue.serial_no != null && (
+              <span className="rounded-md bg-gray-100 px-2 py-0.5 text-xs font-bold text-gray-700">
+                #{toBanglaDigits(issue.serial_no)}
+              </span>
+            )}
+            <h3
+              className={`text-sm font-bold sm:text-base ${
+                issue.is_deleted ? "text-gray-500" : "text-gray-900"
+              }`}
+            >
               {issue.book?.title || "অজানা বই"}
             </h3>
             {issue.book?.book_code && (
@@ -187,6 +209,12 @@ const IssueCard = ({
 
           {issue.notes && (
             <p className="text-xs text-gray-600">নোট: {issue.notes}</p>
+          )}
+          {issue.is_deleted && (
+            <p className="text-xs font-semibold text-red-600">
+              এই ইস্যুটি ডিলিট করা হয়েছে
+              {issue.deleted_at ? ` (${formatDateShort(issue.deleted_at)})` : ""}
+            </p>
           )}
         </div>
 
@@ -433,7 +461,7 @@ const LibraryIssuesView = ({
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="বইয়ের নাম, কোড, গ্রহীতার নাম বা ফোন দিয়ে খুঁজুন..."
+                placeholder="ইস্যু নং, বইয়ের নাম, কোড, গ্রহীতার নাম বা ফোন দিয়ে খুঁজুন..."
                 className="w-full rounded-xl border border-gray-300 bg-white py-2 pr-14 pl-9 text-xs text-gray-800 focus:border-blue-500 focus:outline-none sm:text-sm"
               />
               {search && (
