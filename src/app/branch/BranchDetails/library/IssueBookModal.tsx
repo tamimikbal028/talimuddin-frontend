@@ -62,7 +62,6 @@ const IssueBookModal = ({
   const [guestName, setGuestName] = useState("");
   const [guestPhone, setGuestPhone] = useState("");
 
-  const [copiesCount, setCopiesCount] = useState("1");
   const [issueDate, setIssueDate] = useState(todayIso);
   const [dueDate, setDueDate] = useState(defaultDueIso);
   const [notes, setNotes] = useState("");
@@ -78,7 +77,6 @@ const IssueBookModal = ({
     setIsMemberDropdownOpen(false);
     setGuestName("");
     setGuestPhone("");
-    setCopiesCount("1");
     setIssueDate(todayIso);
     setDueDate(defaultDueIso);
     setNotes("");
@@ -122,15 +120,9 @@ const IssueBookModal = ({
 
   if (!isOpen) return null;
 
-  const maxCopies = Math.max(1, selectedBook?.available_copies ?? 1);
-  const parsedCopies = Math.max(
-    1,
-    Math.min(maxCopies, Number.parseInt(copiesCount || "1", 10) || 1)
-  );
-
   const canSubmit =
     Boolean(selectedBook) &&
-    (selectedBook?.available_copies ?? 0) >= parsedCopies &&
+    (selectedBook?.available_copies ?? 0) >= 1 &&
     Boolean(dueDate) &&
     (borrowerType === "member"
       ? Boolean(selectedMember?.id)
@@ -152,7 +144,7 @@ const IssueBookModal = ({
           borrowerType === "member"
             ? selectedMember?.phone || ""
             : guestPhone.trim(),
-        copies_count: parsedCopies,
+        copies_count: 1,
         issue_date: issueDate || todayIso,
         due_date: dueDate,
         notes: notes.trim(),
@@ -488,8 +480,8 @@ const IssueBookModal = ({
             )}
           </div>
 
-          {/* Dates & Copies */}
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {/* Dates */}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label className="mb-1 block text-xs font-bold text-gray-700">
                 ইস্যুর তারিখ
@@ -511,19 +503,6 @@ const IssueBookModal = ({
                 min={issueDate || undefined}
                 value={dueDate}
                 onChange={(e) => setDueDate(e.target.value)}
-                className="w-full rounded-xl border border-gray-300 px-3 py-2 text-xs text-gray-900 focus:border-blue-500 focus:outline-none"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-bold text-gray-700">
-                কপি সংখ্যা
-              </label>
-              <input
-                type="number"
-                min={1}
-                max={maxCopies}
-                value={copiesCount}
-                onChange={(e) => setCopiesCount(e.target.value)}
                 className="w-full rounded-xl border border-gray-300 px-3 py-2 text-xs text-gray-900 focus:border-blue-500 focus:outline-none"
               />
             </div>
