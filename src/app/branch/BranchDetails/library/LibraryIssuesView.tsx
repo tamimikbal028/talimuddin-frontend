@@ -49,7 +49,7 @@ const getFineStatusBadge = (issue: BranchLibraryIssue) => {
       </span>
     );
   }
-  if (issue.fine_status === "PAID") {
+  if (issue.fine_status === "PAID" && issue.status !== "RETURNED") {
     return (
       <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
         জরিমানা পরিশোধিত: {toBanglaDigits(issue.fine_amount)}
