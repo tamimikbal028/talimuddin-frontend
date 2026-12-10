@@ -153,7 +153,7 @@ const IssueCard = ({
         <div className="min-w-0 flex-1 space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
             <span className="rounded-md bg-gray-100 px-2 py-0.5 text-xs font-bold text-gray-700">
-              #{toBanglaDigits(issue.serial_no)}
+              E-{toBanglaDigits(issue.serial_no)}
             </span>
             <h3
               className={`text-sm font-bold sm:text-base ${
