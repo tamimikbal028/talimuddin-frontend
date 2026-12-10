@@ -9,8 +9,10 @@ import {
   FaUndo,
 } from "react-icons/fa";
 import { IoClose } from "react-icons/io5";
+import { BsThreeDotsVertical } from "react-icons/bs";
 import branchLibraryHooks from "@/hooks/useBranchLibrary";
 import useDebouncedValue from "@/hooks/common/useDebouncedValue";
+import dropdownHooks from "@/hooks/useDropdown";
 import LoadMoreButton from "@/app/shared/Button/LoadMoreButton";
 import { toBanglaDigits } from "@/constants/reportLevels";
 import { formatDateShort } from "@/utils/dateUtils";
@@ -60,6 +62,237 @@ const getFineStatusBadge = (issue: BranchLibraryIssue) => {
 };
 
 type ActionModalState = { type: "collect_fine"; issue: BranchLibraryIssue } | null;
+
+const getIssueStatusBadges = (issue: BranchLibraryIssue) => (
+  <>
+    {getFineStatusBadge(issue)}
+    {issue.status === "ISSUED" && issue.is_overdue && (
+      <span className="inline-flex items-center gap-1 rounded-full border border-red-200 bg-red-50 px-2.5 py-0.5 text-[11px] font-bold text-red-700">
+        <FaExclamationTriangle className="h-2.5 w-2.5" />
+        <span>সময় পেরোনো</span>
+      </span>
+    )}
+    {issue.status === "ISSUED" && !issue.is_overdue && (
+      <span className="rounded-full border border-blue-200 bg-blue-50 px-2.5 py-0.5 text-[11px] font-bold text-blue-700">
+        ইস্যুকৃত
+      </span>
+    )}
+    {issue.status === "LOST" && (
+      <span className="rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold text-amber-800">
+        হারিয়ে ফেলেছে
+      </span>
+    )}
+    {issue.status === "RETURNED" && (
+      <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
+        <FaCheckCircle className="h-2.5 w-2.5" />
+        <span>ফেরত দিয়েছে</span>
+      </span>
+    )}
+  </>
+);
+
+interface IssueCardProps {
+  issue: BranchLibraryIssue;
+  memberId?: string;
+  isReturning: boolean;
+  isMarkingLost: boolean;
+  onQuickReturn: (issue: BranchLibraryIssue) => void;
+  onMarkLost: (issue: BranchLibraryIssue) => void;
+  onCollectFine: (issue: BranchLibraryIssue) => void;
+  onDelete: (issue: BranchLibraryIssue) => void;
+}
+
+const IssueCard = ({
+  issue,
+  memberId,
+  isReturning,
+  isMarkingLost,
+  onQuickReturn,
+  onMarkLost,
+  onCollectFine,
+  onDelete,
+}: IssueCardProps) => {
+  const {
+    isOpen: showMenu,
+    openUpward,
+    menuRef,
+    triggerRef,
+    toggle: toggleMenu,
+    close: closeMenu,
+  } = dropdownHooks.useDropdown();
+
+  const statusBadges = getIssueStatusBadges(issue);
+  const hasFooterActions = issue.status === "ISSUED" || issue.status === "LOST";
+
+  return (
+    <div
+      className={`rounded-2xl border bg-white p-4 shadow-2xs transition-colors ${
+        issue.is_overdue
+          ? "border-red-200 bg-red-50/20"
+          : issue.status === "LOST"
+            ? "border-amber-200 bg-amber-50/20"
+            : "border-gray-200"
+      }`}
+    >
+      <div className="flex items-start justify-between gap-2">
+        {/* Left Info */}
+        <div className="min-w-0 flex-1 space-y-1.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="text-sm font-bold text-gray-900 sm:text-base">
+              {issue.book?.title || "অজানা বই"}
+            </h3>
+            {issue.book?.book_code && (
+              <span className="rounded-md bg-gray-100 px-2 py-0.5 text-[11px] font-semibold text-gray-600">
+                {issue.book.book_code}
+              </span>
+            )}
+            {issue.copies_count > 1 && (
+              <span className="rounded-md bg-blue-50 px-2 py-0.5 text-[11px] font-bold text-blue-700">
+                {toBanglaDigits(issue.copies_count)} কপি
+              </span>
+            )}
+          </div>
+
+          {!memberId && (
+            <p className="text-xs font-medium text-gray-700">
+              গ্রহীতা:{" "}
+              <span className="font-bold text-gray-900">
+                {issue.member_serial_no != null
+                  ? `#${toBanglaDigits(issue.member_serial_no)} • `
+                  : ""}
+                {issue.borrower_display_name || "অজানা"}
+              </span>
+              {issue.borrower_display_phone && (
+                <span className="ml-2 text-gray-500">
+                  ({toBanglaDigits(issue.borrower_display_phone)})
+                </span>
+              )}
+            </p>
+          )}
+
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-medium text-gray-500">
+            <span>ইস্যু: {formatDateShort(issue.issue_date)}</span>
+            <span
+              className={issue.is_overdue ? "font-bold text-red-600" : ""}
+            >
+              ফেরত দেওয়ার তারিখ: {formatDateShort(issue.due_date)}
+            </span>
+            {issue.returned_at && (
+              <span className="font-semibold text-emerald-700">
+                ফেরত: {formatDateShort(issue.returned_at)}
+              </span>
+            )}
+          </div>
+
+          {issue.notes && (
+            <p className="text-xs text-gray-600">নোট: {issue.notes}</p>
+          )}
+        </div>
+
+        {/* Right: Fine & Status Badges (desktop) + 3-dot Menu */}
+        <div className="flex shrink-0 items-center gap-1.5">
+          <div className="hidden flex-wrap items-center justify-end gap-1.5 sm:flex">
+            {statusBadges}
+          </div>
+
+          <div className="relative" ref={menuRef}>
+            <button
+              ref={triggerRef}
+              type="button"
+              onClick={toggleMenu}
+              aria-label="অপশন"
+              className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700"
+            >
+              <BsThreeDotsVertical className="h-3.5 w-3.5" />
+            </button>
+
+            {showMenu && (
+              <div
+                className={`absolute right-0 z-30 w-36 rounded-xl border border-gray-200 bg-white p-1 shadow-lg ${
+                  openUpward ? "bottom-full mb-1" : "top-full mt-1"
+                }`}
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    closeMenu();
+                    onDelete(issue);
+                  }}
+                  className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-semibold text-red-600 transition-colors hover:bg-red-50"
+                >
+                  <FaTrash className="h-3 w-3" />
+                  <span>ডিলিট</span>
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Mobile Badges */}
+      <div className="mt-2 flex flex-wrap items-center gap-1.5 sm:hidden">
+        {statusBadges}
+      </div>
+
+      {/* Dedicated Bottom Action Buttons Footer */}
+      {hasFooterActions && (
+        <div className="mt-3 flex flex-wrap items-center justify-end gap-2 border-t border-gray-100 pt-2.5">
+          {issue.status === "ISSUED" && (
+            <>
+              <button
+                type="button"
+                onClick={() => onQuickReturn(issue)}
+                disabled={isReturning}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white shadow-2xs transition-colors hover:bg-emerald-700 disabled:opacity-50"
+              >
+                <FaUndo className="h-3 w-3" />
+                <span>ফেরত নিন</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onMarkLost(issue)}
+                disabled={isMarkingLost}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-xs font-semibold text-amber-800 transition-colors hover:bg-amber-50 disabled:opacity-50"
+              >
+                <FaExclamationTriangle className="h-3 w-3 text-amber-600" />
+                <span>বই হারিয়েছে</span>
+              </button>
+            </>
+          )}
+
+          {issue.status === "LOST" && (
+            <>
+              {(issue.fine_status === "UNPAID" ||
+                issue.fine_status === "NONE") && (
+                <button
+                  type="button"
+                  onClick={() => onCollectFine(issue)}
+                  className="inline-flex cursor-pointer items-center rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-2xs transition-colors hover:bg-indigo-700"
+                >
+                  <span>
+                    জরিমানা আদায়
+                    {issue.fine_amount > 0
+                      ? ` (${toBanglaDigits(issue.fine_amount)})`
+                      : ""}
+                  </span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => onQuickReturn(issue)}
+                disabled={isReturning}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white shadow-2xs transition-colors hover:bg-emerald-700 disabled:opacity-50"
+              >
+                <FaUndo className="h-3 w-3" />
+                <span>খুঁজে পাওয়া ও ফেরত</span>
+              </button>
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
 
 const LibraryIssuesView = ({
   branchId,
@@ -274,166 +507,17 @@ const LibraryIssuesView = ({
       ) : (
         <div className="space-y-3">
           {issues.map((issue) => (
-            <div
+            <IssueCard
               key={issue.id}
-              className={`rounded-2xl border bg-white p-4 shadow-2xs transition-colors ${
-                issue.is_overdue
-                  ? "border-red-200 bg-red-50/20"
-                  : issue.status === "LOST"
-                    ? "border-amber-200 bg-amber-50/20"
-                    : "border-gray-200"
-              }`}
-            >
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                {/* Left Info */}
-                <div className="min-w-0 flex-1 space-y-1.5">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="text-sm font-bold text-gray-900 sm:text-base">
-                      {issue.book?.title || "অজানা বই"}
-                    </h3>
-                    {issue.book?.book_code && (
-                      <span className="rounded-md bg-gray-100 px-2 py-0.5 text-[11px] font-semibold text-gray-600">
-                        {issue.book.book_code}
-                      </span>
-                    )}
-                    {issue.copies_count > 1 && (
-                      <span className="rounded-md bg-blue-50 px-2 py-0.5 text-[11px] font-bold text-blue-700">
-                        {toBanglaDigits(issue.copies_count)} কপি
-                      </span>
-                    )}
-                  </div>
-
-                  {!memberId && (
-                    <p className="text-xs font-medium text-gray-700">
-                      গ্রহীতা:{" "}
-                      <span className="font-bold text-gray-900">
-                        {issue.member_serial_no != null
-                          ? `#${toBanglaDigits(issue.member_serial_no)} • `
-                          : ""}
-                        {issue.borrower_display_name || "অজানা"}
-                      </span>
-                      {issue.borrower_display_phone && (
-                        <span className="ml-2 text-gray-500">
-                          ({toBanglaDigits(issue.borrower_display_phone)})
-                        </span>
-                      )}
-                    </p>
-                  )}
-
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-medium text-gray-500">
-                    <span>ইস্যু: {formatDateShort(issue.issue_date)}</span>
-                    <span
-                      className={
-                        issue.is_overdue ? "font-bold text-red-600" : ""
-                      }
-                    >
-                      ফেরত দেওয়ার তারিখ: {formatDateShort(issue.due_date)}
-                    </span>
-                    {issue.returned_at && (
-                      <span className="font-semibold text-emerald-700">
-                        ফেরত: {formatDateShort(issue.returned_at)}
-                      </span>
-                    )}
-                  </div>
-
-                  {issue.notes && (
-                    <p className="text-xs text-gray-600">নোট: {issue.notes}</p>
-                  )}
-                </div>
-
-                {/* Right: Fine & Status Badges Only */}
-                <div className="flex flex-wrap items-center gap-1.5 sm:justify-end">
-                  {getFineStatusBadge(issue)}
-                  {issue.status === "ISSUED" && issue.is_overdue && (
-                    <span className="inline-flex items-center gap-1 rounded-full border border-red-200 bg-red-50 px-2.5 py-0.5 text-[11px] font-bold text-red-700">
-                      <FaExclamationTriangle className="h-2.5 w-2.5" />
-                      <span>সময় পেরোনো</span>
-                    </span>
-                  )}
-                  {issue.status === "ISSUED" && !issue.is_overdue && (
-                    <span className="rounded-full border border-blue-200 bg-blue-50 px-2.5 py-0.5 text-[11px] font-bold text-blue-700">
-                      ইস্যুকৃত
-                    </span>
-                  )}
-                  {issue.status === "LOST" && (
-                    <span className="rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold text-amber-800">
-                      হারিয়ে ফেলেছে
-                    </span>
-                  )}
-                  {issue.status === "RETURNED" && (
-                    <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
-                      <FaCheckCircle className="h-2.5 w-2.5" />
-                      <span>ফেরত দিয়েছে</span>
-                    </span>
-                  )}
-                </div>
-              </div>
-
-              {/* Dedicated Bottom Action Buttons Footer */}
-              <div className="mt-3 flex flex-wrap items-center justify-end gap-2 border-t border-gray-100 pt-2.5">
-                {issue.status === "ISSUED" && (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => handleQuickReturn(issue)}
-                      disabled={isReturning}
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white shadow-2xs transition-colors hover:bg-emerald-700 disabled:opacity-50"
-                    >
-                      <FaUndo className="h-3 w-3" />
-                      <span>ফেরত নিন</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleMarkLost(issue)}
-                      disabled={isMarkingLost}
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-xs font-semibold text-amber-800 transition-colors hover:bg-amber-50 disabled:opacity-50"
-                    >
-                      <FaExclamationTriangle className="h-3 w-3 text-amber-600" />
-                      <span>বই হারিয়েছে</span>
-                    </button>
-                  </>
-                )}
-
-                {issue.status === "LOST" && (
-                  <>
-                    {(issue.fine_status === "UNPAID" ||
-                      issue.fine_status === "NONE") && (
-                      <button
-                        type="button"
-                        onClick={() => openCollectFineModal(issue)}
-                        className="inline-flex cursor-pointer items-center rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-2xs transition-colors hover:bg-indigo-700"
-                      >
-                        <span>
-                          জরিমানা আদায়
-                          {issue.fine_amount > 0
-                            ? ` (${toBanglaDigits(issue.fine_amount)})`
-                            : ""}
-                        </span>
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => handleQuickReturn(issue)}
-                      disabled={isReturning}
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white shadow-2xs transition-colors hover:bg-emerald-700 disabled:opacity-50"
-                    >
-                      <FaUndo className="h-3 w-3" />
-                      <span>খুঁজে পাওয়া ও ফেরত</span>
-                    </button>
-                  </>
-                )}
-
-                <button
-                  type="button"
-                  onClick={() => handleDeleteIssue(issue)}
-                  title="ডিলিট"
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-semibold text-red-600 transition-colors hover:bg-red-50"
-                >
-                  <FaTrash className="h-3 w-3" />
-                  <span>ডিলিট</span>
-                </button>
-              </div>
-            </div>
+              issue={issue}
+              memberId={memberId}
+              isReturning={isReturning}
+              isMarkingLost={isMarkingLost}
+              onQuickReturn={handleQuickReturn}
+              onMarkLost={handleMarkLost}
+              onCollectFine={openCollectFineModal}
+              onDelete={handleDeleteIssue}
+            />
           ))}
 
           {hasNextPage && (
