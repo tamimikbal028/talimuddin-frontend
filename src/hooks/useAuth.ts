@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import axios from "axios";
 import { useNavigate, useLocation } from "react-router-dom";
 import type { Location } from "react-router-dom";
 import { toast } from "sonner";
@@ -9,7 +10,6 @@ import { AUTH_KEYS, BRANCH_KEYS, USER_TYPES } from "@/constants";
 
 // Default query options for current user
 const currentUserQueryOptions = {
-  retry: false,
   staleTime: Infinity,
   gcTime: Infinity,
   refetchOnWindowFocus: false,
@@ -25,11 +25,21 @@ const useUser = () => {
         const res = await authServices.getCurrentUser();
         // Returns { user, meta }
         return res.data;
-      } catch {
-        // If not logged in (401), just return null for a clean state
-        return null;
+      } catch (error) {
+        // Only treat explicit 401 as unauthenticated; let transient timeouts/cold-starts retry
+        if (axios.isAxiosError(error) && error.response?.status === 401) {
+          return null;
+        }
+        throw error;
       }
     },
+    retry: (failureCount, error) => {
+      if (axios.isAxiosError(error) && error.response?.status === 401) {
+        return false;
+      }
+      return failureCount < 2;
+    },
+    retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 5000),
     ...currentUserQueryOptions,
   });
 

@@ -8,7 +8,9 @@ import type {
 } from "../types";
 
 const getCurrentUser = async (): Promise<AuthResponse> => {
-  const response = await api.get<AuthResponse>("/auth/current-user");
+  const response = await api.get<AuthResponse>("/auth/current-user", {
+    timeout: 60000,
+  });
   return response.data;
 };
 
@@ -22,7 +24,9 @@ const register = async (registerData: RegisterType): Promise<AuthResponse> => {
 };
 
 const login = async (loginData: LoginType): Promise<AuthResponse> => {
-  const response = await api.post<AuthResponse>("/auth/login", loginData);
+  const response = await api.post<AuthResponse>("/auth/login", loginData, {
+    timeout: 60000,
+  });
   return response.data;
 };
 

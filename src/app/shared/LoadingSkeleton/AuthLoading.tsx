@@ -1,5 +1,13 @@
+import { useEffect, useState } from "react";
+
 const AuthLoading = () => {
   const text = "Checking Authentication...";
+  const [showWakeHint, setShowWakeHint] = useState(false);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setShowWakeHint(true), 4000);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   return (
     <div className="flex h-dvh w-dvw flex-col items-center justify-center bg-slate-50 text-center font-sans">
@@ -28,6 +36,12 @@ const AuthLoading = () => {
           }}
         />
       </div>
+
+      {showWakeHint && (
+        <p className="mt-4 px-4 text-xs font-medium text-slate-500 sm:text-sm">
+          সার্ভার চালু হচ্ছে, অনুগ্রহ করে একটু অপেক্ষা করুন...
+        </p>
+      )}
 
       <style>{`
         @keyframes smoothPulse {
