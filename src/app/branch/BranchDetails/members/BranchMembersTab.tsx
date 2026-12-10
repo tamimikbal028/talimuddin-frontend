@@ -9,6 +9,7 @@ import { FaUserPlus } from "react-icons/fa";
 import BranchMemberCard from "./BranchMemberCard";
 import AddEditMemberModal from "./AddEditMemberModal";
 import StudentReportModal from "./StudentReportModal";
+import IssueBookModal from "../library/IssueBookModal";
 import FriendCardSkeleton from "@/app/shared/LoadingSkeleton/FriendCardSkeleton";
 import branchHooks from "@/hooks/useBranch";
 import LoadMoreButton from "@/app/shared/Button/LoadMoreButton";
@@ -24,6 +25,12 @@ const BranchMembersTab = () => {
     memberId: string;
     name: string;
     serialNo?: number | null;
+  } | null>(null);
+  const [issueTarget, setIssueTarget] = useState<{
+    id: string;
+    name: string;
+    serial_no?: number | null;
+    phone?: string | null;
   } | null>(null);
 
   const { data: branchDetailsData } = branchHooks.useBranchDetails();
@@ -209,6 +216,17 @@ const BranchMembersTab = () => {
                       })
                   : undefined
               }
+              onIssueBook={
+                isStrictAdmin
+                  ? (m) =>
+                      setIssueTarget({
+                        id: m.id || m.meta.member_id,
+                        name: m.name || m.user?.full_name || "Student",
+                        serial_no: m.serial_no,
+                        phone: m.phone,
+                      })
+                  : undefined
+              }
             />
           ))}
         </div>
@@ -261,14 +279,22 @@ const BranchMembersTab = () => {
         onClose={() => setIsModalOpen(false)}
       />
 
-      {/* Quick Add Report Modal */}
+      {/* Quick Add Report & Issue Book Modals */}
       {branchId && (
-        <StudentReportModal
-          isOpen={!!reportTarget}
-          onClose={() => setReportTarget(null)}
-          branchId={branchId}
-          student={reportTarget}
-        />
+        <>
+          <StudentReportModal
+            isOpen={!!reportTarget}
+            onClose={() => setReportTarget(null)}
+            branchId={branchId}
+            student={reportTarget}
+          />
+          <IssueBookModal
+            isOpen={!!issueTarget}
+            onClose={() => setIssueTarget(null)}
+            branchId={branchId}
+            preselectedMember={issueTarget}
+          />
+        </>
       )}
     </div>
   );

@@ -29,11 +29,18 @@ import type { BranchLibraryBook } from "@/types";
 interface BookCardProps {
   book: BranchLibraryBook;
   onIssue: (book: BranchLibraryBook) => void;
+  onViewIssues: (book: BranchLibraryBook, status: "ISSUED" | "LOST") => void;
   onEdit: (book: BranchLibraryBook) => void;
   onDelete: (book: BranchLibraryBook) => void;
 }
 
-const BookCard = ({ book, onIssue, onEdit, onDelete }: BookCardProps) => {
+const BookCard = ({
+  book,
+  onIssue,
+  onViewIssues,
+  onEdit,
+  onDelete,
+}: BookCardProps) => {
   const {
     isOpen: showMenu,
     openUpward,
@@ -44,6 +51,10 @@ const BookCard = ({ book, onIssue, onEdit, onDelete }: BookCardProps) => {
   } = dropdownHooks.useDropdown();
 
   const hasAvailable = book.available_copies > 0;
+  const issuedCopies = Math.max(
+    0,
+    book.total_copies - book.available_copies - book.lost_copies
+  );
 
   return (
     <div className="flex flex-col justify-between rounded-2xl border border-gray-200 bg-white p-4 shadow-2xs transition-all hover:border-blue-200 hover:shadow-sm">
@@ -152,10 +163,26 @@ const BookCard = ({ book, onIssue, onEdit, onDelete }: BookCardProps) => {
           {toBanglaDigits(book.total_copies)} টি
         </span>
 
+        {issuedCopies > 0 && (
+          <button
+            type="button"
+            onClick={() => onViewIssues(book, "ISSUED")}
+            className="cursor-pointer rounded-full border border-blue-200 bg-blue-50 px-2 py-0.5 text-blue-700 transition-colors hover:bg-blue-100"
+            title="ইস্যুকৃত বইয়ের তালিকা দেখুন"
+          >
+            ইস্যুকৃত: {toBanglaDigits(issuedCopies)} টি
+          </button>
+        )}
+
         {book.lost_copies > 0 && (
-          <span className="rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-amber-800">
+          <button
+            type="button"
+            onClick={() => onViewIssues(book, "LOST")}
+            className="cursor-pointer rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-amber-800 transition-colors hover:bg-amber-100"
+            title="হারানো বইয়ের তালিকা দেখুন"
+          >
             হারানো: {toBanglaDigits(book.lost_copies)} টি
-          </span>
+          </button>
         )}
 
         {book.price > 0 && (
@@ -192,6 +219,10 @@ const BranchLibraryTab = () => {
   const [issueModalBook, setIssueModalBook] = useState<
     BranchLibraryBook | null | undefined
   >(undefined);
+  const [bookIssuesModal, setBookIssuesModal] = useState<{
+    book: BranchLibraryBook;
+    status: "ISSUED" | "LOST";
+  } | null>(null);
 
   const [title, setTitle] = useState("");
   const [bookCode, setBookCode] = useState("");
@@ -662,6 +693,9 @@ const BranchLibraryTab = () => {
                     key={book.id}
                     book={book}
                     onIssue={(b) => setIssueModalBook(b)}
+                    onViewIssues={(b, status) =>
+                      setBookIssuesModal({ book: b, status })
+                    }
                     onEdit={openEditModal}
                     onDelete={handleDelete}
                   />
@@ -968,6 +1002,55 @@ const BranchLibraryTab = () => {
         branchId={branchId as string}
         preselectedBook={issueModalBook ?? null}
       />
+
+      {/* Book Specific Issues / Lost Modal */}
+      {bookIssuesModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 backdrop-blur-xs sm:p-4"
+          onClick={() => setBookIssuesModal(null)}
+        >
+          <div
+            className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-gray-200 bg-gray-50 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-3 border-b border-gray-200 bg-white px-4 py-3 sm:px-5 sm:py-4">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="truncate text-sm font-bold text-gray-900 sm:text-base">
+                    {bookIssuesModal.book.title}
+                  </h2>
+                  {bookIssuesModal.book.book_code && (
+                    <span className="rounded-md bg-gray-100 px-2 py-0.5 text-[11px] font-semibold text-gray-600">
+                      {bookIssuesModal.book.book_code}
+                    </span>
+                  )}
+                </div>
+                <p className="mt-0.5 text-xs font-medium text-gray-500">
+                  {bookIssuesModal.status === "LOST"
+                    ? "এই বইয়ের হারানো রেকর্ড"
+                    : "এই বইয়ের ইস্যুকৃত রেকর্ড"}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setBookIssuesModal(null)}
+                className="shrink-0 cursor-pointer rounded-lg p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+              >
+                <IoClose className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-4 sm:p-5">
+              <LibraryIssuesView
+                key={`${bookIssuesModal.book.id}-${bookIssuesModal.status}`}
+                branchId={branchId as string}
+                bookId={bookIssuesModal.book.id}
+                initialStatus={bookIssuesModal.status}
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -25,6 +25,7 @@ import StudentFinanceTab from "./StudentFinanceTab";
 import StudentReportTab from "./StudentReportTab";
 import StudentLibraryTab from "./StudentLibraryTab";
 import StudentReportModal from "./StudentReportModal";
+import IssueBookModal from "../library/IssueBookModal";
 
 type StudentTabType = "finance" | "report" | "library";
 
@@ -45,6 +46,7 @@ const StudentDetailsPage = () => {
   const [activeTab, setActiveTab] = useState<StudentTabType>(initialTab);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isAddReportOpen, setIsAddReportOpen] = useState(false);
+  const [isIssueBookOpen, setIsIssueBookOpen] = useState(false);
 
   const {
     isOpen: showMenu,
@@ -222,6 +224,15 @@ const StudentDetailsPage = () => {
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
+              onClick={() => setIsIssueBookOpen(true)}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-700 shadow-xs transition-colors hover:bg-emerald-100"
+            >
+              <FaBookOpen className="h-3.5 w-3.5" />
+              <span>বই ইস্যু করুন</span>
+            </button>
+
+            <button
+              type="button"
               onClick={() => setIsAddReportOpen(true)}
               className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white shadow-xs hover:bg-blue-700"
             >
@@ -356,6 +367,19 @@ const StudentDetailsPage = () => {
           memberId,
           name: memberName,
           serialNo: member.serial_no,
+        }}
+      />
+
+      {/* Quick Issue Book Modal */}
+      <IssueBookModal
+        isOpen={isIssueBookOpen}
+        onClose={() => setIsIssueBookOpen(false)}
+        branchId={branchId}
+        preselectedMember={{
+          id: memberId,
+          name: memberName,
+          serial_no: member.serial_no,
+          phone: member.phone,
         }}
       />
     </div>

@@ -22,6 +22,8 @@ import type { BranchLibraryIssue } from "@/types";
 interface LibraryIssuesViewProps {
   branchId: string;
   memberId?: string;
+  bookId?: string;
+  initialStatus?: IssueFilterType;
   onOpenIssueModal?: () => void;
 }
 
@@ -316,9 +318,11 @@ const IssueCard = ({
 const LibraryIssuesView = ({
   branchId,
   memberId,
+  bookId,
+  initialStatus = "ALL",
   onOpenIssueModal,
 }: LibraryIssuesViewProps) => {
-  const [statusFilter, setStatusFilter] = useState<IssueFilterType>("ALL");
+  const [statusFilter, setStatusFilter] = useState<IssueFilterType>(initialStatus);
   const [search, setSearch] = useState("");
   const [actionModal, setActionModal] = useState<ActionModalState>(null);
   const [modalAmount, setModalAmount] = useState("");
@@ -336,6 +340,7 @@ const LibraryIssuesView = ({
   } = branchLibraryHooks.useBranchLibraryIssues(branchId, {
     status: statusFilter,
     member_id: memberId,
+    book_id: bookId,
     search: debouncedSearch,
   });
 

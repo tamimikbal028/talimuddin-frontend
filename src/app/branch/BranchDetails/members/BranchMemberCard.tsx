@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { FaPlus } from "react-icons/fa";
+import { FaBookOpen, FaPlus } from "react-icons/fa";
 import {
   HiPhone,
   HiMapPin,
@@ -14,12 +14,14 @@ interface BranchMemberCardProps {
   member: BranchMember;
   isStrictAdmin?: boolean;
   onAddReport?: (member: BranchMember) => void;
+  onIssueBook?: (member: BranchMember) => void;
 }
 
 const BranchMemberCard = ({
   member,
   isStrictAdmin = false,
   onAddReport,
+  onIssueBook,
 }: BranchMemberCardProps) => {
   const { branchId } = useParams<{ branchId: string }>();
   const navigate = useNavigate();
@@ -159,21 +161,34 @@ const BranchMemberCard = ({
           </div>
         </div>
 
-        {/* Right Action: + Add Report button */}
-        {isStrictAdmin && onAddReport && (
+        {/* Right Actions: Issue Book & Add Report */}
+        {isStrictAdmin && (onIssueBook || onAddReport) && (
           <div
-            className="ml-3 flex shrink-0 items-center"
+            className="ml-3 flex shrink-0 items-center gap-1.5"
             onClick={(e) => e.stopPropagation()}
           >
-            <button
-              type="button"
-              onClick={() => onAddReport(member)}
-              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-blue-200 bg-blue-50 text-blue-600 transition-colors hover:bg-blue-100 hover:text-blue-700"
-              title="রিপোর্ট যোগ করুন"
-              aria-label="রিপোর্ট যোগ করুন"
-            >
-              <FaPlus className="h-3.5 w-3.5" />
-            </button>
+            {onIssueBook && (
+              <button
+                type="button"
+                onClick={() => onIssueBook(member)}
+                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700 transition-colors hover:bg-emerald-100"
+                title="বই ইস্যু করুন"
+                aria-label="বই ইস্যু করুন"
+              >
+                <FaBookOpen className="h-3.5 w-3.5" />
+              </button>
+            )}
+            {onAddReport && (
+              <button
+                type="button"
+                onClick={() => onAddReport(member)}
+                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-blue-200 bg-blue-50 text-blue-600 transition-colors hover:bg-blue-100 hover:text-blue-700"
+                title="রিপোর্ট যোগ করুন"
+                aria-label="রিপোর্ট যোগ করুন"
+              >
+                <FaPlus className="h-3.5 w-3.5" />
+              </button>
+            )}
           </div>
         )}
       </div>
