@@ -480,46 +480,37 @@ const BranchLibraryTab = () => {
 
         {/* Sub-tabs */}
         <div className="hide-scrollbar mt-4 flex items-center gap-1.5 overflow-x-auto border-t border-gray-100 pt-3">
-          <NavLink
-            to={`${baseLibraryUrl}/books`}
-            className={({ isActive }) =>
-              `flex flex-1 items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-bold whitespace-nowrap transition-all sm:gap-2 sm:px-4 sm:text-sm ${
-                isActive
-                  ? "bg-blue-50 text-blue-700 ring-1 ring-blue-200"
-                  : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
-              }`
-            }
-          >
-            <FaBook className="h-3.5 w-3.5 shrink-0" />
-            <span>বইয়ের তালিকা</span>
-          </NavLink>
-          <NavLink
-            to={`${baseLibraryUrl}/issues`}
-            className={({ isActive }) =>
-              `flex flex-1 items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-bold whitespace-nowrap transition-all sm:gap-2 sm:px-4 sm:text-sm ${
-                isActive
-                  ? "bg-blue-50 text-blue-700 ring-1 ring-blue-200"
-                  : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
-              }`
-            }
-          >
-            <FaClipboardList className="h-3.5 w-3.5 shrink-0" />
-            <span>ইস্যু ও ফেরত</span>
-          </NavLink>
-          <NavLink
-            to={`${baseLibraryUrl}/finances`}
-            end={false}
-            className={({ isActive }) =>
-              `flex flex-1 items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-bold whitespace-nowrap transition-all sm:gap-2 sm:px-4 sm:text-sm ${
-                isActive
-                  ? "bg-blue-50 text-blue-700 ring-1 ring-blue-200"
-                  : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
-              }`
-            }
-          >
-            <FaWallet className="h-3.5 w-3.5 shrink-0" />
-            <span>ফিন্যান্স</span>
-          </NavLink>
+          {(
+            [
+              { path: "books", label: "বইয়ের তালিকা", icon: FaBook, end: true },
+              {
+                path: "issues",
+                label: "ইস্যু ও ফেরত",
+                icon: FaClipboardList,
+                end: true,
+              },
+              { path: "finances", label: "ফিন্যান্স", icon: FaWallet, end: false },
+            ] as const
+          ).map((tab) => {
+            const Icon = tab.icon;
+            return (
+              <NavLink
+                key={tab.path}
+                to={`${baseLibraryUrl}/${tab.path}`}
+                end={tab.end}
+                className={({ isActive }) =>
+                  `flex flex-1 items-center justify-center gap-1.5 rounded-xl border px-2.5 py-2 text-xs font-bold whitespace-nowrap transition-all sm:gap-2 sm:px-4 sm:text-sm ${
+                    isActive
+                      ? "border-blue-200 bg-blue-50 text-blue-700"
+                      : "border-transparent text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+                  }`
+                }
+              >
+                <Icon className="h-3.5 w-3.5 shrink-0" />
+                <span>{tab.label}</span>
+              </NavLink>
+            );
+          })}
         </div>
       </div>
 
